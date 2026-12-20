@@ -1,0 +1,7 @@
+build/
+host_build/
+host_out/
+*.nro
+*.nacp
+*.elf
+*.map

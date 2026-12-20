@@ -1,0 +1,159 @@
+// PoKoHeX editor application (UI state machine). Platform independent.
+#pragma once
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "../core/storage.h"
+#include "../ui/canvas.h"
+#include "../ui/font.h"
+#include "platform.h"
+
+namespace app {
+
+struct ListNav {
+    int sel = 0, top = 0;
+    void clamp(int n, int visible);
+    void move(int delta, int n, int visible);
+};
+
+class App;
+
+struct Modal {
+    virtual ~Modal() = default;
+    // Return false to close the modal.
+    virtual bool update(App& app, const Input& in) = 0;
+    virtual void draw(App& app, ui::Canvas& c) = 0;
+    virtual std::vector<std::pair<std::string, std::string>> hints() const { return {{"B", "Close"}}; }
+};
+
+struct BackupInfo {
+    std::string name, path;
+    uint64_t size = 0;
+};
+
+class App {
+   public:
+    App(Platform& platform, ui::Fonts& fonts);
+    void update(const Input& in);
+    void draw(ui::Canvas& c);
+    bool wantsQuit() const { return quit_; }
+    bool dirty = true;
+
+    // ---- used by modals / helpers
+    Platform& platform;
+    ui::Fonts& fonts;
+    poko::SaveSession* session() { return session_.get(); }
+    void push(Modal* m) { modals_.emplace_back(m); dirty = true; }
+    void toast(const std::string& text, bool error = false);
+    void message(const std::string& title, const std::string& body);
+    void confirm(const std::string& title, const std::string& body, const std::string& yes, std::function<void()> onYes,
+                 bool danger = false);
+    void setBusy(const std::string& text);
+    void clearBusy();
+    bool askNumber(const std::string& header, int current, int minV, int maxV, int& out);
+    void refreshLists();
+
+    // drawing helpers
+    void panel(ui::Canvas& c, int x, int y, int w, int h, bool raised = false);
+    void rowBg(ui::Canvas& c, int x, int y, int w, int h, bool selected, bool focused);
+    void badge(ui::Canvas& c, int x, int y, const std::string& text, ui::Color bg, ui::Color fg, ui::Align align = ui::Align::Left);
+    void buttonGlyph(ui::Canvas& c, int cx, int cy, const std::string& label);
+    void drawHints(ui::Canvas& c, const std::vector<std::pair<std::string, std::string>>& hints);
+    void drawIcon(ui::Canvas& c, const ui::Image* img, int x, int y, int size, bool plate = true);
+    void progressBar(ui::Canvas& c, int x, int y, int w, int h, float t, ui::Color fill);
+
+    std::string itemName(int id) const;
+    std::string villagerName(int index) const;
+    std::string areaName(int area) const;
+
+   private:
+    enum class Screen { Sources, Editor };
+    enum Sec { SecPlayer, SecBag, SecResidents, SecMoves, SecReactions, SecCatalogue, SecFlags, SecSave, SecCount };
+
+    void updateImpl(const Input& in);
+    void updateSources(const Input& in);
+    void updateEditor(const Input& in);
+    void drawSources(ui::Canvas& c);
+    void drawEditor(ui::Canvas& c);
+    void drawHeader(ui::Canvas& c);
+    void drawSidebar(ui::Canvas& c);
+
+    void openSource(int index);
+    void closeSession();
+    void rescan();
+    void writeChanges();
+    void backupNow();
+    void loadBackups();
+    std::string newBackupDir(const std::string& suffix = "");
+
+    // sections
+    void updatePlayer(const Input& in);
+    void drawPlayer(ui::Canvas& c, ui::Rect r);
+    void updateBag(const Input& in);
+    void drawBag(ui::Canvas& c, ui::Rect r);
+    void updateResidents(const Input& in);
+    void drawResidents(ui::Canvas& c, ui::Rect r);
+    void updateMoves(const Input& in);
+    void drawMoves(ui::Canvas& c, ui::Rect r);
+    void updateReactions(const Input& in);
+    void drawReactions(ui::Canvas& c, ui::Rect r);
+    void updateCatalogue(const Input& in);
+    void drawCatalogue(ui::Canvas& c, ui::Rect r);
+    void updateFlags(const Input& in);
+    void drawFlags(ui::Canvas& c, ui::Rect r);
+    void updateSave(const Input& in);
+    void drawSave(ui::Canvas& c, ui::Rect r);
+    std::vector<std::pair<std::string, std::string>> editorHints() const;
+
+    void buildResidents();
+    void buildMoves();
+    void buildReactions();
+    void buildCatalogue();
+    void buildFlags();
+    void openSlotEditor(int slot);
+    void openVillagerEditor(int index);
+
+    Screen screen_ = Screen::Sources;
+    std::vector<SaveSource> sources_;
+    ListNav srcNav_;
+    bool scanned_ = false;
+    std::unique_ptr<poko::SaveSession> session_;
+    SaveSource current_;
+    std::string root_;
+    bool quit_ = false;
+
+    int sec_ = 0;
+    bool content_ = false;
+    std::vector<std::unique_ptr<Modal>> modals_;
+    std::string toast_;
+    bool toastError_ = false;
+    int toastFrames_ = 0;
+    std::string busy_;
+
+    // section state
+    ListNav playerNav_;
+    int bagTab_ = 0, bagSel_ = 0;
+    std::vector<int> resList_, resAreas_;
+    int resArea_ = 0;  // index into resAreas_ (0 = all)
+    std::string resSearch_;
+    ListNav resNav_;
+    std::vector<int> moveList_, reactList_;
+    ListNav moveNav_, reactNav_;
+    int catType_ = 0;
+    std::vector<poko::Entry> catList_;
+    std::string catSearch_[4];
+    ListNav catNav_[4];
+    std::vector<int> flagList_;
+    bool flagKnown_ = true;
+    std::string flagSearch_;
+    ListNav flagNav_;
+    ListNav saveNav_;
+    std::vector<BackupInfo> backups_;
+
+    friend struct SlotEditor;
+    friend struct VillagerEditor;
+};
+
+}  // namespace app

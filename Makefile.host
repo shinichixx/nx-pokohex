@@ -1,0 +1,29 @@
+# Desktop build: unit tests + full UI flow (renders screenshots with --shots).
+# Usage: make -f Makefile.host test     (needs g++, libfreetype-dev, zlib1g-dev, fonts-noto-cjk)
+CXX      ?= g++
+CXXFLAGS ?= -std=c++17 -O2 -g -Wall -Wextra -Wno-unused-parameter
+FT_CFLAGS := $(shell pkg-config --cflags freetype2)
+FT_LIBS   := $(shell pkg-config --libs freetype2)
+CORE := source/core/resources.cpp source/core/save.cpp source/core/storage.cpp source/core/zip.cpp
+UI   := source/ui/canvas.cpp source/ui/font.cpp source/ui/images.cpp
+APP  := source/app/app.cpp
+
+.PHONY: test shots clean
+host_build/core_tests: tests/core_tests.cpp $(CORE)
+	@mkdir -p host_build
+	$(CXX) $(CXXFLAGS) $^ -lz -o $@
+
+host_build/pokonx_host: source/platform/host/host_main.cpp $(CORE) $(UI) $(APP)
+	@mkdir -p host_build
+	$(CXX) $(CXXFLAGS) $(FT_CFLAGS) $^ $(FT_LIBS) -lz -o $@
+
+test: host_build/core_tests host_build/pokonx_host
+	./host_build/core_tests
+	./host_build/pokonx_host
+
+shots: host_build/pokonx_host
+	./host_build/pokonx_host --shots
+	@echo "Screenshots in host_out/shots/"
+
+clean:
+	rm -rf host_build host_out
