@@ -95,11 +95,24 @@ make -f Makefile.host shots    # also writes screenshots to host_out/shots/
 
 On every push to `main`, GitHub Actions builds `PoKoHeX.nro` and commits it to the `build` branch. Pushing a `v*` tag also attaches the `.nro` to a release.
 
+## Legal
+
+Only use PoKoHeX on saves from games you own, on a console you own.
+
+PoKoHeX contains no game code, keys or Nintendo code. It only reads and edits save data that is already on your console or SD card, and everything stays on your Switch.
+
+Questions about getting games, keys, dumps or running Pokopia on a Switch 1 will be closed.
+
+PoKoHeX is not affiliated with Nintendo, The Pokémon Company, Game Freak or Creatures Inc. Nintendo Switch is a trademark of Nintendo. Pokémon, Pokopia and other game names belong to their owners.
+
 ## Credits & license
 
 * **[PokoHex](https://github.com/berichan/PokoHex) by berichan.** This is the foundation of the project. The save format, offsets, game text and icons all come from PokoHex (GPLv3).
 * **[PKSE](https://github.com/kiasta/PKSE) by kiasta.** It inspired editing saves directly on the console.
-* **[stb_image](https://github.com/nothings/stb) by Sean Barrett.** It loads the PNG icons.
+* [devkitPro](https://devkitpro.org) and [libnx](https://github.com/switchbrew/libnx): the toolchain and system library that build and run the `.nro`.
+* [FreeType](https://freetype.org): draws all the text.
+* [zlib](https://zlib.net): unpacks and repacks the save file, and reads and writes JKSV zips.
+* [stb](https://github.com/nothings/stb) by Sean Barrett: stb_image loads the icons, and stb_image_write saves the screenshots in the test run.
 * PoKoHeX for Switch is licensed under GPLv3, the same license as PokoHex. See `LICENSE`.
 
 Only tested on a Nintendo Switch OLED. Use it at your own risk on your own saves, and keep backups. Please don't use it to cheat at the expense of others.
