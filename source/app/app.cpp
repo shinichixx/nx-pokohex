@@ -34,17 +34,20 @@ constexpr int W = 1280, H = 720;
 constexpr int headerH = 76, footerH = 56, sideW = 292;
 }  // namespace theme
 
-static const char* kSecNames[] = {"Player", "Bag", "Residents", "Moves", "Reactions", "Catalogue", "Flags", "Save & Backups"};
+static const char* kSecNames[] = {"Player", "Bag", "Residents", "Moves", "Reactions", "Catalogue",
+                                  "Collection", "Quests", "Flags", "Save & Backups"};
 static const char* kSecSub[] = {"Name, Life Coins, language",
                                 "120 slots + secondary bar",
                                 "Friendship & story flags",
                                 "Learn moves, food boosts",
                                 "Emote wheel",
                                 "Pokédex, habitats, recipes",
+                                "Wardrobe, records, photos",
+                                "Advanced: quest states",
                                 "Advanced progress flags",
                                 "Write, back up, restore"};
 static const Color kSecColor[] = {theme::pink, theme::warn, theme::accent, theme::accent2,
-                                  rgb(0xB59CFF), rgb(0x7FD1FF), rgb(0xFF9F7A), theme::accent};
+                                  rgb(0xB59CFF), rgb(0x7FD1FF), rgb(0xFFD98A), rgb(0xE58BFF), rgb(0xFF9F7A), theme::accent};
 
 // ------------------------------------------------------------------ list nav
 void ListNav::clamp(int n, int visible) {
@@ -414,6 +417,7 @@ struct MenuModal : Modal {
         std::function<void()> run;
     };
     std::string title, subtitle;
+    std::string body;  // optional wrapped text above the options
     const ui::Image* icon = nullptr;
     std::vector<Option> options;
     ListNav nav;
@@ -432,7 +436,10 @@ struct MenuModal : Modal {
         return true;
     }
     void draw(App& a, Canvas& c) override {
-        int w = 640, h = 146 + (int)options.size() * 72;
+        int w = 640;
+        auto lines = body.empty() ? std::vector<std::string>() : a.fonts.wrap(body, 18, w - 64);
+        int bodyH = lines.empty() ? 0 : (int)lines.size() * 26 + 12;
+        int h = 146 + bodyH + (int)options.size() * 72;
         int x = (theme::W - w) / 2, y = (theme::H - h) / 2;
         c.roundRect(x, y, w, h, 20, theme::panel2);
         int tx = x + 32;
@@ -443,6 +450,11 @@ struct MenuModal : Modal {
         a.fonts.draw(c, tx, y + 28, title, 27, theme::text, true, w - (tx - x) - 32);
         a.fonts.draw(c, tx, y + 64, subtitle, 19, theme::dim, false, w - (tx - x) - 32);
         int oy = y + 118;
+        for (auto& l : lines) {
+            a.fonts.draw(c, x + 32, oy, l, 18, theme::dim);
+            oy += 26;
+        }
+        oy = y + 118 + bodyH;
         for (size_t i = 0; i < options.size(); i++) {
             auto& o = options[i];
             a.rowBg(c, x + 20, oy, w - 40, 64, (int)i == nav.sel, true);
@@ -452,6 +464,52 @@ struct MenuModal : Modal {
         }
     }
     std::vector<std::pair<std::string, std::string>> hints() const override { return {{"A", "Select"}, {"B", "Close"}}; }
+};
+
+// Scrollable list of the edits, with the write confirmation
+struct ReviewModal : Modal {
+    std::string title, body;
+    std::vector<std::string> changes;
+    std::function<void()> onYes;
+    ListNav nav;
+    static constexpr int rows = 11, rowH = 32;
+    bool update(App&, const Input& in) override {
+        if (in.has(BtnA)) {
+            auto f = std::move(onYes);
+            f();
+            return false;
+        }
+        // The list only scrolls; nothing in it can be selected.
+        int d = listDelta(in, rows);
+        nav.top = std::clamp(nav.top + d, 0, std::max(0, (int)changes.size() - rows));
+        return !in.has(BtnB);
+    }
+    void draw(App& a, Canvas& c) override {
+        int x = 180, w = 920, y = 40, h = 610;
+        c.roundRect(x, y, w, h, 20, theme::panel2);
+        a.fonts.draw(c, x + 36, y + 24, title, 27, theme::text, true, w - 220);
+        a.fonts.draw(c, x + w - 36, y + 32, fmtInt((long long)changes.size()) + (changes.size() == 1 ? " change" : " changes"), 18,
+                     theme::dim, false, -1, Align::Right);
+        int ly = y + 74;
+        c.roundRect(x + 24, ly, w - 48, rows * rowH + 16, 14, theme::bg2);
+        for (int i = 0; i < rows && nav.top + i < (int)changes.size(); i++)
+            a.fonts.draw(c, x + 44, ly + 12 + i * rowH, changes[nav.top + i], 18, theme::text, false, w - 100);
+        if ((int)changes.size() > rows) {
+            int th = rows * rowH, bh = std::max(30, th * rows / (int)changes.size());
+            c.roundRect(x + w - 38, ly + 8 + (th - bh) * nav.top / ((int)changes.size() - rows), 5, bh, 2.5f, theme::faint);
+        }
+        int ty = ly + rows * rowH + 30;
+        for (auto& l : a.fonts.wrap(body, 17, w - 72)) {
+            a.fonts.draw(c, x + 36, ty, l, 17, theme::dim);
+            ty += 25;
+        }
+    }
+    std::vector<std::pair<std::string, std::string>> hints() const override {
+        std::vector<std::pair<std::string, std::string>> h = {{"A", "Back up and write"}};
+        if ((int)changes.size() > rows) h.push_back({"L/R", "Scroll"});
+        h.push_back({"B", "Cancel"});
+        return h;
+    }
 };
 
 // ------------------------------------------------------------------ slot editor
@@ -516,7 +574,8 @@ struct SlotEditor : Modal {
                 if (row == RItem) {
                     auto* p = new PickerModal;
                     p->title = "Choose an item";
-                    p->all = game::strings().itemSource;
+                    for (auto& e : game::strings().itemSource)
+                        if (a.session()->common().layout().knows("item", e.value)) p->all.push_back(e);
                     std::sort(p->all.begin(), p->all.end(), [](const Entry& x, const Entry& y) {
                         std::string lx = lower(x.text), ly = lower(y.text);
                         return lx != ly ? lx < ly : x.value < y.value;
@@ -612,6 +671,30 @@ struct SlotEditor : Modal {
     }
 };
 
+void App::withCaution(bool& accepted, const std::string& what, std::function<void()> then) {
+    if (accepted) {
+        then();
+        return;
+    }
+    auto* m = new MenuModal;
+    m->title = "Proceed with caution";
+    m->subtitle = "Back up your save before proceeding.";
+    m->body = what + " is experimental and hasn't been tested in-game with PoKoHeX. A wrong change can upset your game's "
+              "progress. If something looks wrong afterwards, restore the backup in Save & Backups.";
+    bool* flag = &accepted;
+    m->options.push_back({"Back up now, then continue", "Copies the whole save to the SD card first (recommended)", true,
+                          [this, flag, then] {
+                              if (!backupNow()) return;
+                              *flag = true;
+                              then();
+                          }});
+    m->options.push_back({"I already have a backup, continue", "Writing still makes its usual backup", true, [flag, then] {
+                              *flag = true;
+                              then();
+                          }});
+    push(m);
+}
+
 void App::openSlotEditor(int slot) {
     auto* m = new SlotEditor;
     m->slot = slot;
@@ -619,13 +702,81 @@ void App::openSlotEditor(int slot) {
 }
 
 // ------------------------------------------------------------------ villager editor
+struct AccessoryEditor : Modal {
+    int index;
+    ListNav nav;
+    static std::string name(App& a, int accessory) {
+        return accessory == 0 ? "Nothing" : a.itemName(accessoryinfo::item(accessory));
+    }
+    void set(App& a, int slot, int accessory) {
+        int resident = index;
+        a.withCaution(a.accessoryCaution_, "Accessory editing", [&a, resident, slot, accessory] {
+            try {
+                SaveFile& s = a.session()->common();
+                for (auto& sl : accessoryinfo::slots(resident))
+                    if (slot < 0 || sl.slot == slot) s.setAccessory(resident, sl.slot, accessory);
+                a.toast(accessory ? a.villagerName(resident) + " wears: " + name(a, accessory) : "Taken off");
+            } catch (const SaveError& e) {
+                a.toast(e.what(), true);
+            }
+        });
+    }
+    bool update(App& a, const Input& in) override {
+        if (in.has(BtnB)) return false;
+        auto slots = accessoryinfo::slots(index);
+        int n = (int)slots.size() + 1;
+        if (in.has(BtnUp)) nav.move(-1, n, n);
+        if (in.has(BtnDown)) nav.move(1, n, n);
+        if (!in.has(BtnA)) return true;
+        if (nav.sel == n - 1) {
+            set(a, -1, 0);
+            return true;
+        }
+        auto slot = slots[nav.sel];
+        auto* p = new PickerModal;
+        p->title = a.villagerName(index) + ": " + accessoryinfo::partName(slot.part);
+        p->all.push_back({0, "Nothing"});
+        for (int i : accessoryinfo::choices(slot.part)) p->all.push_back({i, name(a, i)});
+        p->current = a.session()->common().accessory(index, slot.slot);
+        p->icon = [](int v) { return ui::itemIcon(accessoryinfo::item(v)); };
+        p->onPick = [this, &a, slot](int v) { set(a, slot.slot, v); };
+        p->filter();
+        a.push(p);
+        return true;
+    }
+    void draw(App& a, Canvas& c) override {
+        auto slots = accessoryinfo::slots(index);
+        int rowH = 48, w = 760, h = 186 + ((int)slots.size() + 1) * rowH;
+        int x = (theme::W - w) / 2, y = std::max(10, (theme::H - theme::footerH - h) / 2);
+        c.roundRect(x, y, w, h, 20, theme::panel2);
+        a.drawIcon(c, ui::villagerIcon(index), x + 32, y + 24, 80);
+        a.fonts.draw(c, x + 132, y + 32, a.villagerName(index) + ": accessories", 27, theme::text, true, w - 170);
+        a.fonts.draw(c, x + 132, y + 70, "Proceed with caution: back up your save before changing these.", 17, theme::warn, false, w - 170);
+        int ry = y + 122;
+        for (int i = 0; i <= (int)slots.size(); i++) {
+            bool sel = i == nav.sel, last = i == (int)slots.size();
+            a.rowBg(c, x + 20, ry, w - 40, rowH - 4, sel, true);
+            a.fonts.draw(c, x + 44, ry + 10, last ? "Take everything off" : accessoryinfo::partName(slots[i].part), 20,
+                         last ? theme::danger : theme::text, sel);
+            if (!last) {
+                int acc = a.session()->common().accessory(index, slots[i].slot);
+                a.fonts.draw(c, x + w - 48, ry + 10, name(a, acc), 20, acc ? theme::accent : theme::faint, false, 400, Align::Right);
+            }
+            ry += rowH;
+        }
+    }
+    std::vector<std::pair<std::string, std::string>> hints() const override { return {{"A", "Change"}, {"B", "Done"}}; }
+};
+
 struct VillagerEditor : Modal {
     int index;
     ListNav nav;
+    bool canWear(App& a) const { return a.session()->common().hasAccessories() && !accessoryinfo::slots(index).empty(); }
     bool update(App& a, const Input& in) override {
         if (in.has(BtnB)) return false;
-        if (in.has(BtnUp)) nav.move(-1, 2, 2);
-        if (in.has(BtnDown)) nav.move(1, 2, 2);
+        int rows = canWear(a) ? 3 : 2;
+        if (in.has(BtnUp)) nav.move(-1, rows, rows);
+        if (in.has(BtnDown)) nav.move(1, rows, rows);
         Villager v = a.session()->common().villager(index);
         int maxF = std::max<int>(Villager::FriendshipTierMaximum, v.friendship());
         int lr = (in.has(BtnRight) ? 1 : 0) - (in.has(BtnLeft) ? 1 : 0) + (in.has(BtnR) ? 10 : 0) - (in.has(BtnL) ? 10 : 0);
@@ -634,6 +785,12 @@ struct VillagerEditor : Modal {
             int n;
             if (in.has(BtnA) && a.askNumber("Friendship (0-" + std::to_string(maxF) + ")", v.friendship(), 0, maxF, n))
                 v.setFriendship((uint16_t)n);
+        } else if (nav.sel == 2) {
+            if (in.has(BtnA)) {
+                auto* m = new AccessoryEditor;
+                m->index = index;
+                a.push(m);
+            }
         } else if (in.has(BtnA) || lr) {
             v.setNameConversationFinished(!v.nameConversationFinished());
         }
@@ -641,7 +798,8 @@ struct VillagerEditor : Modal {
     }
     void draw(App& a, Canvas& c) override {
         Villager v = a.session()->common().villager(index);
-        int w = 760, h = 420;
+        bool wear = canWear(a);
+        int w = 760, h = wear ? 484 : 420;
         int x = (theme::W - w) / 2, y = (theme::H - h) / 2 - 10;
         c.roundRect(x, y, w, h, 20, theme::panel2);
         a.drawIcon(c, ui::villagerIcon(index), x + 32, y + 28, 104);
@@ -664,7 +822,16 @@ struct VillagerEditor : Modal {
         int tx = x + w - 104;
         c.roundRect(tx, ry + 13, 56, 30, 15, on ? theme::accent : theme::line);
         c.circle(on ? tx + 41.0f : tx + 15.0f, ry + 28.0f, 11, theme::text);
-        ry += 76;
+        ry += 64;
+        if (wear) {
+            int worn = 0;
+            for (auto& s : accessoryinfo::slots(index)) worn += a.session()->common().accessory(index, s.slot) != 0;
+            a.rowBg(c, x + 20, ry, w - 40, 56, nav.sel == 2, true);
+            a.fonts.draw(c, x + 44, ry + 15, "Accessories", 21, theme::text, nav.sel == 2);
+            a.fonts.draw(c, x + w - 48, ry + 15, worn ? std::to_string(worn) + " worn  >" : "None  >", 21, theme::dim, false, -1, Align::Right);
+            ry += 64;
+        }
+        ry += 12;
         std::string info = "Thank points " + std::to_string(v.thankPoints()) + "    Present level " +
                            std::to_string(v.receivedPresentLevel()) + "    Waiting for present: " +
                            (v.waitingForPresent() ? "Yes" : "No");
@@ -740,7 +907,7 @@ void App::draw(Canvas& c) {
         drawHints(c, modals_.back()->hints());
     }
     if (toastFrames_ > 0 && !toast_.empty()) {
-        int tw = fonts.width(toast_, 20) + 56;
+        int tw = fonts.width(toast_, 20, true) + 56;
         int x = (theme::W - tw) / 2, y = theme::H - theme::footerH - 72;
         c.roundRect(x, y, tw, 50, 25, toastError_ ? theme::danger : theme::text);
         fonts.draw(c, x + 28, y + 13, toast_, 20, theme::bg, true);
@@ -878,6 +1045,8 @@ void App::openSource(int index) {
     resArea_ = 0;
     playerNav_ = ListNav();
     saveNav_ = ListNav();
+    questNav_ = ListNav();
+    questCaution_ = accessoryCaution_ = false;
     loadBackups();
     refreshLists();
     toast("Loaded save version " + std::string(session_->common().layout().label));
@@ -897,6 +1066,7 @@ void App::refreshLists() {
     buildMoves();
     buildReactions();
     buildCatalogue();
+    buildQuests();
     buildFlags();
 }
 
@@ -912,7 +1082,9 @@ std::vector<std::pair<std::string, std::string>> App::editorHints() const {
         case SecResidents: h = {{"A", "Edit"}, {"Y", "Search"}, {"L/R", "Area"}, {"X", "Max friendship"}}; break;
         case SecMoves: h = {{"A", "Actions"}, {"X", "Learn all"}}; break;
         case SecReactions: h = {{"A", "Learn"}, {"X", "Learn all"}}; break;
-        case SecCatalogue: h = {{"A", catalogueinfo::action((CatalogueType)catType_, false)}, {"Y", "Search"}, {"L/R", "Tab"}, {"X", "All"}}; break;
+        case SecCatalogue:
+        case SecCollection: h = {{"A", catalogueinfo::action((CatalogueType)catType(), false)}, {"Y", "Search"}, {"L/R", "Tab"}, {"X", "All"}}; break;
+        case SecQuests: h = {{"A", "Edit"}, {"Y", "Search"}, {"L/R", "Area"}, {"X", "Filter"}}; break;
         case SecFlags: h = {{"A", "Toggle"}, {"Y", "Search"}, {"X", flagKnown_ ? "Show all" : "Known only"}}; break;
         case SecSave: h = {{"A", "Select"}, {"Y", "Delete backup"}}; break;
     }
@@ -921,13 +1093,18 @@ std::vector<std::pair<std::string, std::string>> App::editorHints() const {
     return h;
 }
 
+void App::setSection(int sec) {
+    sec_ = (sec + SecCount) % SecCount;
+    buildCatalogue();
+}
+
 void App::updateEditor(const Input& in) {
     if (in.has(BtnZL)) {
-        sec_ = (sec_ + SecCount - 1) % SecCount;
+        setSection(sec_ - 1);
         return;
     }
     if (in.has(BtnZR)) {
-        sec_ = (sec_ + 1) % SecCount;
+        setSection(sec_ + 1);
         return;
     }
     if (in.has(BtnPlus)) {
@@ -943,8 +1120,8 @@ void App::updateEditor(const Input& in) {
         return;
     }
     if (!content_) {
-        if (in.has(BtnUp)) sec_ = (sec_ + SecCount - 1) % SecCount;
-        if (in.has(BtnDown)) sec_ = (sec_ + 1) % SecCount;
+        if (in.has(BtnUp)) setSection(sec_ - 1);
+        if (in.has(BtnDown)) setSection(sec_ + 1);
         if (in.has(BtnA) || in.has(BtnRight)) content_ = true;
         if (in.has(BtnB)) {
             if (session_->isEdited())
@@ -965,7 +1142,9 @@ void App::updateEditor(const Input& in) {
         case SecResidents: updateResidents(in); break;
         case SecMoves: updateMoves(in); break;
         case SecReactions: updateReactions(in); break;
-        case SecCatalogue: updateCatalogue(in); break;
+        case SecCatalogue:
+        case SecCollection: updateCatalogue(in); break;
+        case SecQuests: updateQuests(in); break;
         case SecFlags: updateFlags(in); break;
         case SecSave: updateSave(in); break;
     }
@@ -976,10 +1155,10 @@ void App::drawSidebar(Canvas& c) {
     int h = theme::H - theme::headerH - theme::footerH;
     c.fill(0, y0, theme::sideW, h, theme::bg2);
     c.fill(theme::sideW, y0, 1, h, theme::line);
-    int y = y0 + 16;
+    int y = y0 + 9;
     for (int i = 0; i < SecCount; i++) {
         bool sel = i == sec_;
-        int rh = 62;
+        int rh = 53;
         if (sel) {
             if (!content_) {
                 c.roundRect(12, y, theme::sideW - 24, rh, 14, theme::accent.alpha(40));
@@ -988,10 +1167,10 @@ void App::drawSidebar(Canvas& c) {
                 c.roundRect(12, y, theme::sideW - 24, rh, 14, Color(255, 255, 255, 16));
             }
         }
-        c.roundRect(28, y + 19, 24, 24, 8, kSecColor[i].alpha(sel ? 255 : 140));
-        fonts.draw(c, 66, y + 8, kSecNames[i], 21, sel ? theme::text : theme::dim, sel);
-        fonts.draw(c, 66, y + 35, kSecSub[i], 15, sel ? theme::dim : theme::faint, false, theme::sideW - 84);
-        y += rh + 8;
+        c.roundRect(28, y + 15, 24, 24, 8, kSecColor[i].alpha(sel ? 255 : 140));
+        fonts.draw(c, 66, y + 4, kSecNames[i], 20, sel ? theme::text : theme::dim, sel);
+        fonts.draw(c, 66, y + 29, kSecSub[i], 15, sel ? theme::dim : theme::faint, false, theme::sideW - 84);
+        y += rh + 4;
     }
 }
 
@@ -1006,7 +1185,9 @@ void App::drawEditor(Canvas& c) {
         case SecResidents: drawResidents(c, r); break;
         case SecMoves: drawMoves(c, r); break;
         case SecReactions: drawReactions(c, r); break;
-        case SecCatalogue: drawCatalogue(c, r); break;
+        case SecCatalogue:
+        case SecCollection: drawCatalogue(c, r); break;
+        case SecQuests: drawQuests(c, r); break;
         case SecFlags: drawFlags(c, r); break;
         case SecSave: drawSave(c, r); break;
     }
@@ -1039,7 +1220,7 @@ void App::updatePlayer(const Input& in) {
         } else if (row == 1) {
             if (in.has(BtnA)) {
                 int v;
-                if (askNumber("Life Coins", s.lifeCoins(), 0, 999999999, v)) s.setLifeCoins(v);
+                if (askNumber("Life Coins (0-999,999)", s.lifeCoins(), 0, SaveLayout::LifeCoinsMax, v)) s.setLifeCoins(v);
             }
         } else if (row == 2 && (lr || in.has(BtnA))) {
             int li = (game::languageIndex() + (lr ? lr : 1) + kLanguageCount) % kLanguageCount;
@@ -1111,15 +1292,11 @@ void App::drawPlayer(Canvas& c, ui::Rect r) {
     cards.push_back({"Residents", s.villagerCount() ? std::to_string(res) : "n/a", s.villagerCount() ? 1.0f : 0.0f, theme::accent});
     if (s.hasCatalogue()) {
         auto cat = s.catalogue();
-        int done = 0;
-        auto dex = catalogueinfo::entries(CatalogueType::Pokedex);
-        for (auto& e : dex)
-            if (cat.state(CatalogueType::Pokedex, e.value) == 2) done++;
+        int done = cat.count(CatalogueType::Pokedex);
+        auto& dex = cat.entries(CatalogueType::Pokedex);
         cards.push_back({"Pokédex registered", std::to_string(done) + " / " + std::to_string(dex.size()), dex.empty() ? 0 : (float)done / dex.size(), theme::pink});
-        int rec = 0;
-        auto rl = catalogueinfo::entries(CatalogueType::Crafting);
-        for (auto& e : rl)
-            if (cat.state(CatalogueType::Crafting, e.value) == 2) rec++;
+        int rec = cat.count(CatalogueType::Crafting);
+        auto& rl = cat.entries(CatalogueType::Crafting);
         cards.push_back({"Recipes learned", std::to_string(rec) + " / " + std::to_string(rl.size()), rl.empty() ? 0 : (float)rec / rl.size(), theme::accent2});
     } else {
         cards.push_back({"Pokédex", "n/a", 0, theme::pink});
@@ -1471,7 +1648,7 @@ void App::buildReactions() {
     reactList_.clear();
     auto& names = game::strings().reactions;
     for (int i = 0; i < (int)names.size(); i++)
-        if (Reaction::isPublic(i) && !names[i].empty()) reactList_.push_back(i);
+        if (Reaction::isPublic(i) && session_->common().layout().knows("reaction", i)) reactList_.push_back(i);
     reactNav_.clamp((int)reactList_.size(), 8);
 }
 
@@ -1538,29 +1715,30 @@ void App::buildCatalogue() {
         return;
     }
     catList_.clear();
-    for (auto& e : catalogueinfo::entries((CatalogueType)catType_))
-        if (matches(e.text, e.value, catSearch_[catType_])) catList_.push_back(e);
-    catNav_[catType_].clamp((int)catList_.size(), 7);
+    for (auto& e : session_->common().catalogue().entries((CatalogueType)catType()))
+        if (matches(e.text, e.value, catSearch_[catType()])) catList_.push_back(e);
+    catNav_[catType()].clamp((int)catList_.size(), 7);
 }
 
 void App::updateCatalogue(const Input& in) {
     SaveFile& s = session_->common();
     if (!s.hasCatalogue()) return;
     if (in.has(BtnL) || in.has(BtnR)) {
-        catType_ = (catType_ + (in.has(BtnR) ? 1 : 3)) % 4;
+        int& tab = catTab_[sec_ == SecCollection];
+        tab = (tab + (in.has(BtnR) ? 1 : catTabs() - 1)) % catTabs();
         buildCatalogue();
         return;
     }
-    ListNav& nav = catNav_[catType_];
+    ListNav& nav = catNav_[catType()];
     if (in.has(BtnUp)) nav.move(-1, (int)catList_.size(), 7);
     if (in.has(BtnDown)) nav.move(1, (int)catList_.size(), 7);
     if (in.has(BtnLeft)) nav.move(-7, (int)catList_.size(), 7);
     if (in.has(BtnRight)) nav.move(7, (int)catList_.size(), 7);
-    auto type = (CatalogueType)catType_;
+    auto type = (CatalogueType)catType();
     if (in.has(BtnY)) {
         std::string q;
-        if (platform.keyboard("Search " + std::string(catalogueinfo::title(type)), catSearch_[catType_], false, 30, q)) {
-            catSearch_[catType_] = q;
+        if (platform.keyboard("Search " + std::string(catalogueinfo::title(type)), catSearch_[catType()], false, 30, q)) {
+            catSearch_[catType()] = q;
             nav = ListNav();
             buildCatalogue();
         }
@@ -1597,42 +1775,43 @@ void App::updateCatalogue(const Input& in) {
 
 void App::drawCatalogue(Canvas& c, ui::Rect r) {
     SaveFile& s = session_->common();
-    sectionTitle(*this, c, r, "Catalogue", "Register Pokédex entries, record habitats, learn crafting recipes and cooking.");
+    if (sec_ == SecCollection)
+        sectionTitle(*this, c, r, "Collection", "Outfits, hairstyles, Human Records, Ancient Artifacts, Highlight Reel and photo extras.");
+    else
+        sectionTitle(*this, c, r, "Catalogue", "Register Pokédex entries, record habitats, learn crafting recipes and cooking.");
     int x = r.x + 36, w = r.w - 72, y = r.y + 100;
     if (!s.hasCatalogue()) {
-        fonts.draw(c, x, y + 20, "The catalogue needs save version 2.0.1 or later.", 21, theme::dim);
+        fonts.draw(c, x, y + 20, "This section needs save version 2.0.1 or later.", 21, theme::dim);
         return;
     }
-    auto type = (CatalogueType)catType_;
+    auto type = (CatalogueType)catType();
     auto cat = s.catalogue();
     // Tabs
     int tx = x;
     buttonGlyph(c, tx + 14, y + 20, "L");
     tx += 36;
-    for (int t = 0; t < 4; t++) {
+    for (int t = catFirst(); t < catFirst() + catTabs(); t++) {
         std::string name = catalogueinfo::title((CatalogueType)t);
-        int tw = fonts.width(name, 19, true) + 36;
-        bool on = t == catType_;
+        int tw = fonts.width(name, 19, true) + (sec_ == SecCollection ? 24 : 36);
+        bool on = t == catType();
         c.roundRect(tx, y, tw, 40, 20, on ? theme::accent : theme::panel);
-        fonts.draw(c, tx + 18, y + 9, name, 19, on ? theme::bg : theme::dim, true);
-        tx += tw + 8;
+        fonts.draw(c, tx + tw / 2, y + 9, name, 19, on ? theme::bg : theme::dim, true, -1, Align::Center);
+        tx += tw + (sec_ == SecCollection ? 4 : 8);
     }
     buttonGlyph(c, tx + 14, y + 20, "R");
     // Progress for this tab
-    auto all = catalogueinfo::entries(type);
-    int done = 0;
-    for (auto& e : all)
-        if (cat.state(type, e.value) == 2) done++;
-    fonts.draw(c, x + w, y + 10, std::to_string(done) + " / " + std::to_string(all.size()) + " " + lower(catalogueinfo::status(type, 2)), 18, theme::dim, false, -1, Align::Right);
+    auto& all = cat.entries(type);
+    int done = cat.count(type);
+    fonts.draw(c, x + w, y + 64, std::to_string(done) + " / " + std::to_string(all.size()) + " " + lower(catalogueinfo::status(type, 2)), 18, theme::dim, false, -1, Align::Right);
     y += 54;
     // Search bar
     c.roundRect(x, y, 360, 38, 19, theme::panel);
     buttonGlyph(c, x + 22, y + 19, "Y");
-    fonts.draw(c, x + 44, y + 8, catSearch_[catType_].empty() ? "Search" : catSearch_[catType_], 18,
-               catSearch_[catType_].empty() ? theme::faint : theme::text, false, 290);
-    progressBar(c, x + 380, y + 14, w - 380, 10, all.empty() ? 0 : (float)done / all.size(), theme::accent);
+    fonts.draw(c, x + 44, y + 8, catSearch_[catType()].empty() ? "Search" : catSearch_[catType()], 18,
+               catSearch_[catType()].empty() ? theme::faint : theme::text, false, 290);
+    progressBar(c, x + 380, y + 14, w - 380 - 260, 10, all.empty() ? 0 : (float)done / all.size(), theme::accent);
     y += 50;
-    ListNav& nav = catNav_[catType_];
+    ListNav& nav = catNav_[catType()];
     int rowH = 54;
     for (int i = 0; i < 7 && nav.top + i < (int)catList_.size(); i++) {
         int li = nav.top + i;
@@ -1641,7 +1820,8 @@ void App::drawCatalogue(Canvas& c, ui::Rect r) {
         bool sel = li == nav.sel;
         rowBg(c, x - 8, ry, w + 16, rowH - 6, sel, content_);
         const ui::Image* icon = nullptr;
-        if (type == CatalogueType::Crafting || type == CatalogueType::Cooking) icon = ui::itemIcon(catalogueinfo::item(type, e.value));
+        if (type == CatalogueType::Outfits || type == CatalogueType::Hairstyles) icon = ui::wardrobeIcon(e.value);
+        else if (int item = catalogueinfo::item(type, e.value)) icon = ui::itemIcon(item);
         else if (type == CatalogueType::Pokedex) icon = ui::villagerIcon(catalogueinfo::resident(e.value));
         drawIcon(c, icon, x, ry + 2, 44);
         fonts.draw(c, x + 60, ry + 11, e.text, 20, theme::text, sel, w - 330);
@@ -1652,6 +1832,166 @@ void App::drawCatalogue(Canvas& c, ui::Rect r) {
         badge(c, x + w, ry + 10, catalogueinfo::status(type, st), bg, fg, Align::Right);
     }
     if (catList_.empty()) fonts.draw(c, x, y + 20, "Nothing matches.", 20, theme::dim);
+}
+
+// ------------------------------------------------------------------ Quests
+struct QuestFilter {
+    const char* name;
+    unsigned states;  // bit per QuestState
+};
+static const QuestFilter kQuestFilters[] = {{"All states", 0xFFFFFFFF}, {"In progress", 1u << 2 | 1u << 3}, {"Not started", 1u << 1}, {"Done", 1u << 4}};
+
+static std::string questSummary(const QuestInfo& q) {
+    std::string out;
+    int flags = 0;
+    for (auto& e : q.done) {
+        if (e.kind == 'f' || e.kind == 'u') flags++;
+        else out += (out.empty() ? "" : ", ") + questinfo::describe(e);
+    }
+    if (flags) out += (out.empty() ? "" : ", ") + std::to_string(flags) + (flags == 1 ? " story flag" : " story flags");
+    return out;
+}
+
+void App::buildQuests() {
+    questList_.clear();
+    SaveFile& s = session_->common();
+    if (!s.hasQuests()) return;
+    if (!s.layout().is300() && questArea_ == questinfo::AreaCount) questArea_ = 0;
+    for (int id : s.questIds()) {
+        if (questArea_ && questinfo::area(id) != questArea_ - 1) continue;
+        if (!(kQuestFilters[questFilter_].states >> (s.questState(id) & 31) & 1)) continue;
+        if (!matches(questinfo::title(id) + " " + questSummary(*questinfo::find(id)), id, questSearch_)) continue;
+        questList_.push_back(id);
+    }
+    questNav_.clamp((int)questList_.size(), 6);
+}
+
+void App::openQuestMenu(int id) {
+    SaveFile& s = session_->common();
+    int state = s.questState(id);
+    auto& q = *questinfo::find(id);
+    auto* m = new MenuModal;
+    m->title = questinfo::title(id);
+    m->subtitle = "Quest " + std::to_string(id) + "  ·  " + questinfo::areaName(questinfo::area(id)) + "  ·  " + questinfo::stateName(state);
+    std::string gives;
+    bool fresh = state < (int)QuestState::InProgress;
+    int skipped = q.doneOther + (fresh ? q.startOther : 0), n = 0;
+    auto effects = q.done;
+    if (fresh) effects.insert(effects.begin(), q.start.begin(), q.start.end());
+    for (auto& e : effects)
+        if (++n <= 8) gives += (n > 1 ? ", " : "") + questinfo::describe(e);
+    if (n > 8) gives += " and " + std::to_string(n - 8) + " more";
+    m->body = gives.empty() ? "PoKoHeX knows no rewards for this quest." : "Gives: " + gives + ".";
+    if (skipped)
+        m->body += " " + std::to_string(skipped) + (skipped == 1 ? " step" : " steps") +
+                   " only the game can do (scenes, buildings, move-ins) would be skipped.";
+    if (q.titleFromPlayer) m->body += " The title was mapped by a player and may be off.";
+    auto add = [&](const std::string& label, const std::string& note, bool enabled, std::function<void()> run) {
+        m->options.push_back({label, note, enabled, [this, run] {
+                                  withCaution(questCaution_, "Quest editing", [this, run] {
+                                      try {
+                                          run();
+                                      } catch (const SaveError& e) {
+                                          toast(e.what(), true);
+                                      }
+                                      buildQuests();
+                                  });
+                              }});
+    };
+    bool done = state == (int)QuestState::Done;
+    if (!effects.empty()) add("Complete with rewards", "Marks it done and applies the flags, moves and recipes above", !done, [this, id] {
+        int left = session_->common().completeQuest(id);
+        toast(left ? "Quest done. " + std::to_string(left) + (left == 1 ? " step was" : " steps were") + " left to the game" : "Quest done");
+    });
+    add(effects.empty() ? "Complete" : "Complete, state only", "Marks it done and changes nothing else", !done, [this, id] {
+        session_->common().setQuestState(id, QuestState::Done);
+        toast("Quest marked done");
+    });
+    add("Mark in progress", "Also applies what starting it gives", state != (int)QuestState::InProgress, [this, id] {
+        session_->common().startQuest(id);
+        toast("Quest marked in progress");
+    });
+    add("Mark not started", "Only the state changes; rewards stay", state != (int)QuestState::NotStarted, [this, id] {
+        session_->common().setQuestState(id, QuestState::NotStarted);
+        toast("Quest marked not started");
+    });
+    while (!m->options[m->nav.sel].enabled) m->nav.sel++;
+    push(m);
+}
+
+void App::updateQuests(const Input& in) {
+    SaveFile& s = session_->common();
+    if (!s.hasQuests()) return;
+    int n = (int)questList_.size();
+    if (in.has(BtnUp)) questNav_.move(-1, n, 6);
+    if (in.has(BtnDown)) questNav_.move(1, n, 6);
+    if (in.has(BtnLeft)) questNav_.move(-6, n, 6);
+    if (in.has(BtnRight)) questNav_.move(6, n, 6);
+    bool rebuild = false;
+    if (in.has(BtnL) || in.has(BtnR)) {
+        int areas = questinfo::AreaCount + (s.layout().is300() ? 1 : 0);
+        questArea_ = (questArea_ + (in.has(BtnR) ? 1 : areas - 1)) % areas;
+        rebuild = true;
+    }
+    if (in.has(BtnX)) {
+        questFilter_ = (questFilter_ + 1) % (int)(sizeof kQuestFilters / sizeof *kQuestFilters);
+        rebuild = true;
+    }
+    if (in.has(BtnY)) {
+        std::string q;
+        if (platform.keyboard("Search quests", questSearch_, false, 30, q)) {
+            questSearch_ = q;
+            rebuild = true;
+        }
+    }
+    if (rebuild) {
+        questNav_ = ListNav();
+        buildQuests();
+        return;
+    }
+    if (in.has(BtnA) && n) openQuestMenu(questList_[questNav_.sel]);
+}
+
+void App::drawQuests(Canvas& c, ui::Rect r) {
+    SaveFile& s = session_->common();
+    sectionTitle(*this, c, r, "Quests", "See where every quest stands, and finish one that is stuck.");
+    int x = r.x + 36, w = r.w - 72, y = r.y + 96;
+    if (!s.hasQuests()) {
+        fonts.draw(c, x, y + 20, "Quests need save version 2.0.1 or later.", 21, theme::dim);
+        return;
+    }
+    c.roundRect(x, y, w, 40, 12, theme::warn.alpha(40));
+    fonts.draw(c, x + 18, y + 9, "Proceed with caution: back up your save before proceeding. Only edit stuck quests.", 17,
+               theme::warn, true, w - 36);
+    y += 52;
+    c.roundRect(x, y, 330, 40, 20, theme::panel);
+    buttonGlyph(c, x + 24, y + 20, "L");
+    fonts.draw(c, x + 165, y + 9, questArea_ ? questinfo::areaName(questArea_ - 1) : "All areas", 18, theme::text, true, 240, Align::Center);
+    buttonGlyph(c, x + 306, y + 20, "R");
+    c.roundRect(x + 342, y, 190, 40, 20, theme::panel);
+    buttonGlyph(c, x + 366, y + 20, "X");
+    fonts.draw(c, x + 390, y + 9, kQuestFilters[questFilter_].name, 18, theme::text, true, 130);
+    c.roundRect(x + 544, y, 230, 40, 20, theme::panel);
+    buttonGlyph(c, x + 568, y + 20, "Y");
+    fonts.draw(c, x + 592, y + 9, questSearch_.empty() ? "Search" : questSearch_, 18, questSearch_.empty() ? theme::faint : theme::text, false, 170);
+    fonts.draw(c, x + w, y + 10, std::to_string(questList_.size()) + " quests", 18, theme::dim, false, -1, Align::Right);
+    y += 52;
+    int rowH = 62;
+    for (int i = 0; i < 6 && questNav_.top + i < (int)questList_.size(); i++) {
+        int li = questNav_.top + i, id = questList_[li];
+        int ry = y + i * rowH;
+        bool sel = li == questNav_.sel;
+        auto& q = *questinfo::find(id);
+        rowBg(c, x - 8, ry, w + 16, rowH - 6, sel, content_);
+        fonts.draw(c, x + 8, ry + 17, pad4(id), 17, theme::faint);
+        fonts.draw(c, x + 70, ry + 5, questinfo::title(id), 20, q.title.empty() ? theme::dim : theme::text, sel, w - 240);
+        std::string gives = questSummary(q);
+        fonts.draw(c, x + 70, ry + 31, questinfo::areaName(questinfo::area(id)) + (gives.empty() ? "" : "  ·  " + gives), 15, theme::dim, false, w - 240);
+        int st = s.questState(id);
+        Color col = st == (int)QuestState::Done ? theme::accent : st == (int)QuestState::InProgress || st == (int)QuestState::Unlocked ? theme::warn : theme::faint;
+        badge(c, x + w, ry + 14, questinfo::stateName(st), col.alpha(50), col, Align::Right);
+    }
+    if (questList_.empty()) fonts.draw(c, x, y + 20, "No quests match.", 20, theme::dim);
 }
 
 // ------------------------------------------------------------------ Flags
@@ -1746,10 +2086,14 @@ void App::writeChanges() {
     std::string what = current_.kind == SaveSource::Console ? "the console save"
                        : current_.kind == SaveSource::Zip ? "this zip" : "this folder";
     std::string zipNote = current_.kind == SaveSource::Zip ? " The zip is then rebuilt with the new file and checked." : "";
-    confirm("Write changes to " + what + "?",
-            "First a full backup of the current save is copied to " + dir +
-                ". Then only G00/CMNDAT.BIN is replaced and read back to check it." + zipNote,
-            "Back up and write", [this, dir] {
+    auto* review = new ReviewModal;
+    review->title = "Write these changes to " + what + "?";
+    SaveFile before = session_->common().asOpened();
+    review->changes = describeChanges(before, session_->common());
+    if (review->changes.empty()) review->changes.push_back("Small internal changes only");
+    review->body = "First a full backup of the current save is copied to " + dir +
+                ". Then only G00/CMNDAT.BIN is replaced and read back to check it." + zipNote;
+    review->onYes = [this, dir] {
                 std::string err;
                 setBusy("Backing up the current save...");
                 if (!session_->backupTo(dir, err, [this](const std::string& f, int i, int n) {
@@ -1779,10 +2123,11 @@ void App::writeChanges() {
                 clearBusy();
                 loadBackups();
                 toast("Saved! Backup kept in " + dir.substr(dir.find_last_of('/') + 1));
-            });
+            };
+    push(review);
 }
 
-void App::backupNow() {
+bool App::backupNow() {
     std::string dir = newBackupDir("_manual");
     std::string err;
     setBusy("Backing up...");
@@ -1791,6 +2136,7 @@ void App::backupNow() {
     loadBackups();
     if (ok) toast("Backup created");
     else message("Backup failed", err);
+    return ok;
 }
 
 void App::updateSave(const Input& in) {

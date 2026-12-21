@@ -46,6 +46,7 @@ static void testLifeCoins() {
     auto r = SaveFile::read(s.write());
     CHECK(r.lifeCoins() == 999999);
     CHECK(throws([&] { s.setLifeCoins(-1); }));
+    CHECK(throws([&] { s.setLifeCoins(1000000); }));
     auto old = SaveFile::read(makeCommon(SaveLayout::Version70, nullptr));
     CHECK(!old.lifeCoinsEditable());
     CHECK(old.lifeCoins() == 0);
@@ -95,8 +96,9 @@ static void testItems() {
 static void testStrings() {
     for (int i = 0; i < kLanguageCount; i++) {
         GameStrings s(kLanguageCodes[i]);
-        CHECK(s.items.size() == 4600);
-        CHECK(s.itemSource.size() == 3586);
+        CHECK(s.items.size() == 4783);
+        CHECK(s.itemSource.size() == 3920);
+        CHECK(s.reactions[97] == "Hug");  // 3.0.0 names exist in English only
     }
 }
 
@@ -155,17 +157,17 @@ static void testAbilitiesFlagsCatalogue() {
     auto c = s.catalogue();
     int n = c.unlockAll(CatalogueType::Crafting);
     CHECK(n > 0);
-    auto e = catalogueinfo::entries(CatalogueType::Crafting);
+    auto e = catalogueinfo::entries(CatalogueType::Crafting, SaveLayout::Version381);
     CHECK(c.state(CatalogueType::Crafting, e.back().value) == 2);
     CHECK(c.unlockAll(CatalogueType::Pokedex) > 0);
     CHECK(c.unlockAll(CatalogueType::Habitats) > 0);
     CHECK(c.unlockAll(CatalogueType::Cooking) > 0);
     auto r = SaveFile::read(s.write());
     auto rc = r.catalogue();
-    for (auto& x : catalogueinfo::entries(CatalogueType::Cooking)) CHECK(rc.state(CatalogueType::Cooking, x.value) == 2);
+    for (auto& x : catalogueinfo::entries(CatalogueType::Cooking, SaveLayout::Version381)) CHECK(rc.state(CatalogueType::Cooking, x.value) == 2);
     printf("  catalogue sizes: dex %zu, habitats %zu, crafting %zu, cooking %zu\n",
-           catalogueinfo::entries(CatalogueType::Pokedex).size(), catalogueinfo::entries(CatalogueType::Habitats).size(),
-           e.size(), catalogueinfo::entries(CatalogueType::Cooking).size());
+           catalogueinfo::entries(CatalogueType::Pokedex, SaveLayout::Version381).size(), catalogueinfo::entries(CatalogueType::Habitats, SaveLayout::Version381).size(),
+           e.size(), catalogueinfo::entries(CatalogueType::Cooking, SaveLayout::Version381).size());
 
     auto fl = r.flags();
     fl.set(82, true);
@@ -306,6 +308,135 @@ static void testVersion300() {
     CHECK(again.lifeCoins() == 123456 && again.playerName() == "Trainer");
 }
 
+static SaveFile emptySave(const SaveLayout& L) {
+    return SaveFile::read(makeCommon(L, [&](std::vector<uint8_t>& r) {
+        memcpy(&r[L.playerNameOffset], "Trainer", 7);
+        r[14 * Villager::SIZE + 1] = 1;  // one resident
+    }));
+}
+
+static int differingBytes(const SaveFile& a, const SaveFile& b) {
+    int n = 0;
+    for (size_t i = 0; i < a.data().size(); i++) n += a.data()[i] != b.data()[i];
+    return n;
+}
+
+static void testCollection() {
+    for (auto* L : {&SaveLayout::Version381, &SaveLayout::Version600}) {
+        bool v3 = L->is300();
+        auto s = emptySave(*L);
+        auto c = s.catalogue();
+        size_t sizes[kCatalogueTypeCount];
+        for (int t = 0; t < kCatalogueTypeCount; t++) {
+            auto type = (CatalogueType)t;
+            sizes[t] = c.entries(type).size();
+            CHECK(sizes[t] > 0 && c.count(type) == 0);
+            CHECK(c.unlockAll(type) == (int)sizes[t]);
+            CHECK(c.count(type) == (int)sizes[t]);
+            CHECK(c.unlockAll(type) == 0);
+        }
+        printf("  %s: %zu outfits, %zu hairstyles, %zu records, %zu artifacts, %zu reel, %zu frames, %zu filters\n", L->label,
+               sizes[4], sizes[5], sizes[6], sizes[7], sizes[8], sizes[9], sizes[10]);
+        CHECK(sizes[4] + sizes[5] == (v3 ? 47u : 38u));
+        CHECK(s.data()[L->obtainedItemsOffset + 2400] == 1);
+    }
+    // A 2.0.1 save is never given 3.0.0 entries.
+    auto old = emptySave(SaveLayout::Version381);
+    CHECK(throws([&] { old.catalogue().unlock(CatalogueType::Outfits, 2429); }));
+    CHECK(throws([&] { old.abilities().learnReaction(117); }));
+    auto s = emptySave(SaveLayout::Version600);
+    s.abilities().learnReaction(130);
+    CHECK(s.abilities().reaction(130).learned() && s.abilities().reactionSlot(0) == 130);
+    // New items use the longer obtained table.
+    s.item(0).set(4675, 1);
+    CHECK(s.data()[SaveLayout::Version600.obtainedItemsOffset + 4675] == 0x43);
+    // Unlocking a habitat shows its registered Pokemon, in either order, and only those.
+    const int habitat = 1, slot = 52;
+    int dexFirst, habitatFirst;
+    {
+        auto x = emptySave(SaveLayout::Version600), base = emptySave(SaveLayout::Version600);
+        x.catalogue().unlock(CatalogueType::Habitats, habitat);
+        CHECK(differingBytes(x, base) == 1);
+        x.catalogue().unlock(CatalogueType::Pokedex, slot);
+        habitatFirst = differingBytes(x, base);
+        auto y = emptySave(SaveLayout::Version600);
+        y.catalogue().unlock(CatalogueType::Pokedex, slot);
+        CHECK(differingBytes(y, base) == 1);
+        y.catalogue().unlock(CatalogueType::Habitats, habitat);
+        dexFirst = differingBytes(y, base);
+        CHECK(x.data() == y.data());
+    }
+    CHECK(dexFirst == 4 && habitatFirst == 4);  // Pokedex byte, habitat byte, two bitmap bytes
+}
+
+static void testQuests() {
+    for (auto* L : {&SaveLayout::Version381, &SaveLayout::Version600}) {
+        auto s = emptySave(*L);
+        auto ids = s.questIds();
+        CHECK(ids.size() == (L->is300() ? 702u : 654u));
+        for (int id : ids) s.setQuestState(id, QuestState::NotStarted);
+        CHECK(differingBytes(s, s.asOpened()) == (int)ids.size());  // no two quests share a byte
+        // Quest 5 teaches Water Gun, quest 12 sets the Workbench Craft flag.
+        s.setQuestState(12, QuestState::Done);
+        CHECK(!s.flags().get(135));
+        s.setQuestState(12, QuestState::InProgress);
+        CHECK(s.completeQuest(5) > 0);
+        CHECK(s.questState(5) == 4 && s.abilities().isSkillLearned(3));
+        s.completeQuest(12);
+        CHECK(s.flags().get(135));
+        CHECK(s.completeQuest(12) == 0);
+        for (int id : ids) s.completeQuest(id);
+        auto r = SaveFile::read(s.write());
+        for (int id : ids) CHECK(r.questState(id) == 4);
+        CHECK(throws([&] { s.questState(0); }));
+        CHECK(throws([&] { s.questState(1200); }));
+    }
+    CHECK(throws([&] { emptySave(SaveLayout::Version381).questState(1001); }));
+    CHECK(!emptySave(SaveLayout::Version70).hasQuests());
+}
+
+static void testAccessories() {
+    auto s = emptySave(SaveLayout::Version600);
+    auto slots = accessoryinfo::slots(14);
+    CHECK(slots.size() == 5 && accessoryinfo::partName(slots[0].part) == "Head");
+    auto fits = accessoryinfo::choices(slots[0].part);
+    CHECK(!fits.empty());
+    s.setAccessory(14, 0, fits[0]);
+    CHECK(s.accessory(14, 0) == fits[0]);
+    CHECK(differingBytes(s, s.asOpened()) == 1);
+    CHECK(throws([&] { s.setAccessory(14, 0, 200); }));
+    CHECK(throws([&] { s.setAccessory(14, 7, fits[0]); }));
+    CHECK(throws([&] { s.setAccessory(15, 0, fits[0]); }));  // not in this save
+    s.setAccessory(14, 0, 0);
+    CHECK(!s.isEdited());
+    auto old = emptySave(SaveLayout::Version381);
+    CHECK(!old.hasAccessories());
+    CHECK(throws([&] { old.setAccessory(14, 0, fits[0]); }));
+}
+
+static void testDescribeChanges() {
+    auto s = emptySave(SaveLayout::Version600);
+    auto lines = [&] {
+        auto before = s.asOpened();
+        return describeChanges(before, s);
+    };
+    CHECK(lines().empty());
+    s.setLifeCoins(5);
+    CHECK((lines() == std::vector<std::string>{"Life Coins: 0 > 5"}));
+    s.setPlayerName("Ash");
+    s.item(3).set(404, 2);
+    s.villager(14).setFriendship(170);
+    s.setAccessory(14, 0, accessoryinfo::choices(1)[0]);
+    s.abilities().learnSkill(1);
+    s.abilities().learnReaction(6);
+    s.catalogue().unlock(CatalogueType::Outfits, 2403);
+    s.setQuestState(12, QuestState::Done);
+    s.flags().set(82, true);
+    auto l = lines();
+    for (auto& x : l) printf("  change: %s\n", x.c_str());
+    CHECK(l.size() == 10);
+}
+
 int main() {
     res::setRoot("romfs");
     testItems();
@@ -314,6 +445,10 @@ int main() {
     testNameAndInventoryRoundTrip();
     testAbilitiesFlagsCatalogue();
     testVersion300();
+    testCollection();
+    testQuests();
+    testAccessories();
+    testDescribeChanges();
     testRejects();
     testSessionBackupRestore();
     testZip();

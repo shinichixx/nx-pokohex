@@ -1,0 +1,47 @@
+2400 outfit Pokémon Center
+2401 outfit Team Rocket
+2402 outfit Rock-solid
+2403 outfit Ranger
+2404 outfit Ninja
+2405 outfit Psychic Master
+2406 outfit Black Belt
+2407 outfit Sailor
+2408 outfit Super Nerd
+2409 outfit Roughneck
+2410 outfit Bird Keeper
+2411 outfit Red
+2412 outfit Fresh
+2413 outfit Cool
+2414 outfit Rascal
+2415 outfit Cozy
+2416 outfit Sporty
+2417 outfit Chic
+2418 outfit Professor
+2419 outfit Sightseer
+2420 outfit Mermaid
+2421 outfit Preschooler
+2422 outfit Rad
+2423 outfit Cheerful
+2424 outfit Triathlete
+2425 outfit Calm
+2426 outfit Serene
+2427 outfit Graceful
+2428 outfit Beatdown
+2429 outfit Interviewer
+2460 hair Curly
+2461 hair Parted
+2462 hair Fluffy
+2463 hair Mermaid
+2464 hair Winged pigtails
+2465 hair Sideswept
+2466 hair Simple
+2467 hair Long bangs
+2468 hair Long
+2469 hair Crested
+2470 hair Ponytail
+2471 hair Messy short
+2472 hair Side tails
+2473 hair Blunt-bang bob
+2474 hair Sideswept ponytail
+2475 hair Half-up pigtails
+2476 hair Undercut pigtails

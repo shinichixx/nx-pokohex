@@ -1,0 +1,702 @@
+1|Begin Adventure|player||0||0
+2|Tutorial Start|player||0||0
+3|Follow the Professor|player||1||2
+4|See the Starting Area|player||4||0
+5|Talk to Squirtle|player||1|m3|0
+6|Water Squirtle|player||1||4
+7|Restore Tall Grass|player|f10,f55,f101|3||2
+8|Water dry grass!|game||0|m1|1
+9|Time to get chatty! (Tangrowth)|player||0|f106|1
+10|Water dry grass!|game||0||0
+11|Get Log Chair|player||0||1
+12|Follow Bulbasaur!|player||1|f135|1
+13|Warm up by the campfire!|player||0|f75,f141|1
+14|Find a Pokémon who can use fire!|player||0|f40,f122,f60|1
+15|Purchase Poke Center Kit|player||4||0
+16|Bulbasaur Appears|player||0||1
+17|Light the campfire.|player||0|f121,f18,f16,f138|3
+18|First Fire|player||4||3
+19|Investigate the PC!|player||0|f7,f27|0
+20|PC Tutorial|player||0|f14,f91,f86|1
+21|Complete First Challenge|player||0|f30|0
+22|Complete 3 Challenges|player||0|f22,f26,f133,f140|1
+23|Time to get chatty! (Bulbasaur 2)|player||0|r200,f131|0
+24|A Bed for Buddy|player||0|f37,f38,f127,f128,f23,f24,f25,f96|1
+25|Time to get chatty! (Tangrowth 2)|player||0||0
+26|Wanted: Log table!|game||1||0
+27|Sturdy sticks, please!|game||2|m5|0
+28|Bring me some small logs!|game||1||0
+29|Unlock Stamps / Raise Environment Level to 3|player||0||2
+30|Stones, please!|game||0||0
+31|Stones, please!|game||1|m4,f15|1
+32|To the other side of the wall!|game||0||2
+33|Unlock Challenges Board|player||3||0
+34|Time to get chatty! (Charmander)|player||1||1
+35|Unlock Challenges|player||0||0
+36|Fresh carrots, please!|game||2||2
+37|Unlock Timburr|player||0||1
+38|Unlock Comfort System|player||0|f16,f28,f34,f35|0
+39|Follow the Professor!|player||0||1
+40|Reach Environment Level 4|player||0||1
+41|Complete Wasteland|player||0||1
+42|Build Leaf Den|player||0||0
+43|Talk to Professor|player||0||0
+44|Time to get chatty! (Squirtle)|player||0|f130|0
+45|Wanted: Furniture!|game||2||4
+46|First Steps|player||0||0
+47|First Day|player||0||0
+48|Slowpoke Chain Start|player||2||2
+49|Talk to Professor (Onix)|player||0||0
+50|Clear the path!|game||1||2
+51|Slowpoke Rescue (Onix)|player||0||0
+52|Make a pond!|game||1||2
+53|Wanted: Horsea fountain!|game||1||0
+54|Time for a move!|game||1||1
+55|To the flower field!|game||1||2
+56|Save the trees!|game||1||0
+57|Slowpoke Subquest - Squirtle|player||0||0
+58|Where to Rain Dance?|game||1|f43|0
+59|Slowpoke Yawn Rain|player||0|f95|2
+60|Talk to Kyogre|player||0||4
+61|Kyogre Rescue Complete|player||1||3
+62|Thank the Professor (Onix)|player||0|f109,f61|3
+63|Meet Squirtle|player||0||0
+64|Soak the soil!|game||1|m2|2
+65|Grow some beans!|game||1||1
+67|Unlock Drilbur|player||3||0
+68|Househunting!|game||1||1
+69|Yawn up a storm|player||0||0
+70|Scyther Lumber Quest|player||0||1
+71||||0||0
+72|Time to get chatty! (Hitmonchan 3)|player||1||0
+73|Check what’s up there!|game||1||1
+74|To the other side of the wall!|game||0||0
+75|Log Chair|player||0||0
+76|To the other side of the wall!|game||2||1
+77|Make a hydrated tall grass habitat!|game||1||0
+78|Make a pond!|game||1||1
+79|Drilbur Unlock|player||0||2
+80|Help make a home!|game||1||3
+81|Rebuild Poke Center|player||0||0
+82||||0||0
+83|Time to get chatty! (Vespiquen)|player||1|f84|1
+84|Time to get chatty! (Hitmonchan 2)|player||1||0
+85|Rock Smash your way to treasure!|game||1||2
+86|Help make a home!|game||1|f82|3
+87|Place the Ditto flag!|game||1|f136,f146|0
+88|Time to get chatty! (Bulbasaur 3)|player||0|f90|0
+90|Investigate the Mysterious Machine|player||0||1
+91||||0||1
+92|Raise Environment Level (Tangrowth)|player||0||0
+93|Talk to Professor|player||0||0
+94|Unlock Stamps / Raise Environment Level to 3|player||0||2
+96|Reach Environment Level 5|player||0||1
+97||||0|f62,f144|3
+98|Find Slowpoke (Tangrowth)|player||0||0
+99|Make a smooth tall grass habitat!|game||1||1
+100||||0||0
+101|Unlock Poke Center Rebuild|player||0||0
+102|Buy Poke Center Kit|player||0|f108|0
+103|Make Seaside Habitat (Slowpoke)|player||0|f139|2
+104||||4||0
+105|Wildflowers, please!|game||1||2
+106|Make Ocean Fishing Spot (Magikarp)|player||0||0
+107|Team Initiation Challenge (Part 1)|player||0||0
+108||||0||1
+109|Talk to Onix|player||0||0
+110|Rescue Onix|player||2|f147|1
+111||||0||0
+112||||0||0
+113||||0||0
+114|Unlock Workbench|player||0|f3,r58,r60,r59|0
+115|Team Initiation Part 2 (Past Gates)|player||0||0
+116||||0||0
+117||||0||0
+118||||0||0
+119||||0||0
+120||||0||0
+121||||0||0
+122|Investigate Beach Noise (Kyogre)|player||4||1
+123|Get the Pokedex|player||0|f76,f17|2
+124|Build Exercise Habitat|player||0||0
+125||||0||1
+126|Get Castform Weather Charms|player||0||0
+127|Unlock Yawn Subquests|player||0||1
+128||||0||1
+129|Get Ditto Flag|player||0|f143|0
+130|Talk to Slowpoke (Rain Dance)|player||0||0
+131|||f145|0||0
+132||||0||0
+161||||0||0
+162|Build a house!|game||0||0
+163||||0||0
+164|Make some bricks!|game||1||1
+165||||1||1
+166||||0|f87|3
+167||||3||4
+168||||1||0
+169|Flowers in the planter!|game||1|r177|1
+170||||0||1
+171||||1||1
+172|Fluff, please!|game||1||1
+173||||1||1
+174||||1||0
+175|Light up the streetlights!|game||1|f48|2
+176||||0||0
+177||||1||2
+178||||0||1
+179|Clean up the mud!|game||0||2
+180|Make some bricks!|game||1||0
+181||||1||1
+182||||0||0
+183||||0|f120|0
+184|Make a waterfall!|game||0||1
+185|Light up the streetlight!|game||0||0
+186||||1||0
+187|Stop the flood water!|game||1||4
+188|Brighter is better!|game||1||2
+189||||0||1
+190||||0||1
+191||||0||1
+192||||1||1
+193||||0||0
+194||||0||1
+195|Wanted: Shower!|game||0||0
+196|Make some iron ore!|game||1||0
+197||||0||0
+198|What made those mysterious noises?|game||1||1
+199|Juicy, red tomatoes!|game||1|f54|0
+200||||1||2
+201||||0||3
+202||||0||0
+203|Clean up the town!|game||1|f56,m10|1
+204||||0||0
+206||||0||3
+207||||0||0
+208|Power up the waterwheel!|game||1||4
+209|Use the furnace!|game||1||3
+210||||0||0
+211|What’s that strange shadow?|game||4||2
+212||||0||1
+213|Wanted: Shell lamp!|game||1|r122|0
+214||||0||3
+215|Light up the streetlight!|game||3||1
+216|Time for a move!|game||1||1
+217||||1||2
+218||||1||0
+219||||2||4
+220|Power up with utility poles!|game||1||1
+221||||0||4
+222||||2|f126|2
+223||||1||2
+224||||1||0
+225||||4||2
+226||||2||4
+227||||0||2
+228||||0||4
+229||||4||0
+230|Time for a move!|game||1||1
+231||||0||0
+233||||1||0
+234||||1||1
+235||||0||1
+236||||4||3
+237||||0||2
+238||||1||0
+239||||1||0
+240||||1||2
+241|Make a resort meal prep habitat!|game||1||0
+242|To the top of the lighthouse!|game||1||2
+243|Make a park bench habitat!|game||1||1
+244||||1||0
+245||||0||1
+246||||0||0
+247|Help fix up a home!|game||1||1
+248|Power up the cash register!|game||1||3
+249|Pool repair needed!|game||1||3
+250||||1||0
+251||||0||2
+252||||0||2
+253||||1||0
+254||||0||0
+255||||1||0
+256||||0||0
+257|Wanted: Harbor streetlight!|game||1||3
+258||||0|f99,f123|2
+259||||1||0
+260|To the hot-spring shower habitat!|game||1||1
+261||||0||3
+263||||0||1
+264||||0||1
+265||||0||1
+266||||0||1
+267||||1||0
+268||||1||0
+269||||1||0
+270||||2||0
+272||||0||0
+274||||1||0
+275||||0||0
+276||||0||2
+277||||0||0
+280||||0||0
+321||||0||0
+322||||0||1
+323||||1|f88|0
+324||||0||0
+325|Clean up the area!|game||1|f59|0
+326||||2|f93|1
+327||||0||0
+328||||1||0
+329||||1||0
+330||||0|f41|0
+331||||1||3
+332||||0||0
+333|Wanted: Perch!|game||1||0
+334||||2||2
+335||||0||1
+336||||0||3
+337||||0||1
+338|Clear the path!|game||1|r145,f68,f72|2
+339||||0||1
+340||||0||1
+341||||0||1
+342||||0||0
+343||||0|m12|0
+344|Bring a Pokémon to Pidgeotto!|game||1||2
+345||||0||3
+346||||1|f115,f124|1
+347||||0||1
+348||||2||4
+349||||0||1
+350|Wanted: Party cooking pot!|game||0|f134|2
+351||||2|r537|2
+352|Prepare party food!|game||0||2
+353||||0||0
+354|CDs, please!|game||3||2
+355||||1|r288|0
+356|Make a railroad crossing habitat!|game||0||1
+357||||0||1
+358||||0||4
+359|Get the mood to 100!|game||1||1
+360||||0||3
+361||||0||1
+362||||1||1
+363||||2||2
+364|Bring a Pokémon to Pidgeotto!|game||0||0
+365||||0||0
+366||||0||1
+367||||0||0
+368||||0||2
+369|Large lost relic exhibit!|game||2||1
+370||||0||1
+371||||0|r671,r672,r673,r674|0
+372|Wanted: Perch!|game||2|r144,f67,f71,f69,f73|1
+373||||0||1
+374||||2||1
+375||||1||0
+376||||0||1
+377||||1||3
+378||||1||2
+379||||0||0
+380||||0||1
+381||||0||1
+382||||0||1
+383||||0||1
+384||||0||1
+385||||4|r441,r670,f118|1
+386||||0|r147,f70,f74,f125|0
+387|Large lost relic exhibit!|game||0||0
+388||||0||1
+389||||0||0
+390||||3||3
+391|Make a shredded salad!|game||1||0
+392||||0||0
+393|Make carrot bread!|game||1||1
+394||||0||0
+395||||0||0
+396||||0||0
+397||||0||1
+398|Show off a Rainbow Feather!|game||2||1
+399|Build a house!|game||2||1
+400||||0||1
+401||||3||1
+402||||0||0
+403||||0||0
+404||||0||0
+405||||0||3
+406||||0||1
+407||||0||1
+408||||0||2
+409|Make a mini museum habitat!|game||1||1
+410||||0||0
+411|Get the mood to 100!|game||0||0
+412||||0||0
+413||||0||0
+414||||0||0
+415||||0||2
+416||||1||0
+417||||0||0
+418||||0||1
+419||||0||1
+420|Show off a Rainbow Feather!|game||2||1
+421||||0||0
+422||||0||0
+423||||0||0
+424||||0||0
+425||||0||0
+426||||0||0
+427||||0||0
+428||||0||0
+429||||0||0
+430||||0||0
+431||||0||0
+432||||0||0
+433||||0||0
+434||||0||0
+435||||0||0
+436||||0||0
+437||||0||0
+438||||0||0
+439||||0||0
+440||||0||0
+441||||0||0
+442||||0||0
+443||||0||0
+444||||0||0
+445||||0||0
+446||||0||0
+447||||0||0
+448||||0||0
+449||||0||0
+450||||0||0
+451||||0||0
+452||||0||0
+453||||0||0
+454||||0||0
+455||||0||0
+456||||0||0
+457||||0||0
+458||||0||0
+459||||0||0
+460||||0||0
+461||||0||0
+462||||0||0
+463||||0||0
+464||||0||0
+465||||0||0
+466||||0||0
+467||||0||0
+468||||0||0
+469||||0||0
+470||||0||0
+471||||0||0
+472||||0||0
+473||||0||0
+474||||0||0
+475||||0||0
+476||||0||0
+477||||0||0
+478||||0||0
+479||||0||0
+480||||0||0
+481||||0||0
+482||||4||4
+483||||0||1
+484||||0||4
+485||||0||1
+486||||4||4
+487||||0||1
+488||||0||4
+489||||0|f89|3
+490||||1||0
+491||||0||0
+492||||0||1
+493||||0|f57,m11|0
+494||||0||4
+495|Follow Vileplume!|game||1||3
+496||||1||4
+497|Keep making concrete!|game||1||1
+498|||r292|0||0
+499|Make Tinkagears!|game||1||0
+500|Make a lift platform!|game||2||1
+501|||r294|0||1
+502||||0|f116|1
+503|Wanted: Lift platform!|game||1||1
+504|Visit Pokémon Centers!|game||0||1
+505|What’s at the top of the ladder?|game||1||1
+506||||1||2
+507|To the big building!|game||1||4
+508|Follow Poliwag!|game||1||1
+509||||1||1
+510|Elevator repair needed!|game||1||3
+511||||0|r461|0
+512|Make an elevator platform!|game||1||1
+513|||r296|0||1
+514|Bread bowl, please!|game||1||0
+515|Bring Pupitar with you!|game||1||2
+516|Make a dojo training habitat!|game||2||3
+517||||0||0
+518||||1||0
+519||||1||1
+520|Show off some ordinary sand!|game||2||1
+521||||0||1
+522||||0||0
+523|Spelunking time!|game||3||2
+524|Show off a Pokémetal fragment!|game||2||3
+525||||0||0
+526|Make a mini bookcase!|game||1||1
+527|Wait until the second floor is finished!|game||0||1
+528|Rebuild the second floor of the building!|game||0||0
+529|Wait until the second floor is finished!|game||0||1
+530|Wanted: Pop art sofas!|game||2||3
+531|Wanted: Play equipment!|game||2||3
+532|Rebuild the third floor of the building!|game||1||0
+533||||1||2
+534|Wait until the third floor is finished!|game||1||1
+535|Rebuild the fourth floor of the building!|game||1||0
+536||||0||0
+537||||1||2
+538||||0||0
+539||||0|f58|2
+540||||0||1
+541||||0||3
+542||||0||0
+543||||1||0
+544|Wait until the fourth floor is finished!|game||1||3
+545||||3||3
+546|Wait until the fourth floor is finished!|game||0||0
+547|Wait until the third floor is finished!|game||0||0
+548|Play some music!|game||1|r464,r781|1
+549||||0||0
+550||||0||4
+551||||0||1
+552||||0||0
+554||||0||1
+555|What’s at the top of the ladder?|game||1||0
+556||||0||0
+557||||3||4
+558|Plant and grow some veggies!|game||1||1
+560|Bring back some alarm clocks!|game||1||1
+561||||1||2
+562||||0||0
+563||||0||0
+566||||0||1
+567||||0||1
+569||||1||1
+570||||0||0
+571||||0||1
+572||||0||1
+573||||0||1
+574||||0||1
+575|Follow Vileplume!|game||0||0
+576|Make a dojo training habitat!|game||0||0
+577||||1||0
+578||||1||1
+579||||2||4
+580||||0||0
+641||||1||1
+642|Help make a home for Prinplup!|game||1||0
+643|Find a doll!|game||0|f29|1
+644|Take Articuno to Persian!|game||0||0
+645|Take Articuno to Persian!|game||0||0
+646||||0||2
+647|Bring back a Leppa Berry!|game||1||4
+648|Crush a Leppa Berry!|game||1||0
+649||||1||0
+650|Add some color!|game|f79,f132|0||1
+651||||4||0
+652|Show off some toy blocks!|game||2|m6|3
+653||||1||0
+654|Try using Camouflage!|game||0|f92|2
+655||||1||1
+656||||0||0
+657||||0||0
+658||||0||0
+659|Pokémon Center tour guide!|game||0||0
+660|Pokémon Center tour guide!|game||0||0
+661|Pokémon Center tour guide!|game||0||0
+662|Pokémon Center tour guide!|game||0||2
+663||||2||2
+664||||1|u99|1
+665|Take Tyrunt to Persian!|game||0||0
+666|Take Articuno to Persian!|game||0||0
+667|Take Articuno to Persian!|game||0||0
+668|Take Articuno to Persian!|game||0||3
+669|Take Articuno to Persian!|game||0||0
+670|Take Articuno to Persian!|game||0||0
+671||||1||1
+672||||0||0
+673|Take Goodra to Persian!|game||0||0
+674|Take Goodra to Persian!|game||0||3
+675|Take Goodra to Persian!|game||0||0
+676|Take Goodra to Persian!|game||0||0
+677||||1||1
+678|Take Tyrunt to Persian!|game||0||4
+679|Take Tyrunt to Persian!|game||0||0
+680|Take Tyrunt to Persian!|game||0|f99|2
+681|Take Tyrunt to Persian!|game||0||0
+682|Take Tyrunt to Persian!|game||0||0
+683|Take Tyrunt to Persian!|game||0||4
+684||||2||2
+685|Help make a home!|game||0||0
+686|Place a campfire and light it!|game||1|f137|0
+687||||1|f117|2
+688|Wanted: Food!|game||0||0
+689||||1||0
+690|Wanted: Spicy food!|game||0||4
+691|Wanted: Spicy food!|game||0||0
+692|CDs, please!|game||1||0
+693|Make a playlist!|game||1||1
+694|Use paint balloons to color stuff!|game||1|f77|2
+695||||0||0
+696||||1||0
+697||||1||0
+698|Show off a fossil!|game||1||0
+699||||1||0
+700|Add even MORE color!|game|f78|0||1
+701||||1||1
+702|Help make a home!|game||1|m13|0
+703||||0||1
+704||||1||0
+705||||0||0
+706|Help make a home!|game||0||0
+707|Help make a home!|game||2||0
+708||||1||0
+709|Find a book!|game||0||1
+710|Help make a home!|game||0||0
+711|Help make a home!|game||0||0
+712||||0||0
+713||||0||0
+714|Help make a home!|game||1||0
+715|Show off some toy blocks!|game||0|r80|1
+716|Try using Camouflage!|game||0||2
+801|||f149,f150|2||0
+802||||0||0
+803||||0||0
+804|Seaweed, please!|game||2||0
+805||||1|f148|0
+806||||0||3
+807|||f156|2||2
+808||||0||0
+809||||2||0
+810|||f159|1||0
+811||||0||2
+812||||0||3
+813||||0|f152,f153|0
+814|Hunt for shiny treasure!|game||0||4
+815||||0||0
+816||||0||0
+817||||0||0
+818||||0||3
+819||||0||4
+820||||0||3
+821||||0||2
+822||||0||4
+823||||0||4
+824|Seaweed, please!|game||4||0
+825||||0||1
+826||||0|f152,f153|0
+827||||1||0
+828||||1||0
+831||||0||0
+832||||0||0
+833||||0|f151|0
+834||||0|f157|0
+835||||0||0
+836||||0||1
+837||||0||1
+838||||0||1
+839||||0||1
+841||||0||0
+842||||0||0
+843|Grow a crop field!|game||0|f158|1
+844|Bring back watermelon slices!|game||1||2
+845||||0||2
+848||||0||1
+861|Show off a building kit!|game||1||1
+862|Build a submarine!|game||1||1
+863||||0||1
+864||||0||0
+881||||0||0
+882|Show off a pearl!|game||1||0
+883|Pearl scrubbing!|game||1||0
+884||||0||0
+885|Pearl scrubbing!|game||1||1
+886|Make a marine sofa!|game||1||1
+887|||r800|0||0
+888||||0||0
+889|Show off a pearl!|game||0||1
+890||||0||0
+901||||1||1
+903||||1||0
+904|Play hide-and-seek with Shellder!|game||1||2
+905||||1||0
+906|Power up the machine!|game||0||4
+921||||1||0
+922||||1||3
+923|Help make a home!|game|r802|0||0
+924|Help make a home!|game||1||3
+941||||1||2
+942|To the depths of the cave!|game||1||1
+943|Find a Starmie doll!|game||2||4
+944|Help make a home!|game||1||2
+945|Find a Starmie doll!|game||0||0
+946||||0||0
+947||||0||0
+961||||0||0
+962|Show a rug to Alomomola!|game||0||1
+971|Make a smoothie!|game||0||1
+972|||r873|0||0
+981||||0||0
+982||||0|r874,r875|1
+983|Light up 3 posts!|game||0||2
+984||||0||2
+1001||||2|f167|1
+1002||||2||1
+1003||||0|r1042|3
+1004|Accessory time!|game||1|f183|0
+1005|Help make a home!|game||1|f164,f182,f178|1
+1006||||0||1
+1007||||0|r1004|0
+1008||||3||4
+1009||||0||1
+1010||||0||0
+1011|Find Galcremie’s friends!|game||0|f163|0
+1012|Get ready to snap trendy pics!|game||1||0
+1013|Snap a 100-point trendy pic!|game||1|f175|3
+1014|Show a trendy pic to the professor!|game||1|f165|2
+1015||||0||2
+1016||||0||1
+1017||||0||1
+1018||||0||1
+1019||||0||1
+1020||||0|f166,f181,f174|0
+1021|Snap a 100-point trendy pic!|game||0||4
+1022|Coordinate the professor’s look!|game||0||0
+1031||||0||2
+1032|Bring Poliwhirl with you!|game||1||0
+1033|Snap a highlight reel photo!|game|f176|1|f177|0
+1034|Make sweet decorated toast!|game||1|f170|3
+1035||||0||1
+1041||||0||1
+1042|Bring Doduo with you!|game||1||0
+1043||||0|r996|0
+1044||||0||1
+1045|Show off a Poké Toy!|game||1|f169|2
+1046|Bring Doduo with you!|game||0|r1005|0
+1048|Show off a Poké Toy!|game||0|f160|0
+1049||||0||1
+1050|Bring Fennekin with you!|game||1||1
+1051|Coordinate a Pokémon’s look!|game|f168|1|f171|0
+1052|Coordinate the professor’s look!|game||1||2
+1053||||0|f172|0
+1056||||0||1
+1070||||0||1
+1071|Snap a 100-point trendy pic!|game||0||1
+1151||||1||0
+1152|Take Articuno to Persian!|game||0||0
+1153|Take Articuno to Persian!|game||0||0
+1154|Take Goodra to Persian!|game||0||0
+1155|Take Tyrunt to Persian!|game||0||0
+1156|Help make a home!|game||0||0

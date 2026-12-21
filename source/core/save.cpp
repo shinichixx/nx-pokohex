@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <map>
-#include <memory>
 
 namespace poko {
 
@@ -12,12 +11,17 @@ namespace poko {
 //                                           version     dataSize  name      inventory villagers home      abilities flags     coins     photos
 const SaveLayout SaveLayout::Version70 = {0x02000046, 0x3EF3DC, 0x3ECF92, 0x3ED7C1, 0,   0,        0,        0,        0,        0,        "1.0.4"};
 const SaveLayout SaveLayout::Version381 = {0x0200017D, 0x470CED, 0x46E0E5, 0x46ECEA, 1050, 0x79824, 0x405047, 0x220F04, 0x46D080, 0x467E5E, "2.0.1",
-                                           // pokedex habitat   recipe    cooking   obtained  reactions
-                                           0x426EFF, 0x4256FF, 0x3FCB4C, 0x3FEE74, 0x402ED9, 128};
+                                           // pokedex habitat   recipe    cooking   obtained  reactions, items
+                                           0x426EFF, 0x4256FF, 0x3FCB4C, 0x3FEE74, 0x402ED9, 128, 4600,
+                                           // records artifacts quests    (801+)    (1001+) count accessories
+                                           0x4670BC, 0x4671E8, 0x221F5C, 0x22275C, 0, 1001, 0};
 // 3.0.0 offsets were mapped by comparing the same save before and after the update,
-// then checked against in-game values (name, bag contents, Life Coins).
+// then checked against in-game values (name, bag contents, Life Coins). They match the ones Pokopia-Editor by cycalo
+// (https://github.com/cycalo/Pokopia-Editor, GPLv3) took from the game's own field directory. The records, artifacts,
+// quests and accessories offsets of both versions come from there.
 const SaveLayout SaveLayout::Version600 = {0x02000258, 0x47BAA5, 0x478A9A, 0x479AA2, 1050, 0x79824, 0x40F911, 0x227DEA, 0x477A35, 0x4727A7, "3.0.0",
-                                           0x431848, 0x430048, 0x406E9E, 0x4091C6, 0x40D22B, 255};
+                                           0x431848, 0x430048, 0x406E9E, 0x4091C6, 0x40D22B, 255, 6000,
+                                           0x471A05, 0x471B31, 0x228E42, 0x229642, 0x229842, 1201, 0x221346};
 
 const SaveLayout* SaveLayout::get(uint32_t version) {
     if (version == Version70.version) return &Version70;
@@ -36,7 +40,7 @@ static const std::vector<uint8_t>& table() {
     static bool loaded = false;
     if (!loaded) {
         items = res::readBinary("item_paint.bin");
-        if (items.size() != 4600) throw SaveError("The paint catalog is invalid.");
+        if (items.size() != 6000) throw SaveError("The paint catalog is invalid.");
         for (auto z : items)
             if ((z & ~7) != 0 || z == 4) throw SaveError("The paint catalog is invalid.");
         loaded = true;
@@ -203,7 +207,7 @@ std::string FunctionFlags::name(int index) {
 // ---------------------------------------------------------------- abilities
 bool Reaction::isPublic(int index) {
     auto& names = game::english().reactions;
-    return index >= 1 && index <= 100 && (size_t)index < names.size() && !names[index].empty();
+    return index >= 1 && index <= 130 && (size_t)index < names.size() && !names[index].empty();
 }
 
 PlayerAbilities::PlayerAbilities(uint8_t* raw, uint8_t* functionFlags, int reactionCount)
@@ -287,6 +291,8 @@ void PlayerAbilities::learnSkill(int index) {
 
 void PlayerAbilities::learnReaction(int index) {
     if (!Reaction::isPublic(index)) throw SaveError("Choose a reaction from the list.");
+    if (reactionCount_ < 255 && game::newIn300("reaction", index))
+        throw SaveError("This reaction needs a save from game 3.0.0.");
     if (reaction(index).learned()) return;
     reaction(index).learn();
     int empty = -1;
@@ -341,197 +347,6 @@ void PlayerAbilities::setReactionSlot(int slot, uint8_t index) {
     }
     data[slot * 2] = index;
     data[slot * 2 + 1] = 0;
-}
-
-// ---------------------------------------------------------------- catalogue info
-namespace catalogueinfo {
-struct Tables {
-    std::vector<uint16_t> dexRows, recipes, cooking, residents;
-};
-static const Tables& tables() {
-    static std::unique_ptr<Tables> t;
-    if (!t) {
-        t.reset(new Tables);
-        t->dexRows = res::readU16("catalogue_dex.bin");
-        t->recipes = res::readU16("catalogue_recipes.bin");
-        t->cooking = res::readU16("catalogue_cooking.bin");
-        t->residents = res::readU16("catalogue_residents.bin");
-    }
-    return *t;
-}
-
-static bool nonEmpty(const std::vector<std::string>& list, size_t i) { return i < list.size() && !list[i].empty(); }
-
-bool isPublic(CatalogueType type, int index) {
-    if (index <= 0) return false;
-    auto& s = game::english();
-    auto& t = tables();
-    switch (type) {
-        case CatalogueType::Pokedex:
-            return (size_t)index < t.dexRows.size() && t.dexRows[index] != 0xFFFF && nonEmpty(s.dex, index);
-        case CatalogueType::Habitats:
-            return nonEmpty(s.habitats, index);
-        case CatalogueType::Crafting:
-            return (size_t)index < t.recipes.size() && t.recipes[index] != 0 && nonEmpty(s.items, t.recipes[index]);
-        case CatalogueType::Cooking:
-            return std::find(t.cooking.begin(), t.cooking.end(), (uint16_t)index) != t.cooking.end() &&
-                   nonEmpty(s.items, index);
-    }
-    return false;
-}
-
-uint16_t item(CatalogueType type, int index) {
-    if (type == CatalogueType::Cooking) return (uint16_t)index;
-    auto& t = tables();
-    if (type == CatalogueType::Crafting && index >= 0 && (size_t)index < t.recipes.size()) return t.recipes[index];
-    return 0;
-}
-
-int resident(int index) {
-    auto& t = tables();
-    return (index >= 0 && (size_t)index < t.residents.size()) ? t.residents[index] : 0;
-}
-
-std::vector<int> cookingVariants(int item) {
-    auto& t = tables();
-    std::vector<int> out;
-    for (size_t i = 1; i < t.cooking.size(); i++)
-        if (t.cooking[i] == item) out.push_back((int)i);
-    return out;
-}
-
-static std::string at(const std::vector<std::string>& list, size_t i) { return i < list.size() ? list[i] : ""; }
-
-std::string name(CatalogueType type, int index) {
-    auto& s = game::strings();
-    switch (type) {
-        case CatalogueType::Pokedex: {
-            int r = resident(index);
-            std::string n = r > 0 ? at(s.villagers, r) : "";
-            return n.empty() ? at(s.dex, index) : n;
-        }
-        case CatalogueType::Habitats: return at(s.habitats, index);
-        case CatalogueType::Crafting: return at(s.items, item(type, index));
-        case CatalogueType::Cooking: return at(s.items, index);
-    }
-    return "";
-}
-
-static std::vector<Entry> g_cache[4];
-static int g_cacheLang[4] = {-1, -1, -1, -1};
-
-std::vector<Entry> entries(CatalogueType type) {
-    int ti = (int)type;
-    if (g_cacheLang[ti] == game::languageIndex()) return g_cache[ti];
-    int count = 0;
-    switch (type) {
-        case CatalogueType::Pokedex: count = Catalogue::PokedexCount; break;
-        case CatalogueType::Habitats: count = (int)game::strings().habitats.size(); break;
-        case CatalogueType::Crafting: count = Catalogue::RecipeCount; break;
-        case CatalogueType::Cooking: count = (int)game::strings().items.size(); break;
-    }
-    std::vector<Entry> out;
-    for (int i = 1; i < count; i++)
-        if (isPublic(type, i)) out.push_back({i, name(type, i)});
-    g_cache[ti] = out;
-    g_cacheLang[ti] = game::languageIndex();
-    return out;
-}
-
-void invalidate() {
-    for (int& l : g_cacheLang) l = -1;
-}
-
-const char* title(CatalogueType type) {
-    switch (type) {
-        case CatalogueType::Pokedex: return "Pokédex";
-        case CatalogueType::Habitats: return "Habitats";
-        case CatalogueType::Crafting: return "Crafting";
-        case CatalogueType::Cooking: return "Cooking";
-    }
-    return "Catalogue";
-}
-
-const char* status(CatalogueType type, int state) {
-    switch (type) {
-        case CatalogueType::Pokedex: return state == 2 ? "Registered" : state == 1 ? "Seen" : "Not seen";
-        case CatalogueType::Habitats: return state == 2 ? "Built" : state == 1 ? "Discovered" : "Undiscovered";
-        case CatalogueType::Crafting: return state == 2 ? "Learned" : "Not learned";
-        case CatalogueType::Cooking: return state == 2 ? "Known" : "Unknown";
-    }
-    return "";
-}
-
-const char* action(CatalogueType type, bool all) {
-    switch (type) {
-        case CatalogueType::Pokedex: return all ? "Register all" : "Register";
-        case CatalogueType::Habitats: return all ? "Record all built" : "Record built";
-        case CatalogueType::Crafting: return all ? "Learn all" : "Learn";
-        case CatalogueType::Cooking: return all ? "Mark all known" : "Mark known";
-    }
-    return "";
-}
-}  // namespace catalogueinfo
-
-// ---------------------------------------------------------------- catalogue
-int Catalogue::state(CatalogueType type, int index) const {
-    if (!catalogueinfo::isPublic(type, index)) throw SaveError("Select a catalogue entry.");
-    switch (type) {
-        case CatalogueType::Pokedex:
-            return (dex_[index] & 3) == 3 ? 2 : (dex_[index] & 8) != 0 ? 1 : 0;
-        case CatalogueType::Habitats:
-            return (hab_[index * HabitatSize] & 2) != 0 ? 2 : (hab_[index * HabitatSize] & 1) != 0 ? 1 : 0;
-        case CatalogueType::Crafting:
-            return (rec_[index * RecipeSize + 4] & 2) != 0 ? 2 : 0;
-        case CatalogueType::Cooking:
-            for (int i : catalogueinfo::cookingVariants(index))
-                if ((cook_[i] & 1) != 0) return 2;
-            return 0;
-    }
-    return 0;
-}
-
-bool Catalogue::canUnlock(CatalogueType type, int index, bool partial) const {
-    return state(type, index) < (partial ? 1 : 2) &&
-           (!partial || type == CatalogueType::Pokedex || type == CatalogueType::Habitats);
-}
-
-void Catalogue::unlock(CatalogueType type, int index, bool partial) {
-    if (canUnlock(type, index, partial)) unlockIds(type, {index}, partial);
-}
-
-int Catalogue::unlockAll(CatalogueType type) {
-    std::vector<int> ids;
-    for (auto& e : catalogueinfo::entries(type))
-        if (canUnlock(type, e.value)) ids.push_back(e.value);
-    unlockIds(type, ids, false);
-    return (int)ids.size();
-}
-
-void Catalogue::unlockIds(CatalogueType type, const std::vector<int>& ids, bool partial) {
-    if (ids.empty()) return;
-    int order = 0;
-    if (type == CatalogueType::Crafting) {
-        for (int i = 0; i < RecipeCount; i++) order = std::max(order, (int)rd16(rec_ + i * RecipeSize + 2));
-        if (order + (int)ids.size() > 0xFFFF) throw SaveError("There's no room for more recipes in the learned order.");
-    }
-    for (int id : ids) {
-        switch (type) {
-            case CatalogueType::Crafting: {
-                uint8_t* t = rec_ + id * RecipeSize;
-                wr16(t + 2, (uint16_t)++order);
-                t[4] |= 2;
-                break;
-            }
-            case CatalogueType::Pokedex: dex_[id] |= partial ? 8 : 3; break;
-            case CatalogueType::Habitats: hab_[id * HabitatSize] |= partial ? 1 : 3; break;
-            case CatalogueType::Cooking: {
-                auto v = catalogueinfo::cookingVariants(id);
-                if (!v.empty()) cook_[v[0]] |= 1;
-                break;
-            }
-        }
-    }
 }
 
 // ---------------------------------------------------------------- save file
@@ -593,13 +408,19 @@ std::vector<uint8_t> SaveFile::write() const {
     return result;
 }
 
+SaveFile SaveFile::asOpened() const {
+    SaveFile s = *this;
+    s.data_ = s.originalData_;
+    return s;
+}
+
 Item SaveFile::item(int slot) {
     if (slot < 0 || slot >= SaveLayout::InventoryCount) throw SaveError("Slot out of range.");
     uint8_t* obtained = nullptr;
     int len = 0;
     if (layout_->obtainedItemsOffset != 0) {
         obtained = data_.data() + layout_->obtainedItemsOffset;
-        len = SaveLayout::ObtainedItemsCount;
+        len = layout_->obtainedItemsCount;
     }
     return Item(data_.data() + layout_->inventoryOffset + slot * Item::SIZE, layout_->hasExtendedData(), obtained, len);
 }
@@ -616,8 +437,7 @@ PlayerAbilities SaveFile::abilities() {
 FunctionFlags SaveFile::flags() { return FunctionFlags(data_.data() + layout_->functionFlagsOffset); }
 
 Catalogue SaveFile::catalogue() {
-    return Catalogue(data_.data() + layout_->pokedexOffset, data_.data() + layout_->habitatOffset,
-                     data_.data() + layout_->recipeOffset, data_.data() + layout_->cookingOffset);
+    return Catalogue(data_.data(), *layout_);
 }
 
 int SaveFile::lifeCoins() const { return lifeCoinsEditable() ? (int32_t)rd32(&data_[layout_->lifeCoinsOffset]) : 0; }
@@ -625,6 +445,7 @@ int SaveFile::lifeCoins() const { return lifeCoinsEditable() ? (int32_t)rd32(&da
 void SaveFile::setLifeCoins(int value) {
     if (!lifeCoinsEditable()) throw SaveError("Life Coin editing is not available for this save version.");
     if (value < 0) throw SaveError("Life Coins can't be negative.");
+    if (value > SaveLayout::LifeCoinsMax) throw SaveError("Life Coins can't be above 999,999.");
     wr32(&data_[layout_->lifeCoinsOffset], (uint32_t)value);
 }
 

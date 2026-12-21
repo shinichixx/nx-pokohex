@@ -46,7 +46,7 @@ ROMFS		:=	romfs
 
 APP_TITLE	:=	PoKoHeX
 APP_AUTHOR	:=	shinichixx (based on PokoHex by berichan)
-APP_VERSION	:=	1.1.0
+APP_VERSION	:=	1.2.0
 ICON		:=	icon.jpg
 
 #---------------------------------------------------------------------------------
