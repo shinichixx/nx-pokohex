@@ -123,7 +123,7 @@ static void testNameAndInventoryRoundTrip() {
     }
     CHECK(r.item(0).itemId() == 404 && r.item(0).count() == 10);
     CHECK(r.item(125).itemId() == 1419 && r.item(125).count() == 2);
-    CHECK(r.data()[SaveLayout::Version381.obtainedItemsOffset() + 404] == 0x43);
+    CHECK(r.data()[SaveLayout::Version381.obtainedItemsOffset + 404] == 0x43);
     // Header preserved
     auto w = s.write();
     CHECK(memcmp(w.data() + 0x14, f.data() + 0x14, 0x130 - 0x14) == 0);
@@ -276,6 +276,36 @@ static void testZip() {
     CHECK(zipList(base + "/other.zip", names, err) && !zipFindSaveRoot(names, prefix));
 }
 
+// 3.0.0 grew the learned-reactions table from 128 to 255 bytes, which moves the reaction wheel.
+static void testVersion300() {
+    const SaveLayout& L = SaveLayout::Version600;
+    CHECK(SaveLayout::get(0x02000258) == &L);
+    auto f = makeCommon(L, [&](std::vector<uint8_t>& r) {
+        memcpy(&r[L.playerNameOffset], "Trainer", 7);
+        wr32(&r[L.lifeCoinsOffset], 97850);
+        wr32(&r[L.inventoryOffset], 56);  // Bean seeds x13
+        r[L.inventoryOffset + 4] = 13;
+        // Existing reaction wheel: slot 0 holds reaction 6.
+        r[L.playerAbilitiesOffset + 64 * 8 + 8 + 255] = 6;
+    });
+    auto s = SaveFile::read(f);
+    CHECK(std::string(s.layout().label) == "3.0.0");
+    CHECK(s.playerName() == "Trainer");
+    CHECK(s.lifeCoins() == 97850);
+    CHECK(s.item(0).itemId() == 56 && s.item(0).count() == 13);
+    CHECK(s.item(0).paintEditable());
+    CHECK(s.hasAbilities() && s.hasFlags() && s.hasCatalogue() && s.villagerCount() == 1050);
+    auto a = s.abilities();
+    CHECK(a.reactionSlot(0) == 6);
+    a.learnReaction(7);
+    CHECK(a.reaction(7).learned());
+    CHECK(a.reactionSlot(1) == 7);
+    CHECK(s.data()[L.playerAbilitiesOffset + 64 * 8 + 8 + 255 + 2] == 7);
+    s.setLifeCoins(123456);
+    auto again = SaveFile::read(s.write());
+    CHECK(again.lifeCoins() == 123456 && again.playerName() == "Trainer");
+}
+
 int main() {
     res::setRoot("romfs");
     testItems();
@@ -283,6 +313,7 @@ int main() {
     testLifeCoins();
     testNameAndInventoryRoundTrip();
     testAbilitiesFlagsCatalogue();
+    testVersion300();
     testRejects();
     testSessionBackupRestore();
     testZip();

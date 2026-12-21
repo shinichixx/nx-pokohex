@@ -143,8 +143,8 @@ static std::vector<uint8_t> makeSave() {
     uint8_t* ff = &raw[L.functionFlagsOffset];
     ff[0] = 0x88;  // flags 3, 7
     ff[9] |= 1;    // food boost Cut
-    for (int d = 1; d < 120; d += 3) raw[L.pokedexOffset() + d] = (d % 2) ? 3 : 8;
-    for (int r = 1; r < 400; r += 2) raw[L.recipeOffset() + r * 6 + 4] = 2;
+    for (int d = 1; d < 120; d += 3) raw[L.pokedexOffset + d] = (d % 2) ? 3 : 8;
+    for (int r = 1; r < 400; r += 2) raw[L.recipeOffset + r * 6 + 4] = 2;
     auto z = zlibCompress(raw.data(), raw.size(), 6);
     std::vector<uint8_t> f(0x130, 0);
     f.insert(f.end(), z.begin(), z.end());

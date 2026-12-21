@@ -28,17 +28,22 @@ struct SaveLayout {
     int lifeCoinsOffset = 0;
     int photoHistoryOffset = 0;
     const char* label;
+    // Catalogue and Collection offsets (0 = not available on this version).
+    int pokedexOffset = 0;
+    int habitatOffset = 0;
+    int recipeOffset = 0;
+    int cookingOffset = 0;
+    int obtainedItemsOffset = 0;
+    // Size of the learned-reactions table that sits between the move wheel and the reaction wheel.
+    int reactionCount = 128;
 
-    bool is381() const { return version == 0x0200017D; }
-    int pokedexOffset() const { return is381() ? 0x426EFF : 0; }
-    int habitatOffset() const { return is381() ? 0x4256FF : 0; }
-    int recipeOffset() const { return is381() ? 0x3FCB4C : 0; }
-    int cookingOffset() const { return is381() ? 0x3FEE74 : 0; }
-    int obtainedItemsOffset() const { return is381() ? 0x402ED9 : 0; }
+    // 1.0.4 saves predate paint and the extended data; later versions have both.
+    bool hasExtendedData() const { return pokedexOffset != 0; }
 
     static const SaveLayout* get(uint32_t version);  // nullptr if unsupported
     static const SaveLayout Version70;
     static const SaveLayout Version381;
+    static const SaveLayout Version600;
 };
 
 struct ItemPaint {
@@ -156,12 +161,11 @@ struct Reaction {
 class PlayerAbilities {
    public:
     static constexpr int SkillCount = 64;
-    static constexpr int ReactionCount = 128;
     static constexpr int SkillWheelCount = 8;
     static constexpr int ReactionWheelCount = 24;
-    static constexpr int SIZE = SkillCount * Skill::SIZE + SkillWheelCount + ReactionCount + ReactionWheelCount * 2;
 
-    PlayerAbilities(uint8_t* raw, uint8_t* functionFlags);
+    // reactionCount: size of the learned-reactions table (128 on 2.0.1, 255 on 3.0.0).
+    PlayerAbilities(uint8_t* raw, uint8_t* functionFlags, int reactionCount = 128);
     Skill skill(int i) const { return Skill{raw_ + i * Skill::SIZE}; }
     Reaction reaction(int i) const { return Reaction{raw_ + SkillCount * Skill::SIZE + SkillWheelCount + i}; }
 
@@ -186,8 +190,9 @@ class PlayerAbilities {
    private:
     uint8_t* raw_;
     uint8_t* ff_;
+    int reactionCount_;
     uint8_t* skillWheel() const { return raw_ + SkillCount * Skill::SIZE; }
-    uint8_t* reactionWheel() const { return raw_ + SkillCount * Skill::SIZE + SkillWheelCount + ReactionCount; }
+    uint8_t* reactionWheel() const { return raw_ + SkillCount * Skill::SIZE + SkillWheelCount + reactionCount_; }
 };
 
 enum class CatalogueType { Pokedex = 0, Habitats = 1, Crafting = 2, Cooking = 3 };
@@ -246,7 +251,7 @@ class SaveFile {
     PlayerAbilities abilities();
     bool hasFlags() const { return layout_->functionFlagsOffset != 0; }
     FunctionFlags flags();
-    bool hasCatalogue() const { return layout_->pokedexOffset() != 0; }
+    bool hasCatalogue() const { return layout_->pokedexOffset != 0; }
     Catalogue catalogue();
 
     bool lifeCoinsEditable() const { return layout_->lifeCoinsOffset != 0; }
