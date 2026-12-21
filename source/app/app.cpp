@@ -866,7 +866,7 @@ void App::openSource(int index) {
         platform.unmount();
         clearBusy();
         message("Couldn't read the save", std::string(e.what()) +
-                                              "\n\nPoKoHeX supports the same game versions as PokoHex (1.0.4 and 2.0.1).");
+                                              "\n\nPoKoHeX supports game versions 1.0.4, 2.0.1 and 3.0.0.");
         return;
     }
     clearBusy();
@@ -1086,7 +1086,7 @@ void App::drawPlayer(Canvas& c, ui::Rect r) {
         y += 78;
     }
     if (!s.lifeCoinsEditable()) {
-        fonts.draw(c, x + 4, y, "Life Coins can be edited on save version 2.0.1.", 17, theme::faint);
+        fonts.draw(c, x + 4, y, "Life Coins can be edited on save version 2.0.1 or later.", 17, theme::faint);
         y += 30;
     }
 
@@ -1305,7 +1305,7 @@ void App::drawResidents(Canvas& c, ui::Rect r) {
     sectionTitle(*this, c, r, "Residents", "Friendship levels and the name conversation for each Pokémon living in your town.");
     int x = r.x + 36, w = r.w - 72, y = r.y + 100;
     if (s.villagerCount() == 0) {
-        fonts.draw(c, x, y + 20, "Resident editing needs save version 2.0.1.", 21, theme::dim);
+        fonts.draw(c, x, y + 20, "Resident editing needs save version 2.0.1 or later.", 21, theme::dim);
         return;
     }
     // Filter bar
@@ -1426,7 +1426,7 @@ void App::drawMoves(Canvas& c, ui::Rect r) {
     sectionTitle(*this, c, r, "Moves", "Ditto's transformation moves. Food boosts and Dive are unlocked per move.");
     int x = r.x + 36, w = r.w - 72, y = r.y + 104;
     if (!s.hasAbilities()) {
-        fonts.draw(c, x, y + 20, "Moves need save version 2.0.1.", 21, theme::dim);
+        fonts.draw(c, x, y + 20, "Moves need save version 2.0.1 or later.", 21, theme::dim);
         return;
     }
     auto ab = s.abilities();
@@ -1504,7 +1504,7 @@ void App::drawReactions(Canvas& c, ui::Rect r) {
     sectionTitle(*this, c, r, "Reactions", "Emotes for Ditto. Learning one also places it on the reaction wheel if a slot is free.");
     int x = r.x + 36, w = r.w - 72, y = r.y + 104;
     if (!s.hasAbilities()) {
-        fonts.draw(c, x, y + 20, "Reactions need save version 2.0.1.", 21, theme::dim);
+        fonts.draw(c, x, y + 20, "Reactions need save version 2.0.1 or later.", 21, theme::dim);
         return;
     }
     auto ab = s.abilities();
@@ -1600,7 +1600,7 @@ void App::drawCatalogue(Canvas& c, ui::Rect r) {
     sectionTitle(*this, c, r, "Catalogue", "Register Pokédex entries, record habitats, learn crafting recipes and cooking.");
     int x = r.x + 36, w = r.w - 72, y = r.y + 100;
     if (!s.hasCatalogue()) {
-        fonts.draw(c, x, y + 20, "The catalogue needs save version 2.0.1.", 21, theme::dim);
+        fonts.draw(c, x, y + 20, "The catalogue needs save version 2.0.1 or later.", 21, theme::dim);
         return;
     }
     auto type = (CatalogueType)catType_;
@@ -1695,7 +1695,7 @@ void App::drawFlags(Canvas& c, ui::Rect r) {
     sectionTitle(*this, c, r, "Flags", "Feature and progress switches. Change these with care; keep a backup.");
     int x = r.x + 36, w = r.w - 72, y = r.y + 100;
     if (!s.hasFlags()) {
-        fonts.draw(c, x, y + 20, "Flags need save version 2.0.1.", 21, theme::dim);
+        fonts.draw(c, x, y + 20, "Flags need save version 2.0.1 or later.", 21, theme::dim);
         return;
     }
     c.roundRect(x, y, 300, 38, 19, theme::panel);

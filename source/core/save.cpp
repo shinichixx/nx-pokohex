@@ -11,11 +11,18 @@ namespace poko {
 // ---------------------------------------------------------------- layouts
 //                                           version     dataSize  name      inventory villagers home      abilities flags     coins     photos
 const SaveLayout SaveLayout::Version70 = {0x02000046, 0x3EF3DC, 0x3ECF92, 0x3ED7C1, 0,   0,        0,        0,        0,        0,        "1.0.4"};
-const SaveLayout SaveLayout::Version381 = {0x0200017D, 0x470CED, 0x46E0E5, 0x46ECEA, 1050, 0x79824, 0x405047, 0x220F04, 0x46D080, 0x467E5E, "2.0.1"};
+const SaveLayout SaveLayout::Version381 = {0x0200017D, 0x470CED, 0x46E0E5, 0x46ECEA, 1050, 0x79824, 0x405047, 0x220F04, 0x46D080, 0x467E5E, "2.0.1",
+                                           // pokedex habitat   recipe    cooking   obtained  reactions
+                                           0x426EFF, 0x4256FF, 0x3FCB4C, 0x3FEE74, 0x402ED9, 128};
+// 3.0.0 offsets were mapped by comparing the same save before and after the update,
+// then checked against in-game values (name, bag contents, Life Coins).
+const SaveLayout SaveLayout::Version600 = {0x02000258, 0x47BAA5, 0x478A9A, 0x479AA2, 1050, 0x79824, 0x40F911, 0x227DEA, 0x477A35, 0x4727A7, "3.0.0",
+                                           0x431848, 0x430048, 0x406E9E, 0x4091C6, 0x40D22B, 255};
 
 const SaveLayout* SaveLayout::get(uint32_t version) {
     if (version == Version70.version) return &Version70;
     if (version == Version381.version) return &Version381;
+    if (version == Version600.version) return &Version600;
     return nullptr;
 }
 
@@ -199,7 +206,8 @@ bool Reaction::isPublic(int index) {
     return index >= 1 && index <= 100 && (size_t)index < names.size() && !names[index].empty();
 }
 
-PlayerAbilities::PlayerAbilities(uint8_t* raw, uint8_t* functionFlags) : raw_(raw), ff_(functionFlags) {}
+PlayerAbilities::PlayerAbilities(uint8_t* raw, uint8_t* functionFlags, int reactionCount)
+    : raw_(raw), ff_(functionFlags), reactionCount_(reactionCount) {}
 
 bool PlayerAbilities::rockSmashFoodUnlocked() const { return (ff_[9] & 4) != 0 && (ff_[15] & 32) != 0; }
 
@@ -589,11 +597,11 @@ Item SaveFile::item(int slot) {
     if (slot < 0 || slot >= SaveLayout::InventoryCount) throw SaveError("Slot out of range.");
     uint8_t* obtained = nullptr;
     int len = 0;
-    if (layout_->obtainedItemsOffset() != 0) {
-        obtained = data_.data() + layout_->obtainedItemsOffset();
+    if (layout_->obtainedItemsOffset != 0) {
+        obtained = data_.data() + layout_->obtainedItemsOffset;
         len = SaveLayout::ObtainedItemsCount;
     }
-    return Item(data_.data() + layout_->inventoryOffset + slot * Item::SIZE, layout_->is381(), obtained, len);
+    return Item(data_.data() + layout_->inventoryOffset + slot * Item::SIZE, layout_->hasExtendedData(), obtained, len);
 }
 
 Villager SaveFile::villager(int i) {
@@ -601,14 +609,15 @@ Villager SaveFile::villager(int i) {
 }
 
 PlayerAbilities SaveFile::abilities() {
-    return PlayerAbilities(data_.data() + layout_->playerAbilitiesOffset, data_.data() + layout_->functionFlagsOffset);
+    return PlayerAbilities(data_.data() + layout_->playerAbilitiesOffset, data_.data() + layout_->functionFlagsOffset,
+                           layout_->reactionCount);
 }
 
 FunctionFlags SaveFile::flags() { return FunctionFlags(data_.data() + layout_->functionFlagsOffset); }
 
 Catalogue SaveFile::catalogue() {
-    return Catalogue(data_.data() + layout_->pokedexOffset(), data_.data() + layout_->habitatOffset(),
-                     data_.data() + layout_->recipeOffset(), data_.data() + layout_->cookingOffset());
+    return Catalogue(data_.data() + layout_->pokedexOffset, data_.data() + layout_->habitatOffset,
+                     data_.data() + layout_->recipeOffset, data_.data() + layout_->cookingOffset);
 }
 
 int SaveFile::lifeCoins() const { return lifeCoinsEditable() ? (int32_t)rd32(&data_[layout_->lifeCoinsOffset]) : 0; }
