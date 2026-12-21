@@ -30,7 +30,14 @@ The idea of editing saves on the console itself was inspired by [PKSE](https://g
 
 PoKoHeX supports save versions **1.0.4**, **2.0.1** and **3.0.0**. On 1.0.4, only the name and the bag can be edited. If a save is from a newer version, PoKoHeX says so and leaves it alone.
 
-3.0.0 support is PoKoHeX's own addition (PokoHex stops at 2.0.1). Its offsets were found by comparing one save before and after the 3.0.0 update and checking them against in-game values. Lists of names (items, Pokédex, recipes and so on) still come from 2.0.1 game text, so things added in 3.0.0 may show as numbers or not appear.
+### 3.0.0 support and its limits
+
+3.0.0 support is PoKoHeX's own addition (PokoHex stops at 2.0.1). Its offsets were found by comparing one save before and after the 3.0.0 update and checking them against in-game values (player name, bag contents, Life Coins). Known limits:
+
+- **Only Life Coins editing has been tested on a real console with a 3.0.0 save.** The other editors read the right data on desktop tests, but have not been tried in-game yet. Keep a backup (PoKoHeX makes one before every write).
+- **Names come from 2.0.1 game text.** Items, Pokédex entries, recipes and reactions added in 3.0.0 may show as numbers or not appear in the lists.
+- **Cooking** was placed from the surrounding data only, because the test save had no cooking entries unlocked.
+- 3.0.0 grew the reaction table (128 to 255) and the item collection (4,600 to 6,000). PoKoHeX handles the new reaction-wheel position, but only edits the first 4,600 collection entries.
 
 The map editor and the Photo Ops editor from PokoHex are not included.
 
