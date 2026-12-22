@@ -1,7 +1,10 @@
 #include "resources.h"
 
 #include <cstdio>
+#include <map>
 #include <memory>
+#include <set>
+#include <sstream>
 
 #include "bytes.h"
 
@@ -46,10 +49,8 @@ std::vector<uint16_t> readU16(const std::string& name) {
     return out;
 }
 
-std::vector<std::string> readStrings(const std::string& name, const std::string& lang) {
-    std::vector<uint8_t> data;
+static std::vector<std::string> splitLines(const std::vector<uint8_t>& data) {
     std::vector<std::string> lines;
-    if (!readFile(path("text/" + lang + "/text_" + name + "_" + lang + ".txt"), data)) return lines;
     size_t start = 0;
     // Skip UTF-8 BOM
     if (data.size() >= 3 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF) start = 3;
@@ -69,11 +70,23 @@ std::vector<std::string> readStrings(const std::string& name, const std::string&
     }
     return lines;
 }
+
+std::vector<std::string> readLines(const std::string& name) { return splitLines(readBinary(name)); }
+
+std::vector<std::string> readStrings(const std::string& name, const std::string& lang) {
+    std::vector<uint8_t> data;
+    if (!readFile(path("text/" + lang + "/text_" + name + "_" + lang + ".txt"), data)) return {};
+    return splitLines(data);
+}
 }  // namespace res
 
 static std::vector<std::string> loadList(const char* name, const std::string& lang) {
+    auto en = res::readStrings(name, "en");
+    if (lang == "en") return en;
     auto s = res::readStrings(name, lang);
-    if (s.empty()) s = res::readStrings(name, "en");
+    if (s.size() < en.size()) s.resize(en.size());
+    for (size_t i = 0; i < en.size(); i++)
+        if (s[i].empty()) s[i] = en[i];
     return s;
 }
 
@@ -84,6 +97,8 @@ GameStrings::GameStrings(const std::string& lang) {
     skills = loadList("skill", lang);
     reactions = loadList("reaction", lang);
     photoops = loadList("photoop", lang);
+    photoframes = loadList("photoframe", lang);
+    photofilters = loadList("photofilter", lang);
     dex = loadList("dex", lang);
     habitats = loadList("habitat", lang);
     for (size_t i = 0; i < items.size(); i++)
@@ -91,6 +106,19 @@ GameStrings::GameStrings(const std::string& lang) {
 }
 
 namespace game {
+bool newIn300(const std::string& kind, int id) {
+    static std::map<std::string, std::set<int>> table;
+    if (table.empty())
+        for (auto& line : res::readLines("new_in_300.txt")) {
+            std::istringstream in(line);
+            std::string k;
+            in >> k;
+            for (int v; in >> v;) table[k].insert(v);
+        }
+    auto it = table.find(kind);
+    return it != table.end() && it->second.count(id) != 0;
+}
+
 static std::unique_ptr<GameStrings> g_langs[kLanguageCount];
 static int g_current = 0;
 

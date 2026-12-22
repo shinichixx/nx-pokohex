@@ -89,8 +89,7 @@ struct HostPlatform : Platform {
     std::string about() override { return "host"; }
 };
 
-static std::vector<uint8_t> makeSave() {
-    const SaveLayout& L = SaveLayout::Version381;
+static std::vector<uint8_t> makeSave(const SaveLayout& L) {
     std::vector<uint8_t> raw(L.dataSize, 0);
     for (int i = 0; i < 9; i++) memcpy(&raw[L.playerNameOffset + i * 25], "Trainer", 7);
     wr32(&raw[L.lifeCoinsOffset], 48250);
@@ -145,6 +144,12 @@ static std::vector<uint8_t> makeSave() {
     ff[9] |= 1;    // food boost Cut
     for (int d = 1; d < 120; d += 3) raw[L.pokedexOffset + d] = (d % 2) ? 3 : 8;
     for (int r = 1; r < 400; r += 2) raw[L.recipeOffset + r * 6 + 4] = 2;
+    // Quests: some done, a few in progress, the rest not started
+    for (auto& q : questinfo::all()) {
+        if (q.id >= L.questCount) continue;
+        int off = q.id > 1000 ? L.questDlc2Offset + 2 * (q.id - 1000) : q.id > 800 ? L.questDlc1Offset + 2 * (q.id - 800) : L.questOffset + 2 * q.id;
+        raw[off] = q.id < 40 ? 4 : q.id < 46 ? 3 : 1;
+    }
     auto z = zlibCompress(raw.data(), raw.size(), 6);
     std::vector<uint8_t> f(0x130, 0);
     f.insert(f.end(), z.begin(), z.end());
@@ -172,9 +177,10 @@ int main(int argc, char** argv) {
     res::setRoot("romfs");
     fsutil::removeTree(g_out, false);
     fsutil::mkdirs(g_out + "/shots");
-    auto save = makeSave();
+    auto save = makeSave(SaveLayout::Version381);
+    auto save300 = makeSave(SaveLayout::Version600);
     makeFolder(g_out + "/console_save", save);
-    makeFolder(g_out + "/jksv_save", save);
+    makeFolder(g_out + "/jksv_save", save300);
     {
         std::vector<ZipEntry> ents;
         for (auto& rel : fsutil::listFiles(g_out + "/jksv_save")) {
@@ -299,7 +305,7 @@ int main(int argc, char** argv) {
     for (int i = 0; i < 260; i++) frame(0);
     press(BtnL, 2);
     press(BtnB);
-    press(BtnDown);  // Flags
+    press(BtnDown, 3);  // Flags, past Collection and Quests
     press(BtnA);
     snap("flags");
     press(BtnDown, 3);
@@ -332,7 +338,7 @@ int main(int argc, char** argv) {
     check(allMoves, "all moves learned");
     auto cat = s.catalogue();
     bool allRecipes = true;
-    for (auto& e : catalogueinfo::entries(CatalogueType::Crafting))
+    for (auto& e : cat.entries(CatalogueType::Crafting))
         if (cat.state(CatalogueType::Crafting, e.value) != 2) allRecipes = false;
     check(allRecipes, "all recipes learned");
     // Untouched files identical
@@ -395,6 +401,113 @@ int main(int argc, char** argv) {
         check(ze.size() == 5 && ze[0].modDate == 0x5D93, "zip keeps entry list and dates");
         auto zb = fsutil::listDirs(g_out + "/backups/zip_JKSV_Pokemon_Pokopia_Trainer_-_2026-12-19");
         check(zb.size() == 1, "backup made before writing the zip");
+    }
+    // ---- 3.0.0 save: collection, quests and accessories, with the backup warning
+    for (int i = 0; i < 260; i++) frame(0);
+    press(BtnB);
+    press(BtnB);           // close save -> sources
+    press(BtnUp);          // second source = folder with the 3.0.0 save
+    press(BtnA);
+    for (int i = 0; i < 260; i++) frame(0);
+    press(BtnDown, 2);     // Residents
+    press(BtnA);
+    press(BtnA);           // first resident
+    press(BtnDown, 2);
+    snap("resident_editor_300");
+    press(BtnA);           // accessories
+    snap("accessories");
+    press(BtnA);           // first slot
+    press(BtnDown);
+    snap("accessory_picker");
+    press(BtnA);
+    snap("accessory_caution");
+    std::string bdir = g_out + "/backups/jksv_Trainer - 2026-12-18";
+    check(fsutil::listDirs(bdir).empty(), "nothing backed up before the choice");
+    check(!a.session()->isEdited(), "nothing edited before the warning is accepted");
+    press(BtnA);           // back up and continue
+    check(fsutil::listDirs(bdir).size() == 1, "the warning makes a backup");
+    check(a.session()->isEdited(), "accessory set after the warning");
+    for (int i = 0; i < 260; i++) frame(0);
+    snap("accessories_after");
+    press(BtnB, 3);
+    press(BtnDown, 3);     // Catalogue
+    press(BtnDown);        // Collection
+    press(BtnA);
+    press(BtnA);           // first outfit
+    for (int i = 0; i < 260; i++) frame(0);
+    snap("collection_outfits");
+    press(BtnR, 2);
+    snap("collection_records");
+    press(BtnR, 5);
+    snap("collection_wraps_to_outfits");
+    press(BtnR);
+    press(BtnX);
+    press(BtnA);           // all hairstyles
+    press(BtnB);
+    press(BtnDown);        // Quests
+    press(BtnA);
+    for (int i = 0; i < 260; i++) frame(0);
+    snap("quests");
+    press(BtnX);           // in progress only
+    snap("quests_in_progress");
+    press(BtnA);
+    snap("quest_menu");
+    press(BtnA);
+    snap("quest_caution");
+    check(a.session()->common().questState(40) == 3, "quest untouched before the warning is accepted");
+    press(BtnB);
+    check(a.session()->common().questState(40) == 3, "cancelling the warning changes nothing");
+    press(BtnA);
+    press(BtnA);
+    press(BtnDown);
+    press(BtnA);           // continue without another backup
+    check(a.session()->common().questState(40) == 4, "quest completed after the warning");
+    press(BtnA);           // next quest: no second warning
+    press(BtnA);
+    check(a.session()->common().questState(41) == 4, "warning is only shown once per save");
+    press(BtnPlus);
+    snap("review_changes");
+    press(BtnA);
+    for (int i = 0; i < 260; i++) frame(0);
+    {
+        auto w = SaveSession::open(g_out + "/jksv_save");
+        auto c3 = w.common().catalogue();
+        check(c3.count(CatalogueType::Outfits) == 1, "outfit written");
+        check(c3.count(CatalogueType::Hairstyles) == (int)c3.entries(CatalogueType::Hairstyles).size(), "all hairstyles written");
+        check(w.common().questState(40) == 4 && w.common().questState(42) == 3, "quest states written");
+        check(fsutil::listDirs(bdir).size() == 2, "backup made before writing");
+    }
+    // ---- language: Left/Right must not switch it, only a choice from the list; it never touches the save
+    press(BtnB);
+    press(BtnZR, 3);       // Quests -> Flags, Save, Player
+    press(BtnA);
+    press(BtnDown, 2);
+    press(BtnLeft);
+    press(BtnRight, 2);
+    check(game::languageIndex() == 0, "Left/Right leave the language alone");
+    press(BtnA);
+    snap("language_picker");
+    press(BtnDown, 2);
+    press(BtnA);
+    check(game::languageIndex() == 2, "language picked from the list");
+    check(!a.session()->isEdited(), "language is not part of the save");
+    press(BtnA);
+    press(BtnUp, 2);
+    press(BtnA);
+    check(game::languageIndex() == 0, "back to English");
+    snap("player_language");
+    {
+        std::vector<uint32_t> buf(64 * 64);
+        ui::Canvas t;
+        t.attach(buf.data(), 64, 64, 64);
+        bool even = true;
+        for (int h : {8, 10, 27, 28, 40}) {
+            t.clear(ui::rgb(0));
+            t.roundRect(2, 2, 60, h, h / 2.0f, ui::Color(255, 255, 255, 60));
+            for (int y = 2; y < 2 + h; y++)
+                for (int x = 2; x < 62; x++) even = even && (buf[y * 64 + x] & 0xFF) <= 60;
+        }
+        check(even, "see-through pills are drawn once per pixel");
     }
     printf("%s\n", fails ? "HOST FLOW FAILED" : "host flow passed");
     return fails ? 1 : 0;

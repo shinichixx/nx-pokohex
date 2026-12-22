@@ -4,7 +4,8 @@ CXX      ?= g++
 CXXFLAGS ?= -std=c++17 -O2 -g -Wall -Wextra -Wno-unused-parameter
 FT_CFLAGS := $(shell pkg-config --cflags freetype2)
 FT_LIBS   := $(shell pkg-config --libs freetype2)
-CORE := source/core/resources.cpp source/core/save.cpp source/core/storage.cpp source/core/zip.cpp
+CORE := source/core/resources.cpp source/core/save.cpp source/core/catalogue.cpp source/core/quests.cpp \
+        source/core/changes.cpp source/core/storage.cpp source/core/zip.cpp
 UI   := source/ui/canvas.cpp source/ui/font.cpp source/ui/images.cpp
 APP  := source/app/app.cpp
 

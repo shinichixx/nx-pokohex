@@ -70,7 +70,7 @@ class App {
 
    private:
     enum class Screen { Sources, Editor };
-    enum Sec { SecPlayer, SecBag, SecResidents, SecMoves, SecReactions, SecCatalogue, SecFlags, SecSave, SecCount };
+    enum Sec { SecPlayer, SecBag, SecResidents, SecMoves, SecReactions, SecCatalogue, SecCollection, SecQuests, SecFlags, SecSave, SecCount };
 
     void updateImpl(const Input& in);
     void updateSources(const Input& in);
@@ -84,7 +84,7 @@ class App {
     void closeSession();
     void rescan();
     void writeChanges();
-    void backupNow();
+    bool backupNow();
     void loadBackups();
     std::string newBackupDir(const std::string& suffix = "");
 
@@ -101,6 +101,9 @@ class App {
     void drawReactions(ui::Canvas& c, ui::Rect r);
     void updateCatalogue(const Input& in);
     void drawCatalogue(ui::Canvas& c, ui::Rect r);
+    void updateQuests(const Input& in);
+    void drawQuests(ui::Canvas& c, ui::Rect r);
+    void openQuestMenu(int id);
     void updateFlags(const Input& in);
     void drawFlags(ui::Canvas& c, ui::Rect r);
     void updateSave(const Input& in);
@@ -111,7 +114,15 @@ class App {
     void buildMoves();
     void buildReactions();
     void buildCatalogue();
+    void buildQuests();
     void buildFlags();
+    void setSection(int sec);
+    // Catalogue and Collection share one list screen with different tabs.
+    int catFirst() const { return sec_ == SecCollection ? 4 : 0; }
+    int catTabs() const { return sec_ == SecCollection ? poko::kCatalogueTypeCount - 4 : 4; }
+    int catType() const { return catFirst() + catTab_[sec_ == SecCollection]; }
+    // Asks once per opened save, offering a backup, before the first edit of a risky kind.
+    void withCaution(bool& accepted, const std::string& what, std::function<void()> then);
     void openSlotEditor(int slot);
     void openVillagerEditor(int index);
 
@@ -141,10 +152,16 @@ class App {
     ListNav resNav_;
     std::vector<int> moveList_, reactList_;
     ListNav moveNav_, reactNav_;
-    int catType_ = 0;
+    int catTab_[2] = {0, 0};
     std::vector<poko::Entry> catList_;
-    std::string catSearch_[4];
-    ListNav catNav_[4];
+    std::string catSearch_[poko::kCatalogueTypeCount];
+    ListNav catNav_[poko::kCatalogueTypeCount];
+    std::vector<int> questList_;
+    int questArea_ = 0;    // 0 = all, else questinfo area + 1
+    int questFilter_ = 0;  // index into kQuestFilters
+    std::string questSearch_;
+    ListNav questNav_;
+    bool questCaution_ = false, accessoryCaution_ = false;  // warning accepted for this save
     std::vector<int> flagList_;
     bool flagKnown_ = true;
     std::string flagSearch_;
@@ -154,6 +171,7 @@ class App {
 
     friend struct SlotEditor;
     friend struct VillagerEditor;
+    friend struct AccessoryEditor;
 };
 
 }  // namespace app

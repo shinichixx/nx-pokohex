@@ -11,7 +11,7 @@ namespace poko {
 
 struct SaveLayout {
     static constexpr int MainInventoryCount = 120;
-    static constexpr int ObtainedItemsCount = 4600;
+    static constexpr int LifeCoinsMax = 999999;
     static constexpr int HeaderSize = 0x130;
     static constexpr int PlayerNameSize = 25;
     static constexpr int PlayerNameCount = 9;
@@ -36,9 +36,20 @@ struct SaveLayout {
     int obtainedItemsOffset = 0;
     // Size of the learned-reactions table that sits between the move wheel and the reaction wheel.
     int reactionCount = 128;
+    // Size of the "obtained items" table, one byte per item ID.
+    int obtainedItemsCount = 4600;
+    int recordOffset = 0;    // Human Records, 1 byte each
+    int artifactOffset = 0;  // Ancient Artifacts, 1 byte each
+    // Quest states, 2 bytes each. Bubbly Basin (801-1000) and Dazzling Decorations (1001-1200) have their own blocks.
+    int questOffset = 0, questDlc1Offset = 0, questDlc2Offset = 0;
+    int questCount = 0;
+    int accessoryOffset = 0;  // what residents wear (3.0.0)
 
     // 1.0.4 saves predate paint and the extended data; later versions have both.
     bool hasExtendedData() const { return pokedexOffset != 0; }
+    bool is300() const { return version >= 0x02000258; }
+    // False for something that only exists from game 3.0.0 on when this save is older.
+    bool knows(const char* kind, int id) const { return is300() || !game::newIn300(kind, id); }
 
     static const SaveLayout* get(uint32_t version);  // nullptr if unsupported
     static const SaveLayout Version70;
@@ -195,15 +206,20 @@ class PlayerAbilities {
     uint8_t* reactionWheel() const { return raw_ + SkillCount * Skill::SIZE + SkillWheelCount + reactionCount_; }
 };
 
-enum class CatalogueType { Pokedex = 0, Habitats = 1, Crafting = 2, Cooking = 3 };
+enum class CatalogueType {
+    Pokedex, Habitats, Crafting, Cooking,
+    Outfits, Hairstyles, Records, Artifacts, HighlightReel, PhotoFrames, PhotoFilters
+};
+constexpr int kCatalogueTypeCount = 11;
 
 namespace catalogueinfo {
-bool isPublic(CatalogueType type, int index);
-std::vector<Entry> entries(CatalogueType type);  // cached
+bool isPublic(CatalogueType type, int index, const SaveLayout& layout);
+// Every entry a save of this layout can have. Cached.
+const std::vector<Entry>& entries(CatalogueType type, const SaveLayout& layout);
 std::string name(CatalogueType type, int index);
 uint16_t item(CatalogueType type, int index);
 int resident(int index);
-std::vector<int> cookingVariants(int item);
+std::vector<int> cookingVariants(int item, const SaveLayout& layout);
 const char* title(CatalogueType type);
 const char* status(CatalogueType type, int state);
 const char* action(CatalogueType type, bool all);
@@ -218,8 +234,11 @@ class Catalogue {
     static constexpr int RecipeCount = 1500;
     static constexpr int RecipeSize = 6;
     static constexpr int CookingCount = 101;
-    Catalogue(uint8_t* pokedex, uint8_t* habitats, uint8_t* recipes, uint8_t* cooking)
-        : dex_(pokedex), hab_(habitats), rec_(recipes), cook_(cooking) {}
+    static constexpr int RecordCount = 300;
+    static constexpr int PhotoOpCount = 128, PhotoFrameCount = 64;
+    Catalogue(uint8_t* data, const SaveLayout& layout);
+    const std::vector<Entry>& entries(CatalogueType type) const { return catalogueinfo::entries(type, L_); }
+    int count(CatalogueType type) const;                // entries in state 2
     int state(CatalogueType type, int index) const;  // 0 none, 1 partial, 2 full
     bool canUnlock(CatalogueType type, int index, bool partial = false) const;
     void unlock(CatalogueType type, int index, bool partial = false);
@@ -227,8 +246,51 @@ class Catalogue {
 
    private:
     void unlockIds(CatalogueType type, const std::vector<int>& ids, bool partial);
-    uint8_t *dex_, *hab_, *rec_, *cook_;
+    // Habitat pages show "?" for a Pokemon until its bit is set. The game sets it for registered Pokemon when the
+    // habitat is discovered; do the same after unlocking either side.
+    void revealHabitatPokemon(CatalogueType changed, const std::vector<int>& ids);
+    uint8_t* flagByte(CatalogueType type, int index) const;  // the plain one-byte-per-entry tables
+    const SaveLayout& L_;
+    uint8_t *d_, *dex_, *hab_, *rec_, *cook_;
 };
+
+enum class QuestState : uint8_t { NotStarted = 1, Unlocked = 2, InProgress = 3, Done = 4 };
+
+struct QuestEffect {
+    char kind;  // 'f' flag on, 'u' flag off, 'm' learn move, 'r' learn recipe
+    int value;
+};
+
+struct QuestInfo {
+    int id;
+    std::string title;        // empty when nobody knows it
+    bool titleFromPlayer;     // mapped by a player, not from the game files
+    std::vector<QuestEffect> start, done;
+    int startOther, doneOther;  // steps only the game itself can carry out
+};
+
+namespace questinfo {
+const std::vector<QuestInfo>& all();
+const QuestInfo* find(int id);
+constexpr int AreaCount = 7;
+int area(int id);  // 0-6
+std::string areaName(int area);
+std::string title(int id);  // "Quest 12" when it has none
+const char* stateName(int state);
+std::string describe(const QuestEffect& e);
+}  // namespace questinfo
+
+// Things residents can wear (3.0.0).
+namespace accessoryinfo {
+struct Slot {
+    int slot;
+    int part;
+};
+std::vector<Slot> slots(int resident);
+std::vector<int> choices(int part);  // accessory numbers that fit
+int item(int accessory);             // item ID, 0 if unknown
+std::string partName(int part);
+}  // namespace accessoryinfo
 
 // The common save file: zlib-compressed body after a 0x130-byte header.
 class SaveFile {
@@ -242,6 +304,7 @@ class SaveFile {
     const std::vector<uint8_t>& data() const { return data_; }
     bool isEdited() const { return data_ != originalData_; }
     void revert() { data_ = originalData_; }
+    SaveFile asOpened() const;  // the same save without the edits
 
     Item item(int slot);
     int inventoryCount() const { return SaveLayout::InventoryCount; }
@@ -258,6 +321,19 @@ class SaveFile {
     int lifeCoins() const;
     void setLifeCoins(int value);
 
+    bool hasQuests() const { return layout_->questOffset != 0; }
+    std::vector<int> questIds() const;
+    int questState(int id) const;
+    void setQuestState(int id, QuestState state);  // only the state
+    // Also carries out the flags, moves and recipes of the quest. Return how many steps are left to the game.
+    int startQuest(int id);
+    int completeQuest(int id);
+
+    bool hasAccessories() const { return layout_->accessoryOffset != 0; }
+    static constexpr int AccessorySlots = 8, AccessorySize = 24;
+    int accessory(int resident, int slot) const;  // 0 = nothing
+    void setAccessory(int resident, int slot, int accessory);
+
     std::string playerName() const;
     void setPlayerName(const std::string& name);
 
@@ -265,11 +341,16 @@ class SaveFile {
     SaveFile() = default;
     int nameOffset() const;
     std::string readName(int offset) const;
+    int questOffset(int id) const;
+    int applyQuestEffects(const std::vector<QuestEffect>& effects);
     std::vector<uint8_t> original_;
     std::vector<uint8_t> originalData_;
     std::vector<uint8_t> data_;
     const SaveLayout* layout_ = nullptr;
 };
+
+// Readable list of what differs between two states of the same save.
+std::vector<std::string> describeChanges(SaveFile& before, SaveFile& after);
 
 // zlib helpers (exposed for tests)
 std::vector<uint8_t> zlibCompress(const uint8_t* data, size_t size, int level);

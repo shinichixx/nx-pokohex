@@ -65,6 +65,9 @@ const Image* skillIcon(int index) { return loadImage(poko::res::path("icon/skill
 const Image* reactionIcon(int index) {
     return loadImage(poko::res::path("icon/reaction/reaction_" + num4(index) + ".png"));
 }
+const Image* wardrobeIcon(int itemId) {
+    return loadImage(poko::res::path("icon/wardrobe/wardrobe_" + num4(itemId) + ".png"));
+}
 const Image* paintSwatch(int color) {
     char b[16];
     snprintf(b, sizeof b, "%02d", color);

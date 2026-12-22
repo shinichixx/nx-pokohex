@@ -7,39 +7,74 @@ PoKoHeX is a Pokémon Pokopia save editor that runs as homebrew on a modded Nint
 
 ## Built on PokoHex
 
-This homebrew is based on **[PokoHex](https://github.com/berichan/PokoHex) by [berichan](https://github.com/berichan)**. PokoHex worked out how Pokopia's save is laid out: the file format, the offsets, and what each value means. It also provides the game text and icons. PoKoHeX takes that work, rewritten in C++ for libnx, and runs it on the Switch itself. Without PokoHex this project wouldn't exist. All credit for the save research goes to berichan. Please star and support the original project.
+This homebrew is based on **[PokoHex](https://github.com/berichan/PokoHex) by [berichan](https://github.com/berichan)**. PokoHex worked out how Pokopia's save is laid out: the file format, the offsets, and what each value means. It also provides the game text and icons. PoKoHeX takes that work, rewritten in C++ for libnx, and runs it on the Switch itself. Without PokoHex this project wouldn't exist. Please star and support the original project.
+
+## Adapted from Pokopia-Editor
+
+A big part of version 1.2 comes from **[Pokopia-Editor](https://github.com/cycalo/Pokopia-Editor) by [cycalo](https://github.com/cycalo)**, a free desktop editor that also builds on PokoHex. We took cycalo's research, data and editing rules and rewrote them to run on the Switch. Thank you, cycalo.
+
+**What we took**
+
+- The names of everything added in 3.0.0 (items, residents, Pokédex entries, habitats, recipes, reactions), and the new item icons
+- The Collection section: outfits, hairstyles, Human Records, Ancient Artifacts, Highlight Reel, photo frames and filters
+- The Quests section, with its quest names and the rules for completing a quest
+- The accessories residents wear
+- Fixes for reactions, cooking, and Pokémon shown as "?" on habitat pages
+
+**What we left out, and why**
+
+| In Pokopia-Editor | Why it isn't in PoKoHeX |
+|---|---|
+| Island map editor, 2D and 3D | It's built for a mouse, a keyboard and a large window, and its 3D models are made from a copy of the game's files. PoKoHeX draws a simple controller-driven screen without 3D. The islands are also in separate save files, and PoKoHeX only writes `CMNDAT.BIN`. |
+| Game mods (Play as Pokemon, Resident Battle Stadium, Unlimited Storage Range) | They change the game, not the save. Their downloads are for emulators, Recompia and Switch 2, and cycalo says the Switch 2 ones don't work on a Switch 1. |
+| Photo album export | Photos are in another save file that PoKoHeX doesn't open. |
+| Named upgrades, setting up the move and emote wheels, locking entries again, undo and redo | Not ported yet. |
+
+**Want the full editor?** Go to **[cycalo's Pokopia-Editor page](https://github.com/cycalo/Pokopia-Editor)**, [download the editor](https://github.com/cycalo/Pokopia-Editor/releases/latest), and support cycalo's work by giving the project a star. It runs on Windows, with experimental Linux and macOS versions.
+
+## Also inspired by
 
 The idea of editing saves on the console itself was inspired by [PKSE](https://github.com/kiasta/PKSE) by kiasta.
 
 <p>
 <img src="docs/screenshots/player.png" width="400"> <img src="docs/screenshots/bag.png" width="400">
 <img src="docs/screenshots/residents.png" width="400"> <img src="docs/screenshots/catalogue.png" width="400">
+<img src="docs/screenshots/collection.png" width="400"> <img src="docs/screenshots/quests.png" width="400">
 </p>
 
 ## What it edits
 
 | Section | What you can change |
 |---|---|
-| Player | Player name (every copy in the save), Life Coins |
+| Player | Player name (every copy in the save), Life Coins (up to 999,999) |
 | Bag | All 120 bag slots and the 10-slot secondary bar: item, count (1-255), paint colours and patterns. Items you add are also marked as obtained in the Collection. |
-| Residents | Friendship (0-170) and the "name conversation finished" flag, for one resident or all of them. Filter by area or search by name. |
+| Residents | Friendship (0-170) and the "name conversation finished" flag, for one resident or all of them. Filter by area or search by name. On 3.0.0, also the accessories they wear (experimental). |
 | Moves | Learn moves (including the Surf and Glide permissions). Unlock food boosts, Dive, and Water Gun's liquid absorption. |
 | Reactions | Learn reactions. Each new reaction goes into a free reaction-wheel slot. |
-| Catalogue | Pokédex, habitats, crafting recipes and cooking, one entry at a time or all at once |
+| Catalogue | Pokédex, habitats, crafting recipes and cooking, one entry at a time or all at once. Unlocking a habitat also shows its registered Pokémon on the habitat page. |
+| Collection | Outfits and hairstyles (outfits didn't work when tested, see [known limits](#300-support-and-its-limits)), Human Records, Ancient Artifacts, Highlight Reel, photo frames and photo filters |
+| Quests | See the state of every quest, and complete, restart or reset one (experimental) |
 | Flags | Toggle any of the 249 function flags. The known flags have names. |
 
 PoKoHeX supports save versions **1.0.4**, **2.0.1** and **3.0.0**. On 1.0.4, only the name and the bag can be edited. If a save is from a newer version, PoKoHeX says so and leaves it alone.
 
+### Proceed with caution
+
+> [!WARNING]
+> **Quest and accessory editing are experimental. Back up your save before proceeding.** Neither has been tested in-game with PoKoHeX, and a wrong quest state can upset your progress. PoKoHeX shows a warning and offers a backup before the first of these edits. Only edit quests that are stuck.
+
+Completing a quest applies the flags, moves and recipes it gives. Scenes, buildings and move-ins can only be done by the game, so they are skipped. PoKoHeX tells you how many steps that is.
+
 ### 3.0.0 support and its limits
 
-3.0.0 support is PoKoHeX's own addition (PokoHex stops at 2.0.1). Its offsets were found by comparing one save before and after the 3.0.0 update and checking them against in-game values (player name, bag contents, Life Coins). Known limits:
+PokoHex stops at 2.0.1. PoKoHeX's 3.0.0 offsets were found by comparing one save before and after the update. They match the offsets that [Pokopia-Editor](https://github.com/cycalo/Pokopia-Editor) took from the game's own data. Known limits:
 
-- **Only Life Coins editing has been tested on a real console with a 3.0.0 save.** The other editors read the right data on desktop tests, but have not been tried in-game yet. Keep a backup (PoKoHeX makes one before every write).
-- **Names come from 2.0.1 game text.** Items, Pokédex entries, recipes and reactions added in 3.0.0 may show as numbers or not appear in the lists.
-- **Cooking** was placed from the surrounding data only, because the test save had no cooking entries unlocked.
-- 3.0.0 grew the reaction table (128 to 255) and the item collection (4,600 to 6,000). PoKoHeX handles the new reaction-wheel position, but only edits the first 4,600 collection entries.
+- **Only adding items and changing Life Coins have been confirmed on a real console with a 3.0.0 save.** Everything else has only been checked on desktop with copies of real saves. Keep a backup (PoKoHeX makes one before every write).
+- **Unlocking an outfit didn't work when tested on the console.** PoKoHeX writes the same value to the save as Pokopia-Editor does, so the cause isn't known yet. Hairstyles are stored the same way and may have the same problem.
+- **Names added in 3.0.0 are in English only**, whatever language you pick. 136 of the 334 new items have no icon of their own.
+- Patterns aren't offered for items added in 3.0.0, only colours.
 
-The map editor and the Photo Ops editor from PokoHex are not included.
+The map editor and Photo Ops from PokoHex are not included.
 
 ## Where the save comes from
 
@@ -58,7 +93,7 @@ Close the game before you edit. A save can't be opened while its game is running
 
 ## Safety
 
-* Nothing is written until you press **+** (Write).
+* Nothing is written until you press **+** (Write), which first lists every change you made.
 * Each write starts by copying the whole save to `sdmc:/switch/PoKoHeX/backups/<save>/<date_time>/`.
 * After that, only `G00/CMNDAT.BIN` is replaced. The new file is checked before it's written, then read back and compared.
 * **Save & Backups** lists every backup, and you can restore or delete any of them. A restore first makes a `_before-restore` copy of the current save.
@@ -116,7 +151,9 @@ PoKoHeX is not affiliated with Nintendo, The Pokémon Company, Game Freak or Cre
 
 ## Credits & license
 
-* **[PokoHex](https://github.com/berichan/PokoHex) by berichan.** This is the foundation of the project. The save format, offsets, game text and icons all come from PokoHex (GPLv3).
+* **[PokoHex](https://github.com/berichan/PokoHex) by berichan.** This is the foundation of the project. The save format, the 1.0.4 and 2.0.1 offsets, and most game text and icons come from PokoHex (GPLv3).
+* **[Pokopia-Editor](https://github.com/cycalo/Pokopia-Editor) by cycalo** (GPLv3). The 3.0.0 names, icons and tables, the wardrobe, records, artifacts, quest and accessory data and rules, and the habitat page fix come from it. `tools/import_pokopia_editor.py` shows what was imported.
+* **MrGrangerplays** mapped the Withered Wasteland quest names used by Pokopia-Editor and PoKoHeX.
 * **[PKSE](https://github.com/kiasta/PKSE) by kiasta.** It inspired editing saves directly on the console.
 * [devkitPro](https://devkitpro.org) and [libnx](https://github.com/switchbrew/libnx): the toolchain and system library that build and run the `.nro`.
 * [FreeType](https://freetype.org): draws all the text.
