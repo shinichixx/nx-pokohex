@@ -321,6 +321,7 @@ struct PickerModal : Modal {
     std::string query;
     ListNav nav;
     int current = -1;
+    bool showIds = true;
     std::function<const ui::Image*(int)> icon;
     std::function<void(int)> onPick;
     static constexpr int rows = 8, rowH = 52;
@@ -387,7 +388,7 @@ struct PickerModal : Modal {
                 tx += 56;
             }
             a.fonts.draw(c, tx, ry + 13, e.text, 21, theme::text, idx == nav.sel, w - 260);
-            a.fonts.draw(c, x + w - 44, ry + 15, "#" + pad4(e.value), 18, theme::faint, false, -1, Align::Right);
+            if (showIds) a.fonts.draw(c, x + w - 44, ry + 15, "#" + pad4(e.value), 18, theme::faint, false, -1, Align::Right);
         }
         c.popClip();
         if (view.empty()) a.fonts.draw(c, x + w / 2, ly + 120, "Nothing matches your search.", 21, theme::dim, false, -1, Align::Center);
@@ -1077,7 +1078,7 @@ std::vector<std::pair<std::string, std::string>> App::editorHints() const {
         return h;
     }
     switch (sec_) {
-        case SecPlayer: h = {{"A", "Edit"}, {"<>", "Change"}}; break;
+        case SecPlayer: h = {{"A", "Edit"}}; break;
         case SecBag: h = {{"A", "Edit slot"}, {"Y", "Clear slot"}, {"X", bagTab_ ? "Bag" : "Secondary bar"}}; break;
         case SecResidents: h = {{"A", "Edit"}, {"Y", "Search"}, {"L/R", "Area"}, {"X", "Max friendship"}}; break;
         case SecMoves: h = {{"A", "Actions"}, {"X", "Learn all"}}; break;
@@ -1209,7 +1210,6 @@ void App::updatePlayer(const Input& in) {
     if (in.has(BtnDown)) playerNav_.move(1, rows, rows);
     int row = playerNav_.sel;
     if (!s.lifeCoinsEditable() && row >= 1) row++;  // skip coins
-    int lr = (in.has(BtnRight) ? 1 : 0) - (in.has(BtnLeft) ? 1 : 0);
     try {
         if (row == 0 && in.has(BtnA)) {
             std::string name;
@@ -1222,11 +1222,20 @@ void App::updatePlayer(const Input& in) {
                 int v;
                 if (askNumber("Life Coins (0-999,999)", s.lifeCoins(), 0, SaveLayout::LifeCoinsMax, v)) s.setLifeCoins(v);
             }
-        } else if (row == 2 && (lr || in.has(BtnA))) {
-            int li = (game::languageIndex() + (lr ? lr : 1) + kLanguageCount) % kLanguageCount;
-            game::setLanguage(li);
-            catalogueinfo::invalidate();
-            refreshLists();
+        } else if (row == 2 && in.has(BtnA)) {
+            // Only through a list: Left/Right used to switch it, which was easy to do by accident.
+            auto* p = new PickerModal;
+            p->title = "Game text language";
+            p->showIds = false;
+            for (int i = 0; i < kLanguageCount; i++) p->all.push_back({i, kLanguageNames[i]});
+            p->current = game::languageIndex();
+            p->onPick = [this](int i) {
+                game::setLanguage(i);
+                catalogueinfo::invalidate();
+                refreshLists();
+            };
+            p->filter();
+            push(p);
         }
     } catch (const SaveError& e) {
         toast(e.what(), true);
@@ -1257,13 +1266,7 @@ void App::drawPlayer(Canvas& c, ui::Rect r) {
         rowBg(c, x, y, w, 66, sel, true);
         fonts.draw(c, x + 26, y + 20, rows[i].label, 21, theme::dim);
         int vx = x + w - 26;
-        if (rows[i].real == 2) {
-            fonts.draw(c, vx, y + 18, ">", 22, sel ? theme::accent : theme::faint, true, -1, Align::Right);
-            vx -= 26;
-        }
-        int vw = fonts.draw(c, vx, y + 18, rows[i].value, 23, theme::text, true, w - 300, Align::Right);
-        if (rows[i].real == 2)
-            fonts.draw(c, vx - vw - 10, y + 18, "<", 22, sel ? theme::accent : theme::faint, true, -1, Align::Right);
+        fonts.draw(c, vx, y + 18, rows[i].value, 23, theme::text, true, w - 300, Align::Right);
         y += 78;
     }
     if (!s.lifeCoinsEditable()) {

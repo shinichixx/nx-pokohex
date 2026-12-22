@@ -80,10 +80,16 @@ void Canvas::roundRect(int x, int y, int w, int h, float r, Color c) {
     int ri = (int)std::ceil(r) + 1;
     // Body without corners: fast fills
     fill(x + ri, y, w - 2 * ri, h, c);
-    fill(x, y + ri, ri, h - 2 * ri, c);
-    fill(x + w - ri, y + ri, ri, h - 2 * ri, c);
+    // On small shapes (pills, progress bars) the corners meet; they must not overlap or see-through colors draw twice.
+    int left = std::min(ri, (w + 1) / 2), right = std::min(ri, w - left);
+    int top = std::min(ri, (h + 1) / 2), bottom = std::min(ri, h - top);
+    fill(x, y + top, left, h - top - bottom, c);
+    fill(x + w - right, y + top, right, h - top - bottom, c);
     // Corner strips with AA
-    Rect strips[4] = {{x, y, ri, ri}, {x + w - ri, y, ri, ri}, {x, y + h - ri, ri, ri}, {x + w - ri, y + h - ri, ri, ri}};
+    Rect strips[4] = {{x, y, left, top},
+                      {x + w - right, y, right, top},
+                      {x, y + h - bottom, left, bottom},
+                      {x + w - right, y + h - bottom, right, bottom}};
     for (auto s : strips) {
         Rect rr = intersect(s, clip_);
         for (int yy = rr.y; yy < rr.y + rr.h; yy++)

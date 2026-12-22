@@ -477,6 +477,38 @@ int main(int argc, char** argv) {
         check(w.common().questState(40) == 4 && w.common().questState(42) == 3, "quest states written");
         check(fsutil::listDirs(bdir).size() == 2, "backup made before writing");
     }
+    // ---- language: Left/Right must not switch it, only a choice from the list; it never touches the save
+    press(BtnB);
+    press(BtnZR, 3);       // Quests -> Flags, Save, Player
+    press(BtnA);
+    press(BtnDown, 2);
+    press(BtnLeft);
+    press(BtnRight, 2);
+    check(game::languageIndex() == 0, "Left/Right leave the language alone");
+    press(BtnA);
+    snap("language_picker");
+    press(BtnDown, 2);
+    press(BtnA);
+    check(game::languageIndex() == 2, "language picked from the list");
+    check(!a.session()->isEdited(), "language is not part of the save");
+    press(BtnA);
+    press(BtnUp, 2);
+    press(BtnA);
+    check(game::languageIndex() == 0, "back to English");
+    snap("player_language");
+    {
+        std::vector<uint32_t> buf(64 * 64);
+        ui::Canvas t;
+        t.attach(buf.data(), 64, 64, 64);
+        bool even = true;
+        for (int h : {8, 10, 27, 28, 40}) {
+            t.clear(ui::rgb(0));
+            t.roundRect(2, 2, 60, h, h / 2.0f, ui::Color(255, 255, 255, 60));
+            for (int y = 2; y < 2 + h; y++)
+                for (int x = 2; x < 62; x++) even = even && (buf[y * 64 + x] & 0xFF) <= 60;
+        }
+        check(even, "see-through pills are drawn once per pixel");
+    }
     printf("%s\n", fails ? "HOST FLOW FAILED" : "host flow passed");
     return fails ? 1 : 0;
 }
