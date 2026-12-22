@@ -9,7 +9,30 @@ PoKoHeX is a Pokémon Pokopia save editor that runs as homebrew on a modded Nint
 
 This homebrew is based on **[PokoHex](https://github.com/berichan/PokoHex) by [berichan](https://github.com/berichan)**. PokoHex worked out how Pokopia's save is laid out: the file format, the offsets, and what each value means. It also provides the game text and icons. PoKoHeX takes that work, rewritten in C++ for libnx, and runs it on the Switch itself. Without PokoHex this project wouldn't exist. Please star and support the original project.
 
-The 3.0.0 names and icons, and the Collection, Quests and accessory editors, are adapted from **[Pokopia-Editor](https://github.com/cycalo/Pokopia-Editor) by [cycalo](https://github.com/cycalo)**, a desktop editor that also builds on PokoHex.
+## Adapted from Pokopia-Editor
+
+A big part of version 1.2 comes from **[Pokopia-Editor](https://github.com/cycalo/Pokopia-Editor) by [cycalo](https://github.com/cycalo)**, a free desktop editor that also builds on PokoHex. We took cycalo's research, data and editing rules and rewrote them to run on the Switch. Thank you, cycalo.
+
+**What we took**
+
+- The names of everything added in 3.0.0 (items, residents, Pokédex entries, habitats, recipes, reactions), and the new item icons
+- The Collection section: outfits, hairstyles, Human Records, Ancient Artifacts, Highlight Reel, photo frames and filters
+- The Quests section, with its quest names and the rules for completing a quest
+- The accessories residents wear
+- Fixes for reactions, cooking, and Pokémon shown as "?" on habitat pages
+
+**What we left out, and why**
+
+| In Pokopia-Editor | Why it isn't in PoKoHeX |
+|---|---|
+| Island map editor, 2D and 3D | It's built for a mouse, a keyboard and a large window, and its 3D models are made from a copy of the game's files. PoKoHeX draws a simple controller-driven screen without 3D. The islands are also in separate save files, and PoKoHeX only writes `CMNDAT.BIN`. |
+| Game mods (Play as Pokemon, Resident Battle Stadium, Unlimited Storage Range) | They change the game, not the save. Their downloads are for emulators, Recompia and Switch 2, and cycalo says the Switch 2 ones don't work on a Switch 1. |
+| Photo album export | Photos are in another save file that PoKoHeX doesn't open. |
+| Named upgrades, setting up the move and emote wheels, locking entries again, undo and redo | Not ported yet. |
+
+**Want the full editor?** Go to **[cycalo's Pokopia-Editor page](https://github.com/cycalo/Pokopia-Editor)**, [download the editor](https://github.com/cycalo/Pokopia-Editor/releases/latest), and support cycalo's work by giving the project a star. It runs on Windows, with experimental Linux and macOS versions.
+
+## Also inspired by
 
 The idea of editing saves on the console itself was inspired by [PKSE](https://github.com/kiasta/PKSE) by kiasta.
 
@@ -29,7 +52,7 @@ The idea of editing saves on the console itself was inspired by [PKSE](https://g
 | Moves | Learn moves (including the Surf and Glide permissions). Unlock food boosts, Dive, and Water Gun's liquid absorption. |
 | Reactions | Learn reactions. Each new reaction goes into a free reaction-wheel slot. |
 | Catalogue | Pokédex, habitats, crafting recipes and cooking, one entry at a time or all at once. Unlocking a habitat also shows its registered Pokémon on the habitat page. |
-| Collection | Outfits, hairstyles, Human Records, Ancient Artifacts, Highlight Reel, photo frames and photo filters |
+| Collection | Outfits and hairstyles (outfits didn't work when tested, see [known limits](#300-support-and-its-limits)), Human Records, Ancient Artifacts, Highlight Reel, photo frames and photo filters |
 | Quests | See the state of every quest, and complete, restart or reset one (experimental) |
 | Flags | Toggle any of the 249 function flags. The known flags have names. |
 
@@ -46,11 +69,12 @@ Completing a quest applies the flags, moves and recipes it gives. Scenes, buildi
 
 PokoHex stops at 2.0.1. PoKoHeX's 3.0.0 offsets were found by comparing one save before and after the update. They match the offsets that [Pokopia-Editor](https://github.com/cycalo/Pokopia-Editor) took from the game's own data. Known limits:
 
-- **Only Life Coins editing has been tested on a real console with a 3.0.0 save.** Everything else has been checked on desktop with copies of real saves, not in-game. Keep a backup (PoKoHeX makes one before every write).
+- **Only adding items and changing Life Coins have been confirmed on a real console with a 3.0.0 save.** Everything else has only been checked on desktop with copies of real saves. Keep a backup (PoKoHeX makes one before every write).
+- **Unlocking an outfit didn't work when tested on the console.** PoKoHeX writes the same value to the save as Pokopia-Editor does, so the cause isn't known yet. Hairstyles are stored the same way and may have the same problem.
 - **Names added in 3.0.0 are in English only**, whatever language you pick. 136 of the 334 new items have no icon of their own.
 - Patterns aren't offered for items added in 3.0.0, only colours.
 
-The map editor from PokoHex is not included.
+The map editor and Photo Ops from PokoHex are not included.
 
 ## Where the save comes from
 
