@@ -101,8 +101,14 @@ GameStrings::GameStrings(const std::string& lang) {
     photofilters = loadList("photofilter", lang);
     dex = loadList("dex", lang);
     habitats = loadList("habitat", lang);
-    for (size_t i = 0; i < items.size(); i++)
-        if (!items[i].empty()) itemSource.push_back({(int)i, items[i]});
+    itemNotes = loadList("itemnote", lang);
+    wardrobe = res::readStrings("wardrobe", lang);
+    quests = res::readStrings("quest", lang);
+    for (size_t i = 0; i < items.size(); i++) {
+        if (items[i].empty()) continue;
+        bool noted = i < itemNotes.size() && !itemNotes[i].empty();
+        itemSource.push_back({(int)i, noted ? items[i] + "  ·  " + itemNotes[i] : items[i]});
+    }
 }
 
 namespace game {

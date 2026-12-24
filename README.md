@@ -15,7 +15,8 @@ A big part of version 1.2 comes from **[Pokopia-Editor](https://github.com/cycal
 
 **What we took**
 
-- The names of everything added in 3.0.0 (items, residents, Pokédex entries, habitats, recipes, reactions), and the new item icons
+- The names of everything added in 3.0.0 (items, residents, Pokédex entries, habitats, recipes, reactions) in all nine languages, and the new item icons
+- Notes that tell apart items with the same name, such as what a sapling grows into
 - The Collection section: outfits, hairstyles, Human Records, Ancient Artifacts, Highlight Reel, photo frames and filters
 - The Quests section, with its quest names and the rules for completing a quest
 - The accessories residents wear
@@ -71,7 +72,7 @@ PokoHex stops at 2.0.1. PoKoHeX's 3.0.0 offsets were found by comparing one save
 
 - **Only adding items and changing Life Coins have been confirmed on a real console with a 3.0.0 save.** Everything else has only been checked on desktop with copies of real saves. Keep a backup (PoKoHeX makes one before every write).
 - **Unlocking an outfit didn't work when tested on the console.** PoKoHeX writes the same value to the save as Pokopia-Editor does, so the cause isn't known yet. Hairstyles are stored the same way and may have the same problem.
-- **Names added in 3.0.0 are in English only**, whatever language you pick. 136 of the 334 new items have no icon of their own.
+- **Some text stays in English**, whatever language you pick: the menus, some quest and outfit names, and some item notes. 136 of the 334 items added in 3.0.0 have no icon of their own.
 - Patterns aren't offered for items added in 3.0.0, only colours.
 
 The map editor and Photo Ops from PokoHex are not included.

@@ -98,8 +98,35 @@ static void testStrings() {
         GameStrings s(kLanguageCodes[i]);
         CHECK(s.items.size() == 4783);
         CHECK(s.itemSource.size() == 3920);
-        CHECK(s.reactions[97] == "Hug");  // 3.0.0 names exist in English only
+        CHECK((s.reactions[97] == "Hug") == (i == 0));  // 3.0.0 names exist in every language
+        // Nothing falls back to English unseen, and no text keeps the game's reading marks.
+        for (auto* kind : {"item", "dex", "habitat", "reaction", "villager", "photoop", "photoframe"}) {
+            auto en = res::readStrings(kind, "en"), own = res::readStrings(kind, kLanguageCodes[i]);
+            int missing = 0, marks = 0;
+            for (size_t k = 0; k < en.size(); k++) missing += !en[k].empty() && (k >= own.size() || own[k].empty());
+            for (auto& v : own) marks += v.find('<') != std::string::npos;
+            CHECK(missing == 0);
+            CHECK(marks == 0);
+        }
+        CHECK(s.itemNotes[288].size() > 0);
+        int noted = 0;
+        for (auto& e : s.itemSource) {
+            bool note = (size_t)e.value < s.itemNotes.size() && !s.itemNotes[e.value].empty();
+            CHECK(note == (e.text != s.items[e.value]));
+            noted += note;
+        }
+        CHECK(noted == 174);
     }
+    // Quest and outfit names follow the language; the ones only known in English stay readable.
+    for (int i = 0; i < kLanguageCount; i++) {
+        game::setLanguage(i);
+        for (auto& q : questinfo::all()) CHECK(!questinfo::title(q.id).empty());
+        CHECK((questinfo::title(1) == "Begin Adventure") == (i == 0));
+        CHECK(!catalogueinfo::name(CatalogueType::Outfits, 2402).empty());
+        CHECK((catalogueinfo::name(CatalogueType::Outfits, 2402) == "Rock-solid") == (i == 0));
+        CHECK(catalogueinfo::name(CatalogueType::Outfits, 2411) == "Red");
+    }
+    game::setLanguage(0);
 }
 
 static void testNameAndInventoryRoundTrip() {

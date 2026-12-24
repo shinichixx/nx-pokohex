@@ -2,7 +2,7 @@
 
 Usage: python3 -I tools/import_pokopia_editor.py PATH_TO_POKOPIA_EDITOR
 
-Source: https://github.com/cycalo/Pokopia-Editor (imported from commit ff6bc64).
+Source: https://github.com/cycalo/Pokopia-Editor (imported from commit 22e73e3, v1.15.0).
 Only adds entries: names and table rows that romfs/ already has are never changed.
 item_paint.bin keeps our values (they also hold the "takes patterns" bit) and only gains the new items.
 Needs Pillow (wardrobe icons are scaled down).
@@ -39,7 +39,7 @@ def load(name):
 
 new = {k: set(v) for k, v in load("new_in_3.0.0.json").items()}
 
-# ---- names (English only)
+# ---- names in English
 for kind in ("item", "dex", "habitat", "reaction", "villager", "photoop", "photoframe"):
     path = ROM / "text" / "en" / f"text_{kind}_en.txt"
     ours, theirs = lines(path), lines(SRC / f"{kind}.txt")
@@ -61,7 +61,7 @@ shutil.copyfile(SRC / "catalog_artifacts.bin", BYTE / "catalogue_artifacts.bin")
 paint, theirs = bytearray((BYTE / "item_paint.bin").read_bytes()), (SRC / "item_paint.bin").read_bytes()
 paint += bytes(len(theirs) - len(paint))
 for i in new["item"]:
-    paint[i] = theirs[i]
+    paint[i] = theirs[i] & 15  # the high bits are for its 3D models
 (BYTE / "item_paint.bin").write_bytes(paint)
 
 # ---- text tables
@@ -123,6 +123,66 @@ for kind, prefix, entries in (("outfit", "outfit_", ns["OUTFITS"]), ("hair", "ha
         else:
             print("no icon:", name, icon.name)
 (BYTE / "wardrobe.txt").write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+# ---- the other languages: the game's own names, looked up by the English one. Only empty entries are filled.
+wardrobe = {int(r.split(" ", 2)[0]): r.split(" ", 2)[2] for r in rows}
+quests = {}
+for r in lines(BYTE / "quests.txt"):
+    q, title = r.split("|")[:2]
+    if title:
+        quests[int(q)] = title
+notes = {int(k): v for k, v in load("item_notes.json")["notes"].items()}  # tells items with the same name apart
+
+
+def by_id(entries):
+    out = [""] * (max(entries) + 1)
+    for i, v in entries.items():
+        assert "\n" not in v
+        out[i] = v
+    return "\n".join(out) + "\n"
+
+
+(ROM / "text" / "en" / "text_itemnote_en.txt").write_text(by_id(notes), encoding="utf-8", newline="\n")
+for ours, theirs in (("de", "de"), ("es", "es"), ("fr", "fr"), ("it", "it"), ("jp", "ja"), ("ko", "ko"),
+                     ("zhs", "zh-Hans"), ("zht", "zh-Hant")):
+    game = load(f"lang/names/{theirs}.json")
+    editor = load(f"lang/{theirs}.json")["strings"]
+
+    def note(text):
+        if editor.get(text):
+            return editor[text]
+        if editor.get(text.lower()):  # colours
+            return editor[text.lower()][:1].upper() + editor[text.lower()][1:]
+        for start in ("Watered: ", "Grows into: "):
+            what = text[len(start):]
+            if text.startswith(start) and what in game and editor.get(start + "{0}"):
+                return editor[start + "{0}"].replace("{0}", game[what])
+        m = re.fullmatch(r"(Carving )?(\d+) of (\d+)", text)
+        pattern = editor.get((m[1] or "") + "{0} of {1}") if m else ""
+        if pattern:
+            return pattern.replace("{0}", m[2]).replace("{1}", m[3])
+        return ""
+
+    folder, missing = ROM / "text" / ours, 0
+    for kind in ("item", "dex", "habitat", "reaction", "villager", "photoop", "photoframe"):
+        path = folder / f"text_{kind}_{ours}.txt"
+        en, out = lines(ROM / "text" / "en" / f"text_{kind}_en.txt"), lines(path)
+        out += [""] * (len(en) - len(out))
+        for i, name in enumerate(en):
+            if name.strip() and not out[i].strip():
+                out[i] = game.get(name.strip(), "")
+                missing += not out[i]
+        # Japanese: kanji without their readings, <kanji:reading>
+        out = [re.sub(r"<([^<>:]+):[^<>]+>", r"\1", v) for v in out]
+        path.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
+    # "Red" is the Trainer here, but their list only has the colour
+    worn = {i: editor.get(n, "") if n != "Red" else "" for i, n in wardrobe.items()}
+    titles = {i: game.get(n) or editor.get(n, "") for i, n in quests.items()}
+    noted = {i: note(n) for i, n in notes.items()}
+    for kind, table in (("wardrobe", worn), ("quest", titles), ("itemnote", noted)):
+        (folder / f"text_{kind}_{ours}.txt").write_text(by_id(table), encoding="utf-8", newline="\n")
+    print(f"{ours}: {missing} names missing;", "; ".join(
+        f"{sum(map(bool, t.values()))} of {len(t)} {k}" for k, t in (("outfits", worn), ("quests", titles), ("notes", noted))))
 
 # ---- icons that are missing here
 for theirs, ours in (("items", "item"), ("villagers", "villager"), ("reactions", "reaction")):

@@ -127,7 +127,7 @@ Girafarig
 Stahlos
 Scherox
 Skaraborn
-
+Botogel
 
 
 Elekid
@@ -411,33 +411,33 @@ Britzigel
 Schligda
 Schligdri
 Agiluza
+Flauschling
+Sabbaione
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Raupy
+Safcon
+Smettbo
+Dodu
+Dodri
+Snubbull
+Granbull
+Eneco
+Enekoro
+Chelast
+Chelcarain
+Chelterrar
+Cresselia
+Lilminip
+Dressella
+Fynx
+Rutena
+Fennexis
+Hokumil
+Pokusan
 
 
 

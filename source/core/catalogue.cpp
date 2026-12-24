@@ -126,13 +126,13 @@ std::string name(CatalogueType type, int index) {
         case CatalogueType::Habitats: return at(s.habitats, index);
         case CatalogueType::Crafting: return at(s.items, item(type, index));
         case CatalogueType::Cooking: return at(s.items, index);
-        case CatalogueType::Outfits: {
-            auto it = tables().outfits.find(index);
-            return it != tables().outfits.end() ? it->second : "";
-        }
+        case CatalogueType::Outfits:
         case CatalogueType::Hairstyles: {
-            auto it = tables().hairstyles.find(index);
-            return it != tables().hairstyles.end() ? it->second : "";
+            std::string n = index > 0 ? at(s.wardrobe, index) : "";
+            if (!n.empty()) return n;
+            auto& names = type == CatalogueType::Outfits ? tables().outfits : tables().hairstyles;
+            auto it = names.find(index);
+            return it != names.end() ? it->second : "";
         }
         case CatalogueType::Records: return at(s.items, item(type, index));
         case CatalogueType::Artifacts: {

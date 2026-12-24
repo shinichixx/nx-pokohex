@@ -47,7 +47,7 @@ Leinwand (Porträt)
 Leinwand (Stillleben)
 Schlammige Weiße Erde
 Eisengerüstplatte
-
+Spiralbrille
 Küstenblumensamen
 Niedlichblumensamen
 Palmensamen
@@ -55,8 +55,8 @@ Eckheckensamen
 
 Tomatensamen
 Bohnensamen
-
-
+Sonnenbrille
+Schleife
 Weizensamen
 Kartoffelsamen
 Pirsifbeere
@@ -66,7 +66,7 @@ Fragiabeere
 Wilbirbeere
 
 Prunusbeere
-
+Fliege
 
 Pirsifsamen
 
@@ -79,15 +79,15 @@ Sprudel
 Kuhmuh-Milchkaffee
 Roserade-Tee
 Chilisoße
+Rüschenhalstuch
+Oranger Blumenkranz
+Blattkopfschmuck
+Pikachu-Haarreif
+Feelinara-Schleife
 
 
-
-
-
-
-
-
-
+Team-Rocket-Kappe
+Pokémon-Center-Haube
 Partyknaller
 Tafelwasser
 Sternenstück
@@ -95,7 +95,7 @@ Urkunde
 Partycurry
 Blätterbau-Bausatz
 Blätterhütten-Bausatz
-
+Urlauber-Hut
 
 Welkwüstia-Center-Bausatz
 Buntschwinge
@@ -125,8 +125,8 @@ Pokémetall
 Sternenstaub
 Seltenes Pokémetall
 Papier
-
-
+Vertrauter Beutel
+Heilende Flügel
 Seltsame Saiten
 Rüstungsfragment
 Jemandes Tagebuch 3
@@ -149,10 +149,10 @@ Gedanken eines Hackers 6
 Tagebuch eines Professors 1
 Ausgewachsene Bohnenpflanze
 Ausgewachsene Tomatenpflanze
-
+Schwarze Flügel
 Ausgewachsene Kartoffelpflanze
 
-
+Häubchen
 
 Edelbuschsamen
 Edelbuschsamen
@@ -397,7 +397,7 @@ Algensuppe
 Jonagobrot
 Bratling mit Pilzen
 
-
+Krawatte
 Partyteller
 Trennwand (groß)
 Vertrocknete Tomatenpflanze
@@ -411,15 +411,15 @@ Vertrockneter Pirsifbaum
 Vertrockneter Fragiabaum
 Vertrockneter Wilbirbaum
 Vertrockneter Prunusbaum
-
-
-
+Krone
+Tiara
+Zylinder
 Behauenes Raues Gestein
 Behauenes Hellbraunes Gestein
 Behauenes Gelbes Gestein
 Behauenes Rotes Gestein
 
-
+Kopfschmuck des Professors
 Sternenwandschmuck
 Jirachi-Lampe
 Sternenmatte
@@ -488,11 +488,11 @@ Seeblumensamen
 
 
 
+Moosblume
+Spezieller Chefkoch-Hut
 
 
-
-
-
+Trendsetter-Haarteil
 Felderde
 Melonensetzling
 Blühende Melonenpflanze
@@ -552,7 +552,7 @@ Kürbislaterne
 Kürbislaternenturm
 Trombork-Straßenlaterne
 Gespenster-Rauchmaschine
-
+Helm mit Lampe
 Süßigkeiteneimer
 Riesentisch
 Echnatoll-Spind
@@ -568,30 +568,30 @@ Wellendachgrat
 Wellendachkehle
 Schmucke Wellendachverzierung
 Wellendachverzierung
+Weiße Geschenkbox
+Rote Geschenkbox
+Winter-Partytopf
+Geschmückter Baum
+Schlitten
+Leuchtende Markise
+Strumpf
+Geschenkehaufen
+Damhirplex-Ornament
+Schleifenwandschmuck
+Botogel-Uhr
+Jukebox
+Festmahlteller
+Feuerwerksanlage mit Countdown
+Ditto-Schild
+DJ-Turntable
+Sampler
+Minibühnenpodest
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Deckenscheinwerfer
+Seifenblasenkanone
+Flammenkanone
+Konfettikanone
+Ditto-Ballon
 Supermarkt-Schild
 Souvenirladen-Schild
 Restaurant-Schild
@@ -604,7 +604,7 @@ Lagerstation
 Netz
 Aushängeschild
 Stromleiterstab
-
+Vulpix-Haarreif
 
 Schaltstromleiterstab
 Ozeantür
@@ -639,16 +639,16 @@ Poster (Sonnenuntergang)
 Poster (Wildnis)
 Poster (Sturmwelle)
 Poster (Feuersbrunst)
-
-
-
-
-
-
-
-
-
-
+Wandtresen
+Barhocker
+Kuchenauslage
+Gebäckstand
+Menüwandtafel
+Schokobrunnen
+Pfannkuchen
+Haspiror-Parfait
+Milchkaffee
+Kaffeemaschine
 Kettenlampe
 Wandpflanzenkorb
 Supermarktregal
@@ -681,10 +681,10 @@ Holzzaun
 Blubbmeeria-Pokémon-Center
 Jugong-Turmuhr
 Fahrradladen-Schild
-
+Partykuchen
 Richtungspfeil (rechts)
-
-
+Partykuchen
+Dekoriertes Herzkonfekt
 Bunte Glattfliesen
 Wand mit Farbübergang (oben)
 Wand mit Farbübergang (unten)
@@ -701,8 +701,8 @@ Schwimmblock
 Rechteckfliesen
 Digitalwand
 Getäfelte Steinwand
-
-
+Alola-Vulpix-Haarreif
+Schiggy-Rucksack
 Blaues Gestein
 Blaues Höhlengestein
 Zweifarbenwand
@@ -799,11 +799,11 @@ Vertrocknete Tomatenpflanze
 Vertrocknete Weizenpflanze
 Vertrocknete Bohnenpflanze
 Vertrocknete Kartoffelpflanze
-
-
-
-
-
+Knacklion-Rucksack
+Tauros-Haarreif
+Champ-Kappe
+Vorschul-Hut
+Kopfhandtuch
 
 Blühende Tomatenpflanze
 Ausgewachsene Tomatenpflanze
@@ -818,7 +818,7 @@ Kartoffelsetzling
 Junge Weizenpflanze
 Ausgewachsene Weizenpflanze
 Leuchtpilz
-
+Süßigkeitenhäuschen-Bausatz
 Meerestrauben-Smoothie
 Jonago-Smoothie
 Feuerroter Smoothie
@@ -854,7 +854,7 @@ Ditto-Getümmel-Muster
 
 
 
-
+Modeladen-Bausatz
 Muschelzaun
 Maritimer Tisch
 Maritimer Hocker
@@ -863,12 +863,12 @@ Maritime Kommode
 Maritimer Schrank
 Glattfliesen
 Bunte Glattfliesen
-
-
-
-
-
-
+Rätselhafte Maske
+Ballonkappe mit Härchen
+Ditto-Schlafmaske
+Tüftler-Brille
+Dekorative Urlaubsbrille
+Lätzchen (Pokéball)
 Jonagobaumsetzling
 
 Pirsifbaumsetzling
@@ -923,7 +923,7 @@ Vertrockneter Edelbusch
 Vertrockneter Edelbusch
 Vertrockneter Edelbusch
 Vertrockneter Edelbusch
-
+Namensschild
 Bunte Schuppenfliesen
 Rechteckfliesen
 Metallwand
@@ -997,8 +997,8 @@ Vertrocknetes Himmelsgras
 Glaselement (horizontal)
 Glasscheibe (schräg)
 Glaselement (schräg)
-
-
+Partybrille
+Gierspenst-Geldbörse
 Normale Erde
 Wiesengras
 
@@ -1010,13 +1010,13 @@ Weißes Gestein
 Schwarzes Gestein
 Normaler Sand
 
-
+Taucherbrille mit Schnorchel
 Rotes Gestein
-
-
-
+Ringförmiger Kopfschmuck
+Delegator-Rucksack
+Medaille
 Heißes Quellwasser
-
+Umhängeausweis
 Vulkanasche
 
 Ausgetrocknete Normale Erde
@@ -1026,7 +1026,7 @@ Magmagestein
 Hellbraunes Gestein
 Roter Klippenfels
 Schwarzer Klippenfels
-
+Brille ohne Gläser
 Hübsche Wand (unten)
 Hübsche Wand (Mitte)
 Hübsche Wand (oben)
@@ -1043,7 +1043,7 @@ Schwarzer Grober Klippenfels
 Holzwand
 Rostige Wand
 Hübscher Steinboden
-
+Team-Rocket-Rucksack
 Holzboden
 Felderde
 Felderde
@@ -1061,7 +1061,7 @@ Parkettboden
 Schuppenfliesen
 Pflastersteinwand
 Tatamiboden
-
+Vertrauter Hut 1
 Ramponierte Mosaikfliesen
 Ramponierter Steinboden
 Ramponierte Quadratfliesen
@@ -1181,7 +1181,7 @@ Grober Wolkenklippenfels
 Wolkensand
 Hexagonboden
 Schrott
-
+Vertrauter Hut 2
 Weiche Holzsäule
 Wiesenboden
 Filzmatte
@@ -1216,36 +1216,36 @@ Küstenblumen
 Niedlichblumen
 Muschel
 Meerglassplitter
-
+Schleife (Gingham)
 Reife Karottenpflanze
 Treibholz
 Wasserlinsen
 Blühende Wasserlinsen
 
+Schleife (Streifen)
+Fliege (Punkte)
+Rüschenhalstuch (Gingham)
 
-
-
-
-
+Blauer Blumenkranz
 Spitzbaum
 Junger Spitzbaum
 Spitzbaumstumpf
 Vertrockneter Spitzbaum
-
-
+Roter Blumenkranz
+Lila Blumenkranz
 Palme
 Junge Palme
 Palmenstumpf
 Jonagobaum
 
 Jonagobaumstumpf
-
+Blumenkranz
 Vertrockneter Jonagobaum
 Gelbsprösslinge
 Tiefgrünsprösslinge
 Türkissprösslinge
-
-
+Häubchen (Gingham)
+Krawatte (Streifen)
 
 Weg mit weißem Streifen (vertikal)
 Kaputtes Bauholz
@@ -1263,17 +1263,17 @@ Bottich
 Seeper-Springbrunnen
 Formeo-Wetterpuppe
 
-
+Zylinder (Streifen)
 
 
 
 
 Piepi-Plüschi
 Windrädchen
-
-
+Baumstammwippe
+Woingenau-Schlafmaske
 Bauklötze
-
+Lätzchen (Ditto)
 Doppelstraßenlaterne
 
 Fackel
@@ -1314,8 +1314,8 @@ Vertrocknete Türkissprösslinge
 
 
 
-
-
+Goldkrone
+Goldtiara
 
 
 Stärke-Felsen
@@ -1649,7 +1649,7 @@ Industrial-Bett
 Industrial-Hocker
 Industrial-Bank
 Industrial-Schreibtisch
-
+Industrial-Regal
 Pop-Art-Bett
 Pop-Art-Stuhl
 Pop-Art-Sofa
@@ -1791,7 +1791,7 @@ Handtuchhalter
 Abluftventilator
 Verkehrshütchen
 Eisenrohrstapel
-
+Habitat-Hinweis 1
 Wandmonitor
 Stylisher Hocker
 Stiftehalter
@@ -1801,7 +1801,7 @@ Rustikale Holztür
 Heißwasserausguss
 Papiermüll
 CD-Player
-
+Habitat-Hinweis 1
 Bastteppich
 Fluffmatte
 Spitzenmatte
@@ -1819,7 +1819,7 @@ Eisengerüst
 
 Pizza
 Kartoffelecken
-
+Habitat-Hinweis 1
 Jonagosamen
 
 
@@ -1845,7 +1845,7 @@ Drucker
 Rolltor
 Kartenlesegerät
 Curry mit Reis
-
+Pastellherzchenmuster
 Schaltstromleiter
 Minigenerator
 Kanone
@@ -1950,7 +1950,7 @@ Rätselhafte Steinplatte
 Rätselhafte Steinplatte
 Rätselhafte Steinplatte
 Rätselhafte Steinplatte
-
+Herzchenmuster
 Eisenrohr (horizontal)
 Eisenrohr (Abwärtsbiegung)
 Eisenrohr (vertikale Kreuzform)
@@ -1962,10 +1962,10 @@ Eisenrohr (T-Form)
 Eisenrohr (horizontale Biegung)
 Eisenrohr (horizontale T-Form)
 Eisenrohr (horizontale Kreuzform)
-
-
-
-
+Team-Rocket-Muster
+Ditto-Quadratmuster
+Traumhimmelmuster
+Kleoparda-Muster
 Dunkeldachverzierung
 Flache Dunkelziegel
 Karpador-Dachornament
@@ -1982,7 +1982,7 @@ Flacher Zeltdachteil
 Schräger Zeltdachteil
 Zeltdachgrat
 Zeltdachkehle
-
+Zuckersüßes Muster
 Baumstammstuhl
 Ziegelumrandung (Reihe)
 Ziegelumrandung (einzeln)
@@ -1991,7 +1991,7 @@ Bücherhaufen
 Sternenstaub
 
 
-
+Süßer Dekotoast
 
 Verlotterte Zeitung
 Verlottertes Buch
@@ -2000,7 +2000,7 @@ Verlotterter Brief
 Verlotterte Unterlagen
 Verlottertes Tablet
 Verlottertes Smartphone
-
+Farbeagles Spezialmarmelade
 Flache Wellenziegel
 Flegmon-Teppich
 Glurak-Teppich
@@ -2108,17 +2108,17 @@ Pokéball-Fußabtreter
 Flaschenzug
 Draht
 Sandspielset
-
-
+Drohne
+Fotobühne B
 Metallstücke
 Abgekühlter Glühender Felsen
 Absperrbogen (Blattmuster)
 
 
 
-
-
-
+Süßigkeitenbett
+Süßigkeitensofa
+Süßigkeitenleuchte
 
 Lava
 Gammelbeere
@@ -2148,11 +2148,11 @@ Poster (Wildnis)
 Poster (Sturmwelle)
 Poster (Feuersbrunst)
 Blubberblasenmaschine
-
-
-
-
-
+Geschenk von Fynx
+Geschenk von Rutena
+Geschenk von Fennexis
+Süßigkeitenhocker
+Süßigkeitentisch
 Sandhaufen
 Muschelsitzkissen
 Wand-mit-Farbübergang-Anleitungsset
@@ -2195,7 +2195,7 @@ Bericht (Forschungsmitglied A)
 Bericht 1 (Forschungsmitglied B)
 Bericht 2 (Forschungsmitglied B)
 WELTALLerlei – Umfrageergebnis
-
+Riesiger Wandmonitor
 
 Geschenk von Jirachi
 Geschenk von Muschas
@@ -2259,24 +2259,24 @@ Geschenk von Knirfish
 Geschenk von Reißlaus
 Geschenk von Tectass
 Geschenk von Britzigel
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Geschenk von Flauschling
+Geschenk von Sabbaione
+Geschenk von Raupy
+Geschenk von Safcon
+Geschenk von Smettbo
+Geschenk von Dodu
+Geschenk von Dodri
+Geschenk von Snubbull
+Geschenk von Granbull
+Geschenk von Eneco
+Geschenk von Enekoro
+Geschenk von Chelast
+Geschenk von Chelcarain
+Geschenk von Chelterrar
+Geschenk von Cresselia
+Geschenk von Lilminip
+Geschenk von Dressella
+Geschenk von Hokumil
 ♪ Das Meer ♪
 ♪ Viola City ♪
 ♪ Taucher ♪
@@ -2287,8 +2287,8 @@ Geschenk von Britzigel
 ♪ Passbeck ♪
 ♪ Garrafosa City ♪
 ♪ Hotel Z ♪
-
-
+Vertikaler Wandmonitor
+Umkleidekabine
 Doppelgängermuster
 Hübsche Wand
 Antikwand
@@ -2337,17 +2337,17 @@ Dekorativer Tauchball
 Dekorativer Netzball
 Dekorativer Köderball
 Behauenes Blaues Gestein
-
+Accessoire-Auslage
 Jonagobeere
 
-
-
-
-
-
-
-
-
+Riesiger Wandmonitor
+Vertikaler Wandmonitor
+Umkleidekabine
+Accessoire-Auslage
+Kleiderständer
+Regalbrett
+Studioleuchte (Stativ)
+Studioleuchte (Stange)
 Holzpfeiler-Anleitungsset
 Ziegelwand-Anleitungsset
 Steinsäulen-Anleitungsset
@@ -2387,17 +2387,17 @@ Steintapeten-Anleitungsset
 Metalltapeten-Anleitungsset
 Moderntapeten-Anleitungsset
 Weg-mit-weißem-Streifen-Anleitungsset
-
-
-
-
-
-
-
-
-
-
-
+Studioleuchte (Lampe)
+Großer Fotoaufsteller
+Aufkleber (Gengar)
+Aufkleber (Pikachu)
+Aufkleber (Enton)
+Aufkleber (Flegmon)
+Aufkleber (Mauzi)
+Aufkleber (Porygon)
+Aufkleber (Herzchen)
+Aufkleber (Sternchen)
+Aufkleber (Funkeln)
 
 
 
@@ -2450,6 +2450,14 @@ Behauenes Gelbes Gestein
 Behauenes Rotes Gestein
 Behauenes Weißes Gestein
 Trennwand (groß)
+Aufkleber (Fragezeichen)
+Aufkleber (Ausrufezeichen)
+Aufkleber (Blümchen)
+Aufkleber (Driftlon)
+Aufkleber (Hyperstrahl)
+
+Große Positionsmarkierung
+Positionsmarkierung
 
 
 
@@ -2472,33 +2480,25 @@ Trennwand (groß)
 
 
 
+Lichterherz
+Trendy Ballons
+Futon
+Lieblichblumen
+Lieblichblumen
+Lieblichblumen
+Lieblichblumen
+Lieblichblumen
+Lieblichblumensamen
+Lieblichblumensamen
+Lieblichblumensamen
+Lieblichblumensamen
+Lieblichblumensamen
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Smettbo-Plüschi
+Spielzeugzug
+Ballhupe
+Plüschwürfel
 Geschenk von Porenta
 Geschenk von Tragosso
 Geschenk von Knogga
@@ -2536,18 +2536,18 @@ Geröll
 Metallreste
 Holzschutt
 
+Kleiderständer
 
 
 
 
 
 
-
-
+Regalbrett
 Steinfragmente
-
-
-
+Studioleuchte (Stativ)
+Studioleuchte (Stange)
+Studioleuchte (Lampe)
 
 Wiesenblumen
 Wiesenblumen
@@ -2576,7 +2576,7 @@ Munterbusch
 Munterbusch
 Munterbusch
 Munterbusch
-
+Große Positionsmarkierung
 
 Dekorativer Pokéball
 Dekorativer Superball
@@ -2593,11 +2593,11 @@ Korallenmuster
 Buntes Korallenmuster
 Ditto-Getümmel-Muster
 Formationstanz-Ditto-Muster
-
-
-
-
-
+♪ Graphitport City ♪
+♪ Herzhofen (Tag) ♪
+♪ Wettbewerbshalle ♪
+♪ Pokéwood-Dreharbeiten ♪
+♪ Style-Salon ♪
 Welkwüstia-Pokémon-Center
 Kargbergia-Pokémon-Center
 Trübküstia-Pokémon-Center
@@ -2638,26 +2638,26 @@ Pikachu-Zierbrunnen
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Süßigkeitenbett
+Süßigkeitensofa
+Süßigkeitenleuchte
+Süßigkeitenhocker
+Süßigkeitentisch
+Wandfotos
+Große stylishe Fundsache
+Accessoire-Schatulle
+Fotobühne A
+Wipp-Urgl
+Quapsel-Räucherspirale
+Chelterrar-Bonsai
+Schultasche
+Pokéwedel
+Zauberkiste
+Ballonfigur
+Retro-Fernseher
+Großer Vorhang (rechts)
+Großer Vorhang (links)
+Düsenrauchmaschine
 Steinfliesen
 Holzwand
 Hübscher Steinboden
@@ -2741,16 +2741,16 @@ Blumenmuster
 Sternenmuster
 Currymuster
 Doppelgängermuster
-
-
-
-
-
-
-
-
-
-
+Papierwandschmuck
+Konzertflügel
+Raumteiler mit Regal
+Raumteiler
+Hemdstapel
+Positionsmarkierung
+Lichterherz
+Trendy Ballons
+Futon
+Spielzeugzug
 Poster (Ballons)
 Poster (Mondlicht)
 Poster (Getränk)
@@ -2792,13 +2792,13 @@ Pokémon-Center-Wand (oben)
 Pokémon-Center-Wand (Mitte)
 Pokémon-Center-Wand (unten)
 Itemradar
-
-
-
-
-
-
-
+Ballhupe
+Plüschwürfel
+Wandfotos
+Accessoire-Schatulle
+Neonretromuster
+Schultasche
+Pokéwedel
 Weißer Farbballon
 Roter Farbballon
 Gelber Farbballon
@@ -2905,11 +2905,11 @@ Sandhütten-Bausatz
 Sandhäuschen-Bausatz
 Sandhaus-Bausatz
 Trübküstia-Center-Bausatz
-
+Zauberkiste
 Windkraftgenerator-Bausatz
 Wasserkraftgenerator-Bausatz
 Wärmekraftgenerator-Bausatz
-
+Ballonfigur
 Pikachu-Zierbrunnen-Bausatz
 
 
@@ -2922,11 +2922,11 @@ Großstadtbau-Bausatz
 Großstadthütten-Bausatz
 Großstadthäuschen-Bausatz
 Großstadthaus-Bausatz
-
+Retro-Fernseher
 Entspannungspark-Bausatz
 Rosahäuschen-Bausatz
-
-
+Großer Vorhang (rechts)
+Großer Vorhang (links)
 Glitzerwolkiagebäude-Bausatz (1S)
 Glitzerwolkiagebäude-Bausatz (2S)
 Glitzerwolkiagebäude-Bausatz (3S)
@@ -2943,6 +2943,9 @@ Pokémon-Supermarkt-Bausatz
 Rätselhaftes-Wandbild-Bausatz
 Ladestation-Bausatz
 Orangehütten-Bausatz
+Düsenrauchmaschine
+Papierwandschmuck
+Konzertflügel
 
 
 
@@ -2989,16 +2992,13 @@ Orangehütten-Bausatz
 
 
 
+Raumteiler mit Regal
+Raumteiler
+Hemdstapel
 
-
-
-
-
-
-
-
-
-
+Honig
+Pastellherzchenmuster
+Herzchenmuster
 Weiche Holzsäule
 Wiesenboden
 Helle Holzwand
@@ -3011,7 +3011,7 @@ Goldwand
 Hübsche Goldwand
 Sternenhimmelwand
 Kristallwand
-
+Team-Rocket-Muster
 Eisenwand
 Hübsche Eisenwand
 Bronzewand
@@ -3229,7 +3229,7 @@ Aufrechter Baumstamm
 Fackel
 Pilzstraßenlaterne
 Windrädchen
-
+Baumstammwippe
 
 Schild
 Holzleiter
@@ -3394,7 +3394,7 @@ Industrial-Bett
 Industrial-Hocker
 Industrial-Bank
 Industrial-Schreibtisch
-
+Industrial-Regal
 Bürostuhl
 Büroschreibtisch
 Büroschränkchen
@@ -3572,21 +3572,21 @@ Feuerschale
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Ditto-Quadratmuster
+Traumhimmelmuster
+Kleoparda-Muster
+Zuckersüßes Muster
+Neonretromuster
+Pastellherzchenmuster
+Herzchenmuster
+Team-Rocket-Muster
+Ditto-Quadratmuster
+Traumhimmelmuster
+Kleoparda-Muster
+Zuckersüßes Muster
+Neonretromuster
+Aufkleber (Herzchen)
+Aufkleber (Sternchen)
 Meteorenlampe
 
 
@@ -3789,13 +3789,13 @@ Habitat-Hinweis 1
 ♪ Arenaleiterkampf 2 ♪
 ♪ Jubeldorf ♪
 ♪ Südliche Zone ♪
-
-
-
-
-
-
-
+Aufkleber (Funkeln)
+Aufkleber (Fragezeichen)
+Aufkleber (Ausrufezeichen)
+Aufkleber (Blümchen)
+Aufkleber (Hyperstrahl)
+Aufkleber (Gengar)
+Aufkleber (Pikachu)
 ♪ Akademie ♪
 ♪ Zone Null ♪
 ♪ Arenaleiterkampf 3 ♪
@@ -3948,16 +3948,16 @@ Bizarroservice
 Zielscheibe
 Neutralschmuck
 Zoomlinse
-
-
-
-
-
-
-
-
-
-
+Aufkleber (Enton)
+Aufkleber (Flegmon)
+Aufkleber (Mauzi)
+Aufkleber (Porygon)
+Aufkleber (Driftlon)
+Großer-Vorhang-Anleitungsset
+Studioleuchten-Anleitungsset
+Raumteiler-Anleitungsset
+Positionsmarkierungs-Anleitungsset
+Großer Vorhang (Stange)
 Felsiger Orden
 Quellender Orden
 Donnernder Orden
@@ -3966,12 +3966,12 @@ Seelischer Orden
 Sumpfiger Orden
 Vulkanischer Orden
 Erdiger Orden
+Schlichter Vorhang (Stange)
+Item-Such-Update
 
-
-
-
-
-
+Fotobühne A
+Großer Vorhang (Stange)
+Schlichter Vorhang (Stange)
 
 
 AP-Plus
@@ -4124,7 +4124,7 @@ Geschenk von Traunfugil
 Geschenk von Stahlos
 Geschenk von Scherox
 Geschenk von Skaraborn
-
+Geschenk von Botogel
 Geschenk von Porygon2
 Geschenk von Rabauz
 Geschenk von Kapoera
@@ -4598,3 +4598,186 @@ Schnappspielpokal
 Schnappspielpokal
 Schnappspielpokal
 Schnappspielpokal
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Supertraining-TV (Nr. 10)
+Unterwegs in Illumina (Nr. 35)
+Lebenskünstler (Nr. 14)
+Schattenseiten Exklusiv (Juli)
+PokéWoche (Nr. 237)
+Kanto STYLE (April)
+FASHION! Paldea (Nr. 20)
+Applaus, Applaus! (Mai)
+Arenaleiter-Spezial (Sonderheft)
+
+Lesertipps: Stress ade!
+Driftlon und ich
+Bandmitglieder gesucht!
+Pokémon-Quizfrage 53
+Herzhofen Heute
+Tagebuch von Amy
+Notiz zu Pokémon-Begegnung
+Tagebuch eines Neuangestellten
+Hochakkurater Persönlichkeitstest
+TV-Programm vom 01.10.
+Das Dynamische Duo (Spezial)
+Textideen für das neue Lied
+An Sitznachbarin weitergeben!
+Jemandes Tagebuch aus der Ferne A
+Jemandes Tagebuch aus der Ferne B
+Jemandes Tagebuch aus der Ferne C
+Jemandes Tagebuch aus der Ferne D
+Jemandes Tagebuch aus der Ferne E
+Fotobühne B
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Weiße Geschenkbox
+Rote Geschenkbox
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Pastellherzchenmuster
+Herzchenmuster
+Team-Rocket-Muster
+Ditto-Quadratmuster
+Traumhimmelmuster
+Kleoparda-Muster
+Zuckersüßes Muster
+Neonretromuster

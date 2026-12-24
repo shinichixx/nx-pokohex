@@ -127,7 +127,7 @@ Girafarig
 Steelix
 Cizayox
 Scarhino
-
+Cadoizo
 
 
 Élekid
@@ -411,33 +411,33 @@ Wattapik
 Taupikeau
 Triopikeau
 Délestin
+Sucroquin
+Cupcanaille
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Chenipan
+Chrysacier
+Papilusion
+Doduo
+Dodrio
+Snubbull
+Granbull
+Skitty
+Delcatty
+Tortipouss
+Boskara
+Torterra
+Cresselia
+Chlorobule
+Fragilady
+Feunnec
+Roussil
+Goupelin
+Crèmy
+Charmilly
 
 
 
