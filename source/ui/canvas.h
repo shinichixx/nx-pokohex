@@ -38,6 +38,8 @@ class Canvas {
     void fill(int x, int y, int w, int h, Color c);
     void roundRect(int x, int y, int w, int h, float r, Color c);
     void roundRectStroke(int x, int y, int w, int h, float r, float t, Color c);
+    // Soft shadow around a rounded rectangle; fades out over `blur` pixels.
+    void shadow(int x, int y, int w, int h, float r, int blur, Color c);
     void circle(float cx, float cy, float r, Color c);
     void hgradient(int x, int y, int w, int h, Color a, Color b);
     void vgradient(int x, int y, int w, int h, Color a, Color b);

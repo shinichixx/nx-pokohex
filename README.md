@@ -43,6 +43,8 @@ The idea of editing saves on the console itself was inspired by [PKSE](https://g
 <img src="docs/screenshots/collection.png" width="400"> <img src="docs/screenshots/quests.png" width="400">
 </p>
 
+The app follows the Switch's own theme: light with Basic White, black with Basic Black (System Settings > Themes).
+
 ## What it edits
 
 | Section | What you can change |
@@ -136,6 +138,7 @@ Desktop tests. These are unit tests plus an end-to-end UI run on a synthetic sav
 ```
 make -f Makefile.host test     # needs g++, libfreetype-dev, zlib1g-dev, fonts-noto-cjk
 make -f Makefile.host shots    # also writes screenshots to host_out/shots/
+./host_build/pokonx_host --shots --dark    # the same in the dark theme
 ```
 
 On every push to `main`, GitHub Actions builds `PoKoHeX.nro` and commits it to the `build` branch. Pushing a `v*` tag also attaches the `.nro` to a release.
@@ -158,6 +161,7 @@ PoKoHeX is not affiliated with Nintendo, The Pokémon Company, Game Freak or Cre
 * **[PKSE](https://github.com/kiasta/PKSE) by kiasta.** It inspired editing saves directly on the console.
 * [devkitPro](https://devkitpro.org) and [libnx](https://github.com/switchbrew/libnx): the toolchain and system library that build and run the `.nro`.
 * [FreeType](https://freetype.org): draws all the text.
+* [Inter](https://github.com/rsms/inter) by The Inter Project Authors (SIL Open Font License, see `romfs/font/OFL.txt`): the typeface. Japanese, Chinese and Korean text uses the Switch's own fonts.
 * [zlib](https://zlib.net): unpacks and repacks the save file, and reads and writes JKSV zips.
 * [stb](https://github.com/nothings/stb) by Sean Barrett: stb_image loads the icons, and stb_image_write saves the screenshots in the test run.
 * PoKoHeX for Switch is licensed under GPLv3, the same license as PokoHex. See `LICENSE`.

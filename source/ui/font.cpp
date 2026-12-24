@@ -16,6 +16,7 @@ Fonts::Fonts() : impl_(new Impl) { FT_Init_FreeType(&impl_->lib); }
 
 Fonts::~Fonts() {
     for (void* f : faces_) FT_Done_Face((FT_Face)f);
+    if (bold_) FT_Done_Face((FT_Face)bold_);
     if (impl_->lib) FT_Done_FreeType(impl_->lib);
 }
 
@@ -27,7 +28,7 @@ bool Fonts::addFace(const uint8_t* data, size_t size, int faceIndex) {
     return true;
 }
 
-bool Fonts::addFaceFile(const std::string& path, int faceIndex) {
+bool Fonts::readFile(const std::string& path) {
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) return false;
     fseek(f, 0, SEEK_END);
@@ -38,7 +39,21 @@ bool Fonts::addFaceFile(const std::string& path, int faceIndex) {
     fclose(f);
     if (!ok) return false;
     owned_.push_back(std::move(buf));
-    return addFace(owned_.back().data(), owned_.back().size(), faceIndex);
+    return true;
+}
+
+bool Fonts::addFaceFile(const std::string& path, int faceIndex) {
+    return readFile(path) && addFace(owned_.back().data(), owned_.back().size(), faceIndex);
+}
+
+bool Fonts::setBoldFile(const std::string& path) {
+    if (!readFile(path)) return false;
+    FT_Face face;
+    if (FT_New_Memory_Face(impl_->lib, owned_.back().data(), (FT_Long)owned_.back().size(), 0, &face) != 0) return false;
+    if (bold_) FT_Done_Face((FT_Face)bold_);
+    bold_ = face;
+    cache_.clear();
+    return true;
 }
 
 uint32_t utf8Next(const std::string& s, size_t& i) {
@@ -69,21 +84,25 @@ int Fonts::faceFor(uint32_t cp) {
     return found;
 }
 
-const Fonts::Glyph& Fonts::glyph(uint32_t cp, int size, bool bold) {
-    uint64_t key = ((uint64_t)cp << 16) | ((uint64_t)size << 1) | (bold ? 1 : 0);
+const Fonts::Glyph& Fonts::glyph(uint32_t cp, int size, bool bold, int sub) {
+    uint64_t key = ((uint64_t)cp << 16) | ((uint64_t)size << 3) | ((uint64_t)sub << 1) | (bold ? 1 : 0);
     auto it = cache_.find(key);
     if (it != cache_.end()) return it->second;
-    Glyph g{0, 0, 0, 0, size / 3, 0, {}};
+    Glyph g{0, 0, 0, 0, 0, size * 64 / 3, {}};
     if (!faces_.empty()) {
-        FT_Face face = (FT_Face)faces_[faceFor(cp)];
+        int which = faceFor(cp);
+        bool real = bold && which == 0 && bold_ && FT_Get_Char_Index((FT_Face)bold_, cp) != 0;
+        FT_Face face = (FT_Face)(real ? bold_ : faces_[which]);
         FT_Set_Pixel_Sizes(face, 0, (FT_UInt)size);
         if (FT_Load_Char(face, cp, FT_LOAD_DEFAULT | FT_LOAD_NO_BITMAP | FT_LOAD_TARGET_LIGHT) == 0) {
             FT_GlyphSlot slot = face->glyph;
             FT_Pos strength = 0;
-            if (bold && slot->format == FT_GLYPH_FORMAT_OUTLINE) {
+            if (bold && !real && slot->format == FT_GLYPH_FORMAT_OUTLINE) {
                 strength = FT_MulFix(face->units_per_EM, face->size->metrics.y_scale) / 28;
                 FT_Outline_Embolden(&slot->outline, strength);
             }
+            if (sub && slot->format == FT_GLYPH_FORMAT_OUTLINE) FT_Outline_Translate(&slot->outline, sub * 16, 0);
+            FT_Pos advance = slot->linearHoriAdvance / 1024 + strength;  // 16.16 to 26.6, unrounded
             if (FT_Render_Glyph(slot, FT_RENDER_MODE_NORMAL) == 0) {
                 FT_Bitmap& b = slot->bitmap;
                 g.w = (int)b.width;
@@ -91,7 +110,7 @@ const Fonts::Glyph& Fonts::glyph(uint32_t cp, int size, bool bold) {
                 g.pitch = (int)b.width;
                 g.left = slot->bitmap_left;
                 g.top = slot->bitmap_top;
-                g.advance = (int)((slot->advance.x + strength + 32) >> 6);
+                g.advance = (int)advance;
                 g.bmp.resize((size_t)g.w * g.h);
                 for (int y = 0; y < g.h; y++)
                     for (int x = 0; x < g.w; x++) g.bmp[y * g.w + x] = b.buffer[y * b.pitch + x];
@@ -125,7 +144,9 @@ int Fonts::lineHeight(int size) {
     return line_[size] = h;
 }
 
-int Fonts::width(const std::string& s, int size, bool bold) {
+int Fonts::width(const std::string& s, int size, bool bold) { return (widthFx(s, size, bold) + 63) >> 6; }
+
+int Fonts::widthFx(const std::string& s, int size, bool bold) {
     int w = 0;
     for (size_t i = 0; i < s.size();) w += glyph(utf8Next(s, i), size, bold).advance;
     return w;
@@ -134,13 +155,13 @@ int Fonts::width(const std::string& s, int size, bool bold) {
 std::string Fonts::ellipsize(const std::string& s, int size, bool bold, int maxW) {
     if (maxW <= 0 || width(s, size, bold) <= maxW) return s;
     const std::string dots = "...";
-    int dw = width(dots, size, bold);
+    int dw = widthFx(dots, size, bold);
     int w = 0;
     size_t i = 0, cut = 0;
     while (i < s.size()) {
         size_t start = i;
         int a = glyph(utf8Next(s, i), size, bold).advance;
-        if (w + a + dw > maxW) break;
+        if (w + a + dw > maxW * 64) break;
         w += a;
         cut = i;
         (void)start;
@@ -154,10 +175,11 @@ int Fonts::draw(Canvas& c, int x, int y, const std::string& text, int size, Colo
     if (align == Align::Center) x -= w / 2;
     else if (align == Align::Right) x -= w;
     int base = y + ascent(size);
-    int pen = x;
+    int pen = x * 64;  // 26.6
     for (size_t i = 0; i < s.size();) {
-        const Glyph& g = glyph(utf8Next(s, i), size, bold);
-        if (g.w && g.h) c.mask(g.bmp.data(), g.w, g.h, g.pitch, pen + g.left, base - g.top, col);
+        int at = pen + 8;  // to the nearest quarter pixel
+        const Glyph& g = glyph(utf8Next(s, i), size, bold, (at >> 4) & 3);
+        if (g.w && g.h) c.mask(g.bmp.data(), g.w, g.h, g.pitch, (at >> 6) + g.left, base - g.top, col);
         pen += g.advance;
     }
     return w;
@@ -185,7 +207,7 @@ std::vector<std::string> Fonts::wrap(const std::string& s, int size, int maxW, b
                 while (k < word.size()) {
                     size_t before = k;
                     int a = glyph(utf8Next(word, k), size, bold).advance;
-                    if (w + a > maxW && cut > 0) {
+                    if (w + a > maxW * 64 && cut > 0) {
                         k = before;
                         break;
                     }

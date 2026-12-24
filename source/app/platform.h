@@ -53,6 +53,7 @@ class Platform {
     virtual std::string backupBase() = 0;  // e.g. sdmc:/switch/PoKoHeX/backups
     virtual std::string timestamp() = 0;   // YYYY-MM-DD_HH-MM-SS
     virtual void present() = 0;            // redraw + flip now (progress overlays)
+    virtual bool darkTheme() { return false; }  // system theme setting
     virtual std::string about() = 0;       // short platform text for the About row
 };
 

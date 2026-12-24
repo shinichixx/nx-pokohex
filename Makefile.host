@@ -21,6 +21,7 @@ host_build/pokonx_host: source/platform/host/host_main.cpp $(CORE) $(UI) $(APP)
 test: host_build/core_tests host_build/pokonx_host
 	./host_build/core_tests
 	./host_build/pokonx_host
+	./host_build/pokonx_host --dark
 
 shots: host_build/pokonx_host
 	./host_build/pokonx_host --shots

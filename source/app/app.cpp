@@ -16,38 +16,43 @@ using ui::rgb;
 namespace app {
 
 // ------------------------------------------------------------------ theme
+// Two palettes, picked by the system theme (App::setDark). Names describe the role, not the color.
 namespace theme {
-constexpr Color bg = rgb(0x0E1318);
-constexpr Color bg2 = rgb(0x121A21);
-constexpr Color panel = rgb(0x18222C);
-constexpr Color panel2 = rgb(0x1F2B37);
-constexpr Color line = rgb(0x2A3946);
-constexpr Color text = rgb(0xEAF1F6);
-constexpr Color dim = rgb(0x8FA3B4);
-constexpr Color faint = rgb(0x5D7182);
-constexpr Color accent = rgb(0x5FD6A4);   // leaf green
-constexpr Color accent2 = rgb(0x3BB3C9);  // water teal
-constexpr Color pink = rgb(0xF59AC8);     // Ditto
-constexpr Color warn = rgb(0xFFC061);
-constexpr Color danger = rgb(0xFF6F7A);
+static bool dark = false;
+static Color bg, card, slot, fill, thumb, track, line, text, dim, faint, accent, glyph, scrim, toast;
+static Color green, orange, red, blue;  // for text; the fills below are too light to read on white
+constexpr Color onAccent = rgb(0xFFFFFF);
+constexpr Color fillGreen = rgb(0x34C759), fillOrange = rgb(0xFF9500), fillPink = rgb(0xFF2D55), danger = rgb(0xFF3B30);
 constexpr int W = 1280, H = 720;
-constexpr int headerH = 76, footerH = 56, sideW = 292;
+constexpr int sideW = 276, left = 318, right = 1252, hintY = 692;
+
+static void apply(bool d) {
+    dark = d;
+    bg = rgb(d ? 0x000000 : 0xF2F2F7);
+    card = rgb(d ? 0x1C1C1E : 0xFFFFFF);
+    slot = rgb(d ? 0x2A2A2D : 0xF2F2F7);  // wells inside a card
+    fill = rgb(d ? 0x38383B : 0xE3E3E8);  // controls and progress tracks
+    thumb = rgb(d ? 0x636366 : 0xFFFFFF);
+    track = rgb(d ? 0x48484A : 0xD1D1D6);
+    line = rgb(d ? 0x38383B : 0xDCDCE1);
+    text = rgb(d ? 0xFFFFFF : 0x000000);
+    dim = rgb(d ? 0xA1A1A8 : 0x6C6C70);
+    faint = rgb(d ? 0x7C7C80 : 0xAEAEB2);
+    accent = rgb(d ? 0x0A84FF : 0x007AFF);
+    glyph = rgb(d ? 0xD1D1D6 : 0x636366);
+    scrim = Color(0, 0, 0, d ? 165 : 140);
+    toast = rgb(d ? 0xF2F2F7 : 0x1C1C1E);
+    green = rgb(d ? 0x30D158 : 0x248A3D);
+    orange = rgb(d ? 0xFFB340 : 0xB25000);
+    red = rgb(d ? 0xFF6961 : 0xD70015);
+    blue = rgb(d ? 0x409CFF : 0x0062CC);
+}
 }  // namespace theme
 
 static const char* kSecNames[] = {"Player", "Bag", "Residents", "Moves", "Reactions", "Catalogue",
                                   "Collection", "Quests", "Flags", "Save & Backups"};
-static const char* kSecSub[] = {"Name, Life Coins, language",
-                                "120 slots + secondary bar",
-                                "Friendship & story flags",
-                                "Learn moves, food boosts",
-                                "Emote wheel",
-                                "Pokédex, habitats, recipes",
-                                "Wardrobe, records, photos",
-                                "Advanced: quest states",
-                                "Advanced progress flags",
-                                "Write, back up, restore"};
-static const Color kSecColor[] = {theme::pink, theme::warn, theme::accent, theme::accent2,
-                                  rgb(0xB59CFF), rgb(0x7FD1FF), rgb(0xFFD98A), rgb(0xE58BFF), rgb(0xFF9F7A), theme::accent};
+static const char* kSecIcons[] = {"player", "bag", "residents", "moves", "reactions", "catalogue",
+                                  "collection", "quests", "flags", "save"};
 
 // ------------------------------------------------------------------ list nav
 void ListNav::clamp(int n, int visible) {
@@ -113,7 +118,7 @@ static std::string pad4(int v) {
 }
 
 // ------------------------------------------------------------------ App basics
-App::App(Platform& p, ui::Fonts& f) : platform(p), fonts(f) {}
+App::App(Platform& p, ui::Fonts& f) : platform(p), fonts(f) { theme::apply(p.darkTheme()); }
 
 void App::toast(const std::string& text, bool error) {
     toast_ = text;
@@ -154,70 +159,114 @@ void App::clearBusy() {
 }
 
 // ------------------------------------------------------------------ drawing helpers
-void App::panel(Canvas& c, int x, int y, int w, int h, bool raised) {
-    c.roundRect(x, y, w, h, 16, raised ? theme::panel2 : theme::panel);
+void App::card(Canvas& c, int x, int y, int w, int h) { c.roundRect(x, y, w, h, 20, theme::card); }
+
+void App::sheet(Canvas& c, int x, int y, int w, int h) {
+    c.shadow(x, y + 10, w, h, 28, 36, Color(0, 0, 0, 90));
+    c.roundRect(x, y, w, h, 28, theme::card);
 }
 
-void App::rowBg(Canvas& c, int x, int y, int w, int h, bool selected, bool focused) {
-    if (!selected) return;
-    if (focused) {
-        c.roundRect(x, y, w, h, 12, theme::accent.alpha(40));
-        c.roundRectStroke(x, y, w, h, 12, 2.5f, theme::accent);
+int App::text(Canvas& c, int x, int cy, const std::string& s, int size, Color col, bool bold, int maxW, Align align) {
+    int off = (size + 2) / 5, cap = fonts.ascent(size) - off;
+    return fonts.draw(c, x, cy - (cap + 1) / 2 - off, s, size, col, bold, maxW, align);
+}
+
+bool App::listRow(Canvas& c, int x, int y, int w, int h, int i, int sel, bool focused, int inset) {
+    bool hot = i == sel && focused;
+    if (i == sel) c.roundRect(x + 4, y, w - 8, h, 16, hot ? theme::accent : theme::fill);
+    else if (i > 0 && i - 1 != sel) c.fill(x + inset, y, w - inset - 20, 1, theme::line);
+    return hot;
+}
+
+int App::badge(Canvas& c, int right, int cy, const std::string& label, Color col, bool hot) {
+    int w = fonts.width(label, 16, true) + 22;
+    Color fg = hot ? theme::onAccent : col;
+    c.roundRect(right - w, cy - 14, w, 28, 14, fg.alpha(hot ? 60 : 34));
+    text(c, right - w / 2, cy, label, 16, fg, true, -1, Align::Center);
+    return right - w - 10;
+}
+
+void App::toggle(Canvas& c, int right, int cy, bool on, bool hot) {
+    int x = right - 54;
+    c.roundRect(x, cy - 16, 54, 32, 16, on ? theme::fillGreen : hot ? theme::onAccent.alpha(90) : theme::track);
+    c.circle(on ? x + 38.0f : x + 16.0f, (float)cy, 13, theme::onAccent);
+}
+
+void App::chevron(Canvas& c, int right, int cy, bool hot) {
+    text(c, right, cy - 1, "›", 26, hot ? theme::onAccent : theme::faint, false, -1, Align::Right);
+}
+
+void App::searchField(Canvas& c, int x, int y, int w, const std::string& query) {
+    c.roundRect(x, y, w, 42, 21, theme::fill);
+    buttonGlyph(c, x + 22, y + 21, "Y");
+    text(c, x + 46, y + 21, query.empty() ? "Search" : query, 18, query.empty() ? theme::dim : theme::text, false, w - 64);
+}
+
+void App::stepper(Canvas& c, int x, int y, int w, const std::string& label) {
+    buttonGlyph(c, x + 13, y + 21, "L");
+    c.roundRect(x + 36, y, w - 72, 42, 21, theme::fill);
+    text(c, x + w / 2, y + 21, label, 18, theme::text, true, w - 96, Align::Center);
+    buttonGlyph(c, x + w - 13, y + 21, "R");
+}
+
+void App::button(Canvas& c, int x, int y, int w, int h, const std::string& glyph, const std::string& label, Color bg, Color fg) {
+    c.roundRect(x, y, w, h, h / 2.0f, bg);
+    int gw = glyph.empty() ? 0 : 36, tw = fonts.width(label, 18, true);
+    int tx = x + (w - tw - gw) / 2;
+    if (gw) buttonGlyph(c, tx + 13, y + h / 2, glyph, fg, bg);
+    text(c, tx + gw, y + h / 2, label, 18, fg, true);
+}
+
+void App::notice(Canvas& c, int x, int y, int w, const std::string& body) {
+    card(c, x, y, w, 76);
+    text(c, x + 24, y + 38, body, 19, theme::dim, false, w - 48);
+}
+
+void App::scrollbar(Canvas& c, int x, int y, int h, int top, int visible, int total) {
+    if (total <= visible) return;
+    int bh = std::max(30, h * visible / total);
+    c.roundRect(x, y + (h - bh) * top / (total - visible), 5, bh, 2.5f, theme::faint);
+}
+
+void App::buttonGlyph(Canvas& c, int cx, int cy, const std::string& label) { buttonGlyph(c, cx, cy, label, theme::glyph, theme::bg); }
+
+void App::buttonGlyph(Canvas& c, int cx, int cy, const std::string& label, Color bg, Color fg) {
+    std::string s = label == "<>" ? "←→" : label;
+    if (label.size() > 1) {
+        int w = fonts.width(s, 14, true) + 18;
+        c.roundRect(cx - w / 2, cy - 13, w, 26, 13, bg);
+        text(c, cx, cy, s, 14, fg, true, -1, Align::Center);
     } else {
-        c.roundRect(x, y, w, h, 12, Color(255, 255, 255, 14));
+        c.circle((float)cx, (float)cy, 13, bg);
+        text(c, cx, cy, s, 15, fg, true, -1, Align::Center);
     }
 }
 
-void App::badge(Canvas& c, int x, int y, const std::string& text, Color bg, Color fg, Align align) {
-    int tw = fonts.width(text, 17, true);
-    int w = tw + 20, h = 28;
-    if (align == Align::Right) x -= w;
-    else if (align == Align::Center) x -= w / 2;
-    c.roundRect(x, y, w, h, 14, bg);
-    fonts.draw(c, x + 10, y + 4, text, 17, fg, true);
-}
-
-void App::buttonGlyph(Canvas& c, int cx, int cy, const std::string& label) {
-    bool wide = label.size() > 1;
-    if (wide) {
-        int w = fonts.width(label, 15, true) + 18;
-        c.roundRect(cx - w / 2, cy - 13, w, 26, 13, theme::text);
-        fonts.draw(c, cx, cy - 10, label, 15, theme::bg, true, -1, Align::Center);
-    } else {
-        c.circle((float)cx, (float)cy, 13.5f, theme::text);
-        fonts.draw(c, cx, cy - 11, label, 18, theme::bg, true, -1, Align::Center);
-    }
-}
-
-void App::drawHints(Canvas& c, const std::vector<std::pair<std::string, std::string>>& hints) {
-    int y = theme::H - theme::footerH;
-    c.fill(0, y, theme::W, theme::footerH, theme::bg2);
-    c.fill(0, y, theme::W, 1, theme::line);
-    int x = theme::W - 28;
+void App::drawHints(Canvas& c, const std::vector<std::pair<std::string, std::string>>& hints, bool dimmed) {
+    int cy = theme::hintY, x = theme::right;
+    Color label = dimmed ? theme::onAccent : theme::dim, bg = dimmed ? theme::onAccent : theme::glyph;
+    Color fg = dimmed ? rgb(0x3A3A3C) : theme::bg;
     for (int i = (int)hints.size() - 1; i >= 0; i--) {
         auto& h = hints[i];
-        int tw = fonts.width(h.second, 19);
-        x -= tw;
-        fonts.draw(c, x, y + 15, h.second, 19, theme::text);
-        int gw = h.first.size() > 1 ? fonts.width(h.first, 15, true) + 18 : 27;
+        x -= fonts.width(h.second, 18);
+        text(c, x, cy, h.second, 18, label);
+        int gw = h.first.size() > 1 ? fonts.width(h.first == "<>" ? "←→" : h.first, 14, true) + 18 : 26;
         x -= 8 + gw / 2;
-        buttonGlyph(c, x, y + theme::footerH / 2, h.first);
-        x -= gw / 2 + 26;
+        buttonGlyph(c, x, cy, h.first, bg, fg);
+        x -= gw / 2 + 24;
     }
 }
 
-void App::drawIcon(Canvas& c, const ui::Image* img, int x, int y, int size, bool plate) {
-    if (plate) c.roundRect(x, y, size, size, size * 0.28f, Color(255, 255, 255, 18));
-    if (img) {
-        int inset = plate ? size / 10 : 0;
-        c.image(*img, x + inset, y + inset, size - 2 * inset, size - 2 * inset);
-    }
+void App::drawIcon(Canvas& c, const ui::Image* img, int x, int y, int size, bool hot) {
+    c.roundRect(x, y, size, size, size * 0.25f, hot ? theme::onAccent : theme::slot);
+    int inset = size / 12;
+    if (img) c.image(*img, x + inset, y + inset, size - 2 * inset, size - 2 * inset);
 }
 
-void App::progressBar(Canvas& c, int x, int y, int w, int h, float t, Color fill) {
-    c.roundRect(x, y, w, h, h / 2.0f, Color(255, 255, 255, 22));
+void App::progressBar(Canvas& c, int x, int y, int w, int h, float t, Color fill, bool hot) {
+    c.roundRect(x, y, w, h, h / 2.0f, hot ? theme::onAccent.alpha(80) : theme::fill);
     int fw = (int)(w * std::clamp(t, 0.0f, 1.0f));
-    if (fw > 0) c.roundRect(x, y, std::max(fw, h), h, h / 2.0f, fill);
+    if (fw > 0) c.roundRect(x, y, std::max(fw, h), h, h / 2.0f, hot ? theme::onAccent : fill);
 }
 
 // ------------------------------------------------------------------ modals
@@ -225,18 +274,19 @@ struct MessageModal : Modal {
     std::string title, body;
     bool update(App&, const Input& in) override { return !(in.has(BtnA) || in.has(BtnB)); }
     void draw(App& a, Canvas& c) override {
-        auto lines = a.fonts.wrap(body, 21, 560);
-        int h = 150 + (int)lines.size() * 30;
-        int x = (theme::W - 640) / 2, y = (theme::H - h) / 2;
-        c.roundRect(x, y, 640, h, 20, theme::panel2);
-        a.fonts.draw(c, x + 40, y + 32, title, 27, theme::text, true, 560);
-        int ty = y + 84;
+        auto lines = a.fonts.wrap(body, 19, 540);
+        int w = 620, h = 168 + (int)lines.size() * 28;
+        int x = (theme::W - w) / 2, y = (theme::H - h) / 2;
+        a.sheet(c, x, y, w, h);
+        a.text(c, x + w / 2, y + 46, title, 25, theme::text, true, 560, Align::Center);
+        int cy = y + 88;
         for (auto& l : lines) {
-            a.fonts.draw(c, x + 40, ty, l, 21, theme::dim);
-            ty += 30;
+            a.text(c, x + w / 2, cy, l, 19, theme::dim, false, -1, Align::Center);
+            cy += 28;
         }
+        a.button(c, x + 30, y + h - 80, w - 60, 52, "A", "OK", theme::accent, theme::onAccent);
     }
-    std::vector<std::pair<std::string, std::string>> hints() const override { return {{"A", "OK"}}; }
+    std::vector<std::pair<std::string, std::string>> hints() const override { return {}; }  // on the button
 };
 
 void App::message(const std::string& title, const std::string& body) {
@@ -260,28 +310,21 @@ struct ConfirmModal : Modal {
         return !in.has(BtnB);
     }
     void draw(App& a, Canvas& c) override {
-        auto lines = a.fonts.wrap(body, 21, 600);
-        int h = 210 + (int)lines.size() * 30;
-        int x = (theme::W - 680) / 2, y = (theme::H - h) / 2;
-        c.roundRect(x, y, 680, h, 20, theme::panel2);
-        c.roundRect(x, y, 8, h, 4, danger ? theme::danger : theme::accent);
-        a.fonts.draw(c, x + 40, y + 32, title, 27, theme::text, true, 600);
-        int ty = y + 84;
+        auto lines = a.fonts.wrap(body, 19, 560);
+        int w = 640, h = 168 + (int)lines.size() * 28;
+        int x = (theme::W - w) / 2, y = (theme::H - h) / 2;
+        a.sheet(c, x, y, w, h);
+        a.text(c, x + w / 2, y + 46, title, 25, theme::text, true, 580, Align::Center);
+        int cy = y + 88;
         for (auto& l : lines) {
-            a.fonts.draw(c, x + 40, ty, l, 21, theme::dim);
-            ty += 30;
+            a.text(c, x + w / 2, cy, l, 19, theme::dim, false, -1, Align::Center);
+            cy += 28;
         }
-        int by = y + h - 78;
-        int bw = a.fonts.width(yes, 21, true) + 80;
-        c.roundRect(x + 40, by, bw, 48, 24, danger ? theme::danger : theme::accent);
-        a.buttonGlyph(c, x + 68, by + 24, "A");
-        a.fonts.draw(c, x + 92, by + 11, yes, 21, theme::bg, true);
-        int cx = x + 40 + bw + 16;
-        c.roundRectStroke(cx, by, 160, 48, 24, 2, theme::line);
-        a.buttonGlyph(c, cx + 28, by + 24, "B");
-        a.fonts.draw(c, cx + 52, by + 11, "Cancel", 21, theme::text);
+        int bw = (w - 74) / 2, by = y + h - 80;
+        a.button(c, x + 30, by, bw, 52, "B", "Cancel", theme::fill, theme::text);
+        a.button(c, x + 44 + bw, by, bw, 52, "A", yes, danger ? theme::danger : theme::accent, theme::onAccent);
     }
-    std::vector<std::pair<std::string, std::string>> hints() const override { return {{"A", yes}, {"B", "Cancel"}}; }
+    std::vector<std::pair<std::string, std::string>> hints() const override { return {}; }  // on the buttons
 };
 
 void App::confirm(const std::string& title, const std::string& body, const std::string& yes, std::function<void()> onYes,
@@ -365,41 +408,28 @@ struct PickerModal : Modal {
         return true;
     }
     void draw(App& a, Canvas& c) override {
-        int x = 200, y = 54, w = 880, h = 600;
-        c.roundRect(x, y, w, h, 20, theme::panel2);
-        a.fonts.draw(c, x + 32, y + 24, title, 27, theme::text, true);
-        // search field
-        int sx = x + 32, sy = y + 70, sw = w - 64;
-        c.roundRect(sx, sy, sw, 44, 22, theme::bg2);
-        a.buttonGlyph(c, sx + 26, sy + 22, "Y");
-        a.fonts.draw(c, sx + 50, sy + 10, query.empty() ? "Search..." : query, 20, query.empty() ? theme::faint : theme::text);
-        std::string count = fmtInt((long long)view.size()) + " results";
-        a.fonts.draw(c, sx + sw - 20, sy + 11, count, 18, theme::dim, false, -1, Align::Right);
-        int ly = sy + 60;
-        c.pushClip({x, ly, w, rows * rowH});
+        int x = 200, y = 44, w = 880, h = 590;
+        a.sheet(c, x, y, w, h);
+        a.text(c, x + 32, y + 42, title, 26, theme::text, true, w - 64);
+        int sx = x + 28, sy = y + 72, sw = w - 56;
+        a.searchField(c, sx, sy, sw, query);
+        a.text(c, sx + sw - 20, sy + 21, fmtInt((long long)view.size()) + " results", 17, theme::dim, false, -1, Align::Right);
+        int ly = sy + 56;
+        c.roundRect(sx, ly, sw, rows * rowH + 8, 20, theme::slot);
         for (int i = 0; i < rows && nav.top + i < (int)view.size(); i++) {
-            int idx = nav.top + i;
-            const Entry& e = all[view[idx]];
-            int ry = ly + i * rowH;
-            a.rowBg(c, x + 20, ry + 2, w - 40, rowH - 4, idx == nav.sel, true);
-            int tx = x + 40;
+            const Entry& e = all[view[nav.top + i]];
+            int ry = ly + 4 + i * rowH, cy = ry + rowH / 2, tx = sx + 20;
+            bool hot = a.listRow(c, sx, ry, sw, rowH, i, nav.sel - nav.top, true, icon ? 72 : 20);
             if (icon) {
-                a.drawIcon(c, icon(e.value), tx, ry + 5, 42);
-                tx += 56;
+                a.drawIcon(c, icon(e.value), sx + 16, ry + 5, 42, hot);
+                tx = sx + 72;
             }
-            a.fonts.draw(c, tx, ry + 13, e.text, 21, theme::text, idx == nav.sel, w - 260);
-            if (showIds) a.fonts.draw(c, x + w - 44, ry + 15, "#" + pad4(e.value), 18, theme::faint, false, -1, Align::Right);
+            a.text(c, tx, cy, e.text, 19, hot ? theme::onAccent : theme::text, hot, sw - 200);
+            if (e.value == current) a.text(c, sx + sw - (showIds ? 104 : 24), cy, "✓", 20, hot ? theme::onAccent : theme::accent, true, -1, Align::Right);
+            if (showIds) a.text(c, sx + sw - 24, cy, "#" + pad4(e.value), 17, hot ? theme::onAccent : theme::dim, false, -1, Align::Right);
         }
-        c.popClip();
-        if (view.empty()) a.fonts.draw(c, x + w / 2, ly + 120, "Nothing matches your search.", 21, theme::dim, false, -1, Align::Center);
-        // scrollbar
-        if ((int)view.size() > rows) {
-            int th = rows * rowH;
-            float frac = (float)rows / view.size();
-            int bh = std::max(30, (int)(th * frac));
-            int by = ly + (int)((th - bh) * (float)nav.top / std::max(1, (int)view.size() - rows));
-            c.roundRect(x + w - 14, by, 5, bh, 2.5f, theme::faint);
-        }
+        if (view.empty()) a.text(c, x + w / 2, ly + 130, "Nothing matches your search.", 20, theme::dim, false, -1, Align::Center);
+        a.scrollbar(c, x + w - 16, ly + 12, rows * rowH - 16, nav.top, rows, (int)view.size());
     }
     std::vector<std::pair<std::string, std::string>> hints() const override {
         std::vector<std::pair<std::string, std::string>> h = {{"A", "Choose"}, {"Y", "Search"}};
@@ -437,31 +467,34 @@ struct MenuModal : Modal {
         return true;
     }
     void draw(App& a, Canvas& c) override {
-        int w = 640;
-        auto lines = body.empty() ? std::vector<std::string>() : a.fonts.wrap(body, 18, w - 64);
-        int bodyH = lines.empty() ? 0 : (int)lines.size() * 26 + 12;
-        int h = 146 + bodyH + (int)options.size() * 72;
-        int x = (theme::W - w) / 2, y = (theme::H - h) / 2;
-        c.roundRect(x, y, w, h, 20, theme::panel2);
+        int w = 660, rowH = 70;
+        auto lines = body.empty() ? std::vector<std::string>() : a.fonts.wrap(body, 17, w - 64);
+        int bodyH = lines.empty() ? 0 : (int)lines.size() * 25 + 14;
+        int lh = (int)options.size() * rowH + 8;
+        int h = 112 + bodyH + lh + 26;
+        int x = (theme::W - w) / 2, y = std::max(14, (theme::hintY - 20 - h) / 2);
+        a.sheet(c, x, y, w, h);
         int tx = x + 32;
         if (icon) {
-            a.drawIcon(c, icon, tx, y + 26, 64);
-            tx += 84;
+            a.drawIcon(c, icon, x + 28, y + 26, 64);
+            tx = x + 110;
         }
-        a.fonts.draw(c, tx, y + 28, title, 27, theme::text, true, w - (tx - x) - 32);
-        a.fonts.draw(c, tx, y + 64, subtitle, 19, theme::dim, false, w - (tx - x) - 32);
-        int oy = y + 118;
+        a.text(c, tx, y + 45, title, 25, theme::text, true, x + w - 32 - tx);
+        a.text(c, tx, y + 76, subtitle, 18, theme::dim, false, x + w - 32 - tx);
+        int cy = y + 120;
         for (auto& l : lines) {
-            a.fonts.draw(c, x + 32, oy, l, 18, theme::dim);
-            oy += 26;
+            a.text(c, x + 32, cy, l, 17, theme::dim);
+            cy += 25;
         }
-        oy = y + 118 + bodyH;
+        int ly = y + 112 + bodyH;
+        c.roundRect(x + 26, ly, w - 52, lh, 20, theme::slot);
         for (size_t i = 0; i < options.size(); i++) {
             auto& o = options[i];
-            a.rowBg(c, x + 20, oy, w - 40, 64, (int)i == nav.sel, true);
-            a.fonts.draw(c, x + 44, oy + 9, o.label, 21, o.enabled ? theme::text : theme::faint, (int)i == nav.sel);
-            a.fonts.draw(c, x + 44, oy + 37, o.note, 16, o.enabled ? theme::dim : theme::faint);
-            oy += 72;
+            int ry = ly + 4 + (int)i * rowH;
+            bool hot = a.listRow(c, x + 26, ry, w - 52, rowH, (int)i, nav.sel, o.enabled, 20);
+            a.text(c, x + 46, ry + 24, o.label, 19, hot ? theme::onAccent : o.enabled ? theme::text : theme::dim, o.enabled, w - 120);
+            a.text(c, x + 46, ry + 49, o.note, 16, hot ? theme::onAccent : theme::dim, false, w - 120);
+            if (o.enabled) a.chevron(c, x + w - 46, ry + rowH / 2, hot);
         }
     }
     std::vector<std::pair<std::string, std::string>> hints() const override { return {{"A", "Select"}, {"B", "Close"}}; }
@@ -473,7 +506,7 @@ struct ReviewModal : Modal {
     std::vector<std::string> changes;
     std::function<void()> onYes;
     ListNav nav;
-    static constexpr int rows = 11, rowH = 32;
+    static constexpr int rows = 8, rowH = 44;
     bool update(App&, const Input& in) override {
         if (in.has(BtnA)) {
             auto f = std::move(onYes);
@@ -486,30 +519,43 @@ struct ReviewModal : Modal {
         return !in.has(BtnB);
     }
     void draw(App& a, Canvas& c) override {
-        int x = 180, w = 920, y = 40, h = 610;
-        c.roundRect(x, y, w, h, 20, theme::panel2);
-        a.fonts.draw(c, x + 36, y + 24, title, 27, theme::text, true, w - 220);
-        a.fonts.draw(c, x + w - 36, y + 32, fmtInt((long long)changes.size()) + (changes.size() == 1 ? " change" : " changes"), 18,
-                     theme::dim, false, -1, Align::Right);
-        int ly = y + 74;
-        c.roundRect(x + 24, ly, w - 48, rows * rowH + 16, 14, theme::bg2);
-        for (int i = 0; i < rows && nav.top + i < (int)changes.size(); i++)
-            a.fonts.draw(c, x + 44, ly + 12 + i * rowH, changes[nav.top + i], 18, theme::text, false, w - 100);
-        if ((int)changes.size() > rows) {
-            int th = rows * rowH, bh = std::max(30, th * rows / (int)changes.size());
-            c.roundRect(x + w - 38, ly + 8 + (th - bh) * nav.top / ((int)changes.size() - rows), 5, bh, 2.5f, theme::faint);
+        int n = (int)changes.size(), shown = std::min(n, rows);
+        auto lines = a.fonts.wrap(body, 16, 720);
+        int w = 800, lh = shown * rowH + 8;
+        int h = 100 + lh + 18 + (int)lines.size() * 23 + 18 + 52 + 26;
+        int x = (theme::W - w) / 2, y = (theme::H - h) / 2;
+        a.sheet(c, x, y, w, h);
+        a.text(c, x + w / 2, y + 42, title, 25, theme::text, true, w - 60, Align::Center);
+        a.text(c, x + w / 2, y + 74, fmtInt(n) + (n == 1 ? " change" : " changes"), 18, theme::dim, false, -1, Align::Center);
+        int lx = x + 28, lw = w - 56, ly = y + 100;
+        c.roundRect(lx, ly, lw, lh, 20, theme::slot);
+        for (int i = 0; i < shown; i++) {
+            int ry = ly + 4 + i * rowH, cy = ry + rowH / 2;
+            a.listRow(c, lx, ry, lw, rowH, i, -2, false, 20);
+            // "What: old > new" reads as a label and a value; anything else stays one line.
+            const std::string& s = changes[nav.top + i];
+            size_t arrow = s.find(" > "), colon = arrow == std::string::npos ? arrow : s.rfind(": ", arrow);
+            if (colon == std::string::npos) {
+                a.text(c, lx + 20, cy, s, 18, theme::text, false, lw - 40);
+            } else {
+                std::string value = s.substr(colon + 2, arrow - colon - 2) + " → " + s.substr(arrow + 3);
+                int vw = a.text(c, lx + lw - 20, cy, value, 18, theme::dim, false, lw * 3 / 5, Align::Right);
+                a.text(c, lx + 20, cy, s.substr(0, colon), 18, theme::text, false, lw - 56 - vw);
+            }
         }
-        int ty = ly + rows * rowH + 30;
-        for (auto& l : a.fonts.wrap(body, 17, w - 72)) {
-            a.fonts.draw(c, x + 36, ty, l, 17, theme::dim);
-            ty += 25;
+        a.scrollbar(c, x + w - 17, ly + 12, lh - 24, nav.top, rows, n);
+        int cy = ly + lh + 28;
+        for (auto& l : lines) {
+            a.text(c, x + w / 2, cy, l, 16, theme::dim, false, -1, Align::Center);
+            cy += 23;
         }
+        int bw = (w - 70) / 2, by = y + h - 78;
+        a.button(c, x + 28, by, bw, 52, "B", "Cancel", theme::fill, theme::text);
+        a.button(c, x + 42 + bw, by, bw, 52, "A", "Back up and write", theme::accent, theme::onAccent);
     }
     std::vector<std::pair<std::string, std::string>> hints() const override {
-        std::vector<std::pair<std::string, std::string>> h = {{"A", "Back up and write"}};
-        if ((int)changes.size() > rows) h.push_back({"L/R", "Scroll"});
-        h.push_back({"B", "Cancel"});
-        return h;
+        if ((int)changes.size() <= rows) return {};
+        return {{"L/R", "Scroll"}};
     }
 };
 
@@ -615,25 +661,28 @@ struct SlotEditor : Modal {
     void draw(App& a, Canvas& c) override {
         Item it = a.session()->common().item(slot);
         auto r = rows(a);
-        int w = 720, h = 200 + (int)r.size() * 62;
-        int x = (theme::W - w) / 2, y = std::max(30, (theme::H - h) / 2 - 10);
-        c.roundRect(x, y, w, h, 20, theme::panel2);
-        a.drawIcon(c, ui::itemIcon(it.itemId()), x + 32, y + 28, 96);
+        int rowH = 58, w = 720, lh = (int)r.size() * rowH + 8, h = 146 + lh + 26;
+        int x = (theme::W - w) / 2, y = std::max(14, (theme::hintY - 20 - h) / 2);
+        a.sheet(c, x, y, w, h);
+        a.drawIcon(c, ui::itemIcon(it.itemId()), x + 28, y + 26, 96);
         std::string where = slot < SaveLayout::MainInventoryCount
                                 ? "Bag slot " + std::to_string(slot + 1)
                                 : "Secondary bar slot " + std::to_string(slot - SaveLayout::MainInventoryCount + 1);
-        a.fonts.draw(c, x + 148, y + 34, where, 18, theme::dim);
-        a.fonts.draw(c, x + 148, y + 60, a.itemName(it.itemId()), 28, theme::text, true, w - 190);
-        if (!it.isEmpty()) a.fonts.draw(c, x + 148, y + 98, "Item #" + pad4(it.itemId()) + "   Raw 0x" + [&] {
-                char b[16];
-                snprintf(b, sizeof b, "%08X", (unsigned)it.rawValue());
-                return std::string(b);
-            }(), 17, theme::faint);
-        int ry = y + 150;
+        a.text(c, x + 144, y + 44, where, 17, theme::dim);
+        a.text(c, x + 144, y + 75, a.itemName(it.itemId()), 27, theme::text, true, w - 176);
+        if (!it.isEmpty()) {
+            auto& notes = game::strings().itemNotes;
+            std::string note = it.itemId() < notes.size() ? notes[it.itemId()] : "";
+            char raw[16];
+            snprintf(raw, sizeof raw, "%08X", (unsigned)it.rawValue());
+            a.text(c, x + 144, y + 105, "Item #" + pad4(it.itemId()) + "  ·  Raw 0x" + raw + (note.empty() ? "" : "  ·  " + note), 16, theme::dim, false, w - 176);
+        }
+        int lx = x + 26, lw = w - 52, ly = y + 146;
+        c.roundRect(lx, ly, lw, lh, 20, theme::slot);
         ItemPaint p = it.paint();
         for (size_t i = 0; i < r.size(); i++) {
-            bool sel = (int)i == nav.sel;
-            a.rowBg(c, x + 20, ry, w - 40, 54, sel, true);
+            int ry = ly + 4 + (int)i * rowH, cy = ry + rowH / 2;
+            bool hot = a.listRow(c, lx, ry, lw, rowH, (int)i, nav.sel, true, 20);
             std::string label, value;
             int swatch = -1;
             bool arrows = false;
@@ -649,22 +698,22 @@ struct SlotEditor : Modal {
                     break;
                 case RColor2: label = "Color 2"; value = paintinfo::colorName(p.color2); swatch = p.color2; arrows = true; break;
                 case RColor3: label = "Color 3"; value = paintinfo::colorName(p.color3); swatch = p.color3; arrows = true; break;
-                case RClear: label = "Clear slot"; value = "Remove this item"; break;
+                case RClear: label = "Clear slot"; break;
             }
-            Color lc = r[i] == RClear ? theme::danger : theme::text;
-            a.fonts.draw(c, x + 44, ry + 14, label, 21, lc, sel);
-            int vx = x + w - 48;
-            if (arrows && sel) {
-                a.fonts.draw(c, vx, ry + 13, ">", 22, theme::accent, true, -1, Align::Right);
-                vx -= 24;
+            Color vc = hot ? theme::onAccent : theme::dim;
+            a.text(c, lx + 20, cy, label, 19, hot ? theme::onAccent : r[i] == RClear ? theme::red : theme::text, hot);
+            int vx = lx + lw - 20;
+            if (r[i] == RItem || (arrows && hot)) {
+                a.chevron(c, vx, cy, hot);
+                vx -= 22;
             }
-            int vw = a.fonts.draw(c, vx, ry + 14, value, 21, theme::dim, false, -1, Align::Right);
+            vx -= a.text(c, vx, cy, value, 19, vc, false, -1, Align::Right);
             if (swatch > 0) {
                 const ui::Image* sw = ui::paintSwatch(swatch);
-                if (sw) c.image(*sw, vx - vw - 40, ry + 12, 30, 30);
+                if (sw) c.image(*sw, vx - 40, cy - 15, 30, 30);
+                vx -= 40;
             }
-            if (arrows && sel) a.fonts.draw(c, vx - vw - (swatch > 0 ? 48 : 8), ry + 13, "<", 22, theme::accent, true, -1, Align::Right);
-            ry += 62;
+            if (arrows && hot) a.text(c, vx - 12, cy - 1, "‹", 26, vc, false, -1, Align::Right);
         }
     }
     std::vector<std::pair<std::string, std::string>> hints() const override {
@@ -747,23 +796,23 @@ struct AccessoryEditor : Modal {
     }
     void draw(App& a, Canvas& c) override {
         auto slots = accessoryinfo::slots(index);
-        int rowH = 48, w = 760, h = 186 + ((int)slots.size() + 1) * rowH;
-        int x = (theme::W - w) / 2, y = std::max(10, (theme::H - theme::footerH - h) / 2);
-        c.roundRect(x, y, w, h, 20, theme::panel2);
-        a.drawIcon(c, ui::villagerIcon(index), x + 32, y + 24, 80);
-        a.fonts.draw(c, x + 132, y + 32, a.villagerName(index) + ": accessories", 27, theme::text, true, w - 170);
-        a.fonts.draw(c, x + 132, y + 70, "Proceed with caution: back up your save before changing these.", 17, theme::warn, false, w - 170);
-        int ry = y + 122;
-        for (int i = 0; i <= (int)slots.size(); i++) {
-            bool sel = i == nav.sel, last = i == (int)slots.size();
-            a.rowBg(c, x + 20, ry, w - 40, rowH - 4, sel, true);
-            a.fonts.draw(c, x + 44, ry + 10, last ? "Take everything off" : accessoryinfo::partName(slots[i].part), 20,
-                         last ? theme::danger : theme::text, sel);
-            if (!last) {
-                int acc = a.session()->common().accessory(index, slots[i].slot);
-                a.fonts.draw(c, x + w - 48, ry + 10, name(a, acc), 20, acc ? theme::accent : theme::faint, false, 400, Align::Right);
-            }
-            ry += rowH;
+        int n = (int)slots.size(), rowH = 50, w = 760, lh = (n + 1) * rowH + 8, h = 124 + lh + 26;
+        int x = (theme::W - w) / 2, y = std::max(10, (theme::hintY - 20 - h) / 2);
+        a.sheet(c, x, y, w, h);
+        a.drawIcon(c, ui::villagerIcon(index), x + 28, y + 24, 80);
+        a.text(c, x + 128, y + 50, a.villagerName(index) + ": accessories", 25, theme::text, true, w - 160);
+        a.text(c, x + 128, y + 82, "Proceed with caution: back up your save before changing these.", 16, theme::orange, false, w - 160);
+        int lx = x + 26, lw = w - 52, ly = y + 124;
+        c.roundRect(lx, ly, lw, lh, 20, theme::slot);
+        for (int i = 0; i <= n; i++) {
+            int ry = ly + 4 + i * rowH, cy = ry + rowH / 2;
+            bool last = i == n, hot = a.listRow(c, lx, ry, lw, rowH, i, nav.sel, true, 20);
+            a.text(c, lx + 20, cy, last ? "Take everything off" : accessoryinfo::partName(slots[i].part), 19,
+                   hot ? theme::onAccent : last ? theme::red : theme::text, hot);
+            if (last) continue;
+            a.chevron(c, lx + lw - 20, cy, hot);
+            a.text(c, lx + lw - 42, cy, name(a, a.session()->common().accessory(index, slots[i].slot)), 19,
+                   hot ? theme::onAccent : theme::dim, false, 400, Align::Right);
         }
     }
     std::vector<std::pair<std::string, std::string>> hints() const override { return {{"A", "Change"}, {"B", "Done"}}; }
@@ -800,48 +849,46 @@ struct VillagerEditor : Modal {
     void draw(App& a, Canvas& c) override {
         Villager v = a.session()->common().villager(index);
         bool wear = canWear(a);
-        int w = 760, h = wear ? 484 : 420;
-        int x = (theme::W - w) / 2, y = (theme::H - h) / 2 - 10;
-        c.roundRect(x, y, w, h, 20, theme::panel2);
-        a.drawIcon(c, ui::villagerIcon(index), x + 32, y + 28, 104);
-        a.fonts.draw(c, x + 156, y + 36, a.villagerName(index), 30, theme::text, true, w - 200);
-        a.fonts.draw(c, x + 156, y + 78, "Resident #" + pad4(index), 18, theme::dim);
+        int rowH = 58, tall = 84, w = 760, lh = tall + rowH * (wear ? 2 : 1) + 8, h = 152 + lh + 84;
+        int x = (theme::W - w) / 2, y = (theme::hintY - 20 - h) / 2;
+        a.sheet(c, x, y, w, h);
+        a.drawIcon(c, ui::villagerIcon(index), x + 28, y + 26, 104);
+        a.text(c, x + 152, y + 48, a.villagerName(index), 28, theme::text, true, w - 184);
+        a.text(c, x + 152, y + 82, "Resident #" + pad4(index), 17, theme::dim);
         auto home = v.home();
         std::string homeText = home.type() == 0 ? "No home assigned" : a.areaName(home.stageId()) + "  ·  Home " + std::to_string(home.uniqueId());
-        a.fonts.draw(c, x + 156, y + 104, homeText, 18, theme::dim, false, w - 200);
+        a.text(c, x + 152, y + 110, homeText, 17, theme::dim, false, w - 184);
 
-        int ry = y + 160;
+        int lx = x + 26, lw = w - 52, ly = y + 152, r = lx + lw - 20;
+        c.roundRect(lx, ly, lw, lh, 20, theme::slot);
+        int ry = ly + 4;
         int maxF = std::max<int>(Villager::FriendshipTierMaximum, v.friendship());
-        a.rowBg(c, x + 20, ry, w - 40, 84, nav.sel == 0, true);
-        a.fonts.draw(c, x + 44, ry + 12, "Friendship", 21, theme::text, nav.sel == 0);
-        a.fonts.draw(c, x + w - 48, ry + 12, std::to_string(v.friendship()) + " / " + std::to_string(maxF), 21, theme::dim, false, -1, Align::Right);
-        a.progressBar(c, x + 44, ry + 52, w - 92, 12, (float)v.friendship() / maxF, theme::pink);
-        ry += 96;
-        a.rowBg(c, x + 20, ry, w - 40, 56, nav.sel == 1, true);
-        a.fonts.draw(c, x + 44, ry + 15, "Name conversation finished", 21, theme::text, nav.sel == 1);
-        bool on = v.nameConversationFinished();
-        int tx = x + w - 104;
-        c.roundRect(tx, ry + 13, 56, 30, 15, on ? theme::accent : theme::line);
-        c.circle(on ? tx + 41.0f : tx + 15.0f, ry + 28.0f, 11, theme::text);
-        ry += 64;
+        bool hot = a.listRow(c, lx, ry, lw, tall, 0, nav.sel, true, 20);
+        a.text(c, lx + 20, ry + 28, "Friendship", 19, hot ? theme::onAccent : theme::text, hot);
+        a.text(c, r, ry + 28, std::to_string(v.friendship()) + " / " + std::to_string(maxF), 19, hot ? theme::onAccent : theme::dim, false, -1, Align::Right);
+        a.progressBar(c, lx + 20, ry + 54, lw - 40, 10, (float)v.friendship() / maxF, theme::fillPink, hot);
+        ry += tall;
+        hot = a.listRow(c, lx, ry, lw, rowH, 1, nav.sel, true, 20);
+        a.text(c, lx + 20, ry + rowH / 2, "Name conversation finished", 19, hot ? theme::onAccent : theme::text, hot);
+        a.toggle(c, r, ry + rowH / 2, v.nameConversationFinished(), hot);
+        ry += rowH;
         if (wear) {
             int worn = 0;
             for (auto& s : accessoryinfo::slots(index)) worn += a.session()->common().accessory(index, s.slot) != 0;
-            a.rowBg(c, x + 20, ry, w - 40, 56, nav.sel == 2, true);
-            a.fonts.draw(c, x + 44, ry + 15, "Accessories", 21, theme::text, nav.sel == 2);
-            a.fonts.draw(c, x + w - 48, ry + 15, worn ? std::to_string(worn) + " worn  >" : "None  >", 21, theme::dim, false, -1, Align::Right);
-            ry += 64;
+            hot = a.listRow(c, lx, ry, lw, rowH, 2, nav.sel, true, 20);
+            a.text(c, lx + 20, ry + rowH / 2, "Accessories", 19, hot ? theme::onAccent : theme::text, hot);
+            a.chevron(c, r, ry + rowH / 2, hot);
+            a.text(c, r - 22, ry + rowH / 2, worn ? std::to_string(worn) + " worn" : "None", 19, hot ? theme::onAccent : theme::dim, false, -1, Align::Right);
         }
-        ry += 12;
-        std::string info = "Thank points " + std::to_string(v.thankPoints()) + "    Present level " +
-                           std::to_string(v.receivedPresentLevel()) + "    Waiting for present: " +
-                           (v.waitingForPresent() ? "Yes" : "No");
-        a.fonts.draw(c, x + 44, ry, info, 18, theme::faint, false, w - 88);
+        int cy = ly + lh + 26;
+        a.text(c, lx + 20, cy,
+               "Thank points " + std::to_string(v.thankPoints()) + "  ·  Present level " + std::to_string(v.receivedPresentLevel()) +
+                   "  ·  Waiting for present: " + (v.waitingForPresent() ? "Yes" : "No"),
+               16, theme::dim, false, lw - 40);
         if (home.type() != 0)
-            a.fonts.draw(c, x + 44, ry + 28,
-                         "Last home block " + std::to_string(home.blockX()) + ", " + std::to_string(home.blockY()) + ", " +
-                             std::to_string(home.blockZ()),
-                         18, theme::faint);
+            a.text(c, lx + 20, cy + 26,
+                   "Last home block " + std::to_string(home.blockX()) + ", " + std::to_string(home.blockY()) + ", " + std::to_string(home.blockZ()),
+                   16, theme::dim);
     }
     std::vector<std::pair<std::string, std::string>> hints() const override {
         return {{"A", "Edit"}, {"<>", "-1/+1"}, {"L/R", "-10/+10"}, {"B", "Done"}};
@@ -892,6 +939,12 @@ void App::updateImpl(const Input& in) {
     else updateEditor(in);
 }
 
+void App::setDark(bool dark) {
+    if (dark == theme::dark) return;
+    theme::apply(dark);
+    dirty = true;
+}
+
 void App::draw(Canvas& c) {
     c.clear(theme::bg);
     try {
@@ -899,54 +952,40 @@ void App::draw(Canvas& c) {
         else drawEditor(c);
     } catch (const std::exception& e) {
         c.clear(theme::bg);
-        fonts.draw(c, 60, 300, std::string("Display error: ") + e.what(), 22, theme::danger);
+        fonts.draw(c, 60, 300, std::string("Display error: ") + e.what(), 22, theme::red);
     }
 
     if (!modals_.empty()) {
-        c.fill(0, 0, theme::W, theme::H, Color(4, 8, 12, 170));
+        c.fill(0, 0, theme::W, theme::H, theme::scrim);
         modals_.back()->draw(*this, c);
-        drawHints(c, modals_.back()->hints());
+        drawHints(c, modals_.back()->hints(), true);
     }
     if (toastFrames_ > 0 && !toast_.empty()) {
-        int tw = fonts.width(toast_, 20, true) + 56;
-        int x = (theme::W - tw) / 2, y = theme::H - theme::footerH - 72;
-        c.roundRect(x, y, tw, 50, 25, toastError_ ? theme::danger : theme::text);
-        fonts.draw(c, x + 28, y + 13, toast_, 20, theme::bg, true);
+        int tw = std::min(fonts.width(toast_, 18, true), 1100) + 52;
+        int x = (theme::W - tw) / 2, y = theme::hintY - 82;
+        c.shadow(x, y + 5, tw, 48, 24, 20, Color(0, 0, 0, 80));
+        c.roundRect(x, y, tw, 48, 24, toastError_ ? theme::danger : theme::toast);
+        text(c, theme::W / 2, y + 24, toast_, 18, toastError_ ? theme::onAccent : theme::bg, true, 1100, Align::Center);
     }
     if (!busy_.empty()) {
-        c.fill(0, 0, theme::W, theme::H, Color(4, 8, 12, 200));
-        int w = 560, h = 130, x = (theme::W - w) / 2, y = (theme::H - h) / 2;
-        c.roundRect(x, y, w, h, 20, theme::panel2);
-        for (int i = 0; i < 3; i++) c.circle(x + 52.0f + i * 22, y + h / 2.0f, 7, i == 1 ? theme::accent : theme::accent.alpha(120));
-        fonts.draw(c, x + 140, y + 30, "Please wait", 24, theme::text, true);
-        fonts.draw(c, x + 140, y + 66, busy_, 19, theme::dim, false, w - 170);
+        c.fill(0, 0, theme::W, theme::H, theme::scrim);
+        int w = 560, h = 124, x = (theme::W - w) / 2, y = (theme::H - h) / 2;
+        sheet(c, x, y, w, h);
+        for (int i = 0; i < 3; i++) c.circle(x + 44.0f + i * 22, y + h / 2.0f, 7, i == 1 ? theme::accent : theme::accent.alpha(110));
+        text(c, x + 128, y + 46, "Please wait", 23, theme::text, true);
+        text(c, x + 128, y + 80, busy_, 18, theme::dim, false, w - 156);
     }
     dirty = false;
 }
 
-void App::drawHeader(Canvas& c) {
-    c.vgradient(0, 0, theme::W, theme::headerH, theme::bg2, theme::bg);
-    c.fill(0, theme::headerH - 1, theme::W, 1, theme::line);
+void App::drawBrand(Canvas& c, int x, int y) {
     // Logo: two blobs (Ditto pink + leaf green)
-    c.circle(42, 38, 18, theme::pink);
-    c.circle(58, 30, 11, theme::accent);
-    c.circle(36, 34, 3, theme::bg);
-    c.circle(47, 34, 3, theme::bg);
-    fonts.draw(c, 84, 12, "PoKoHeX", 30, theme::text, true);
-    fonts.draw(c, 86, 48, "Pokopia save editor  ·  based on PokoHex by berichan", 16, theme::dim);
-    if (screen_ == Screen::Editor && session_) {
-        int x = theme::W - 28;
-        if (session_->isEdited()) {
-            badge(c, x, 24, "Unsaved changes", theme::pink, theme::bg, Align::Right);
-            x -= fonts.width("Unsaved changes", 17, true) + 36;
-        } else {
-            badge(c, x, 24, "No changes", Color(255, 255, 255, 22), theme::dim, Align::Right);
-            x -= fonts.width("No changes", 17, true) + 36;
-        }
-        std::string who = current_.title;
-        fonts.draw(c, x, 16, who, 21, theme::text, true, 420, Align::Right);
-        fonts.draw(c, x, 44, current_.kind == SaveSource::Console ? "Console save" : current_.kind == SaveSource::Zip ? "JKSV zip on SD card" : "Folder on SD card", 16, theme::dim, false, 420, Align::Right);
-    }
+    c.circle(x + 15.5f, y + 20.0f, 15.5f, rgb(0xF59AC8));
+    c.circle(x + 29.0f, y + 9.0f, 9, rgb(0x5FD6A4));
+    c.circle(x + 10.5f, y + 18.0f, 2.5f, rgb(0x222222));
+    c.circle(x + 20.5f, y + 18.0f, 2.5f, rgb(0x222222));
+    text(c, x + 48, y + 9, "PoKoHeX", 22, theme::text, true);
+    text(c, x + 48, y + 30, "based on PokoHex by berichan", 13, theme::dim);
 }
 
 // ------------------------------------------------------------------ sources screen
@@ -968,43 +1007,42 @@ void App::updateSources(const Input& in) {
 }
 
 void App::drawSources(Canvas& c) {
-    drawHeader(c);
-    int x = 120, w = theme::W - 240, y = theme::headerH + 34;
-    fonts.draw(c, x, y, "Choose a save", 34, theme::text, true);
-    fonts.draw(c, x, y + 48,
-               "Pokopia saves on this console (Ounce2NX), plus JKSV backups (.zip or folder) on the SD card.", 19,
-               theme::dim);
-    int ly = y + 100;
+    int x = 120, w = theme::W - 240;
+    drawBrand(c, x, 30);
+    text(c, x, 111, "Choose a save", 34, theme::text, true);
+    text(c, x, 147, "Pokopia saves on this console (Ounce2NX), plus JKSV backups (.zip or folder) on the SD card", 18, theme::dim, false, w);
+    int ly = 172, rowH = 72;
     if (sources_.empty()) {
-        panel(c, x, ly, w, 300);
-        fonts.draw(c, x + 40, ly + 40, "No Pokopia save found", 26, theme::text, true);
         auto lines = fonts.wrap(
             "Start Pokopia once so it creates a save, then press X to scan again. You can also copy a save folder "
             "(containing G00 and S00) to sdmc:/switch/PoKoHeX/saves/<any name>/ or keep JKSV backups in sdmc:/JKSV/.",
-            20, w - 80);
-        int ty = ly + 92;
+            19, w - 80);
+        card(c, x, ly, w, 116 + (int)lines.size() * 28);
+        text(c, x + 40, ly + 50, "No Pokopia save found", 24, theme::text, true);
+        int cy = ly + 92;
         for (auto& l : lines) {
-            fonts.draw(c, x + 40, ty, l, 20, theme::dim);
-            ty += 30;
+            text(c, x + 40, cy, l, 19, theme::dim);
+            cy += 28;
         }
+    } else {
+        int shown = std::min(6, (int)sources_.size());
+        card(c, x, ly, w, shown * rowH + 8);
+        for (int i = 0; i < shown && srcNav_.top + i < (int)sources_.size(); i++) {
+            auto& s = sources_[srcNav_.top + i];
+            int ry = ly + 4 + i * rowH, cy = ry + rowH / 2;
+            bool hot = listRow(c, x, ry, w, rowH, i, srcNav_.sel - srcNav_.top, true, 78);
+            Color fg = hot ? theme::onAccent : theme::text, sub = hot ? theme::onAccent : theme::dim;
+            const char* kinds[] = {"Console", "SD folder", "JKSV zip"};
+            const char* icons[] = {"source_console", "source_folder", "source_zip"};
+            if (auto* img = ui::uiIcon(icons[s.kind])) c.image(*img, x + 18, cy - 22, 44, 44);
+            text(c, x + 78, cy - 13, s.title, 20, fg, true, w - 270);
+            text(c, x + 78, cy + 14, s.detail, 16, sub, false, w - 270);
+            chevron(c, x + w - 24, cy, hot);
+            text(c, x + w - 46, cy, kinds[s.kind], 18, sub, false, -1, Align::Right);
+        }
+        scrollbar(c, x + w + 10, ly + 12, shown * rowH - 16, srcNav_.top, 6, (int)sources_.size());
     }
-    for (int i = 0; i < 6 && srcNav_.top + i < (int)sources_.size(); i++) {
-        int idx = srcNav_.top + i;
-        auto& s = sources_[idx];
-        int ry = ly + i * 84;
-        bool sel = idx == srcNav_.sel;
-        c.roundRect(x, ry, w, 74, 16, sel ? theme::panel2 : theme::panel);
-        if (sel) c.roundRectStroke(x, ry, w, 74, 16, 2.5f, theme::accent);
-        Color dot = s.kind == SaveSource::Console ? theme::accent : s.kind == SaveSource::Zip ? theme::accent2 : theme::warn;
-        c.roundRect(x + 22, ry + 17, 40, 40, 12, dot.alpha(50));
-        fonts.draw(c, x + 42, ry + 22, s.kind == SaveSource::Console ? "S" : s.kind == SaveSource::Zip ? "Z" : "F", 21, dot, true, -1, Align::Center);
-        fonts.draw(c, x + 82, ry + 12, s.title, 23, theme::text, true, w - 300);
-        fonts.draw(c, x + 82, ry + 42, s.detail, 17, theme::dim, false, w - 300);
-        badge(c, x + w - 24, ry + 23, s.kind == SaveSource::Console ? "Console" : s.kind == SaveSource::Zip ? "JKSV zip" : "SD folder",
-              dot.alpha(60), dot, Align::Right);
-    }
-    int by = theme::H - theme::footerH - 46;
-    fonts.draw(c, x, by, "Every write makes a full backup first in sdmc:/switch/PoKoHeX/backups/", 17, theme::faint);
+    text(c, x + 20, 634, "Every write makes a full backup first in sdmc:/switch/PoKoHeX/backups/", 16, theme::dim);
     if (modals_.empty()) {
         std::vector<std::pair<std::string, std::string>> h;
         if (!sources_.empty()) h.push_back({"A", "Open"});
@@ -1074,7 +1112,7 @@ void App::refreshLists() {
 std::vector<std::pair<std::string, std::string>> App::editorHints() const {
     std::vector<std::pair<std::string, std::string>> h;
     if (!content_) {
-        h = {{"A", "Open"}, {"ZL/ZR", "Section"}, {"+", "Write to console"}, {"B", "Close save"}};
+        h = {{"A", "Open"}, {"ZL/ZR", "Section"}, {"B", "Close save"}};
         return h;
     }
     switch (sec_) {
@@ -1089,7 +1127,6 @@ std::vector<std::pair<std::string, std::string>> App::editorHints() const {
         case SecFlags: h = {{"A", "Toggle"}, {"Y", "Search"}, {"X", flagKnown_ ? "Show all" : "Known only"}}; break;
         case SecSave: h = {{"A", "Select"}, {"Y", "Delete backup"}}; break;
     }
-    h.push_back({"+", "Write"});
     h.push_back({"B", "Back"});
     return h;
 }
@@ -1152,34 +1189,54 @@ void App::updateEditor(const Input& in) {
 }
 
 void App::drawSidebar(Canvas& c) {
-    int y0 = theme::headerH;
-    int h = theme::H - theme::headerH - theme::footerH;
-    c.fill(0, y0, theme::sideW, h, theme::bg2);
-    c.fill(theme::sideW, y0, 1, h, theme::line);
-    int y = y0 + 9;
+    int x = 14, w = theme::sideW;
+    c.roundRect(x, 14, w, theme::H - 28, 24, theme::card);
+    drawBrand(c, x + 18, 28);
+
+    // The open save, like the account row in a settings app
+    c.roundRect(x + 12, 82, w - 24, 62, 15, theme::slot);
+    if (current_.kind == SaveSource::Console) {
+        size_t first = 0;
+        if (!current_.title.empty()) ui::utf8Next(current_.title, first);
+        std::string initial = current_.title.substr(0, first);
+        if (initial.size() == 1) initial[0] = (char)std::toupper((unsigned char)initial[0]);
+        c.circle(x + 42.0f, 113, 20, rgb(0x8E8E93));
+        text(c, x + 42, 113, initial, 19, theme::onAccent, true, -1, Align::Center);
+    } else if (auto* img = ui::uiIcon(current_.kind == SaveSource::Zip ? "source_zip" : "source_folder")) {
+        c.image(*img, x + 22, 93, 40, 40);
+    }
+    const char* kinds[] = {"Console save", "SD folder", "JKSV zip"};
+    // Backups are titled "JKSV / game / backup"; only the last part tells them apart here.
+    size_t slash = current_.kind == SaveSource::Console ? std::string::npos : current_.title.rfind('/');
+    std::string who = slash == std::string::npos ? current_.title : current_.title.substr(slash + 1);
+    who.erase(0, who.find_first_not_of(' '));
+    text(c, x + 74, 102, who, 18, theme::text, true, w - 94);
+    text(c, x + 74, 125, std::string(kinds[current_.kind]) + " · " + session_->common().layout().label, 15, theme::dim, false, w - 94);
+
+    int y = 156, rowH = 44;
     for (int i = 0; i < SecCount; i++) {
-        bool sel = i == sec_;
-        int rh = 53;
-        if (sel) {
-            if (!content_) {
-                c.roundRect(12, y, theme::sideW - 24, rh, 14, theme::accent.alpha(40));
-                c.roundRectStroke(12, y, theme::sideW - 24, rh, 14, 2.5f, theme::accent);
-            } else {
-                c.roundRect(12, y, theme::sideW - 24, rh, 14, Color(255, 255, 255, 16));
-            }
+        if (i == SecCatalogue || i == SecQuests || i == SecSave) {
+            c.fill(x + 12, y + 5, w - 24, 1, theme::line);
+            y += 11;
         }
-        c.roundRect(28, y + 15, 24, 24, 8, kSecColor[i].alpha(sel ? 255 : 140));
-        fonts.draw(c, 66, y + 4, kSecNames[i], 20, sel ? theme::text : theme::dim, sel);
-        fonts.draw(c, 66, y + 29, kSecSub[i], 15, sel ? theme::dim : theme::faint, false, theme::sideW - 84);
-        y += rh + 4;
+        bool sel = i == sec_, hot = sel && !content_;
+        if (sel) c.roundRect(x + 12, y, w - 24, rowH, 12, hot ? theme::accent : theme::fill);
+        if (auto* img = ui::uiIcon(kSecIcons[i])) c.image(*img, x + 22, y + 8, 28, 28);
+        text(c, x + 63, y + rowH / 2, kSecNames[i], 19, hot ? theme::onAccent : theme::text, sel, w - 84);
+        y += rowH;
     }
 }
 
 void App::drawEditor(Canvas& c) {
-    drawHeader(c);
     drawSidebar(c);
-    ui::Rect r{theme::sideW + 1, theme::headerH, theme::W - theme::sideW - 1, theme::H - theme::headerH - theme::footerH};
-    c.pushClip(r);
+    ui::Rect r{theme::left, 104, theme::right - theme::left, theme::hintY - 20 - 104};
+    if (session_->isEdited()) {
+        int bw = fonts.width("Write changes", 18, true) + 72;
+        button(c, theme::right - bw, 34, bw, 44, "+", "Write changes", theme::accent, theme::onAccent);
+    } else {
+        int bw = fonts.width("No changes", 18, true) + 44;
+        button(c, theme::right - bw, 34, bw, 44, "", "No changes", theme::fill, theme::dim);
+    }
     switch (sec_) {
         case SecPlayer: drawPlayer(c, r); break;
         case SecBag: drawBag(c, r); break;
@@ -1192,14 +1249,13 @@ void App::drawEditor(Canvas& c) {
         case SecFlags: drawFlags(c, r); break;
         case SecSave: drawSave(c, r); break;
     }
-    c.popClip();
     if (modals_.empty()) drawHints(c, editorHints());
 }
 
 // Section title helper
 static void sectionTitle(App& a, Canvas& c, ui::Rect r, const std::string& title, const std::string& sub) {
-    a.fonts.draw(c, r.x + 36, r.y + 22, title, 30, theme::text, true);
-    a.fonts.draw(c, r.x + 36, r.y + 62, sub, 18, theme::dim, false, r.w - 72);
+    a.text(c, r.x, 45, title, 34, theme::text, true);
+    a.text(c, r.x, 78, sub, 18, theme::dim, false, r.w - 220);
 }
 
 // ------------------------------------------------------------------ Player
@@ -1244,43 +1300,38 @@ void App::updatePlayer(const Input& in) {
 
 void App::drawPlayer(Canvas& c, ui::Rect r) {
     SaveFile& s = session_->common();
-    sectionTitle(*this, c, r, "Player", "Your Ditto's name and Life Coins. Text language only changes how names show here.");
-    int x = r.x + 36, w = r.w - 72, y = r.y + 104;
-    struct Row {
-        std::string label, value;
-        int real;
-    };
-    std::vector<Row> rows;
+    sectionTitle(*this, c, r, "Player", "Your Ditto's name and Life Coins");
+    int x = r.x, w = r.w, y = r.y, rowH = 60;
     std::string name;
     try {
         name = s.playerName();
     } catch (...) {
         name = "?";
     }
-    rows.push_back({"Player name", name, 0});
-    if (s.lifeCoinsEditable()) rows.push_back({"Life Coins", fmtInt(s.lifeCoins()), 1});
-    rows.push_back({"Game text language", kLanguageNames[game::languageIndex()], 2});
+    std::vector<std::pair<std::string, std::string>> rows = {{"Player name", name}};
+    if (s.lifeCoinsEditable()) rows.push_back({"Life Coins", fmtInt(s.lifeCoins())});
+    rows.push_back({"Game text language", kLanguageNames[game::languageIndex()]});
+    card(c, x, y, w, (int)rows.size() * rowH + 8);
     for (size_t i = 0; i < rows.size(); i++) {
-        bool sel = content_ && (int)i == playerNav_.sel;
-        c.roundRect(x, y, w, 66, 16, theme::panel);
-        rowBg(c, x, y, w, 66, sel, true);
-        fonts.draw(c, x + 26, y + 20, rows[i].label, 21, theme::dim);
-        int vx = x + w - 26;
-        fonts.draw(c, vx, y + 18, rows[i].value, 23, theme::text, true, w - 300, Align::Right);
-        y += 78;
+        int ry = y + 4 + (int)i * rowH, cy = ry + rowH / 2;
+        bool hot = listRow(c, x, ry, w, rowH, (int)i, content_ ? playerNav_.sel : -2, true, 20);
+        text(c, x + 20, cy, rows[i].first, 19, hot ? theme::onAccent : theme::text);
+        chevron(c, x + w - 20, cy, hot);
+        text(c, x + w - 42, cy, rows[i].second, 19, hot ? theme::onAccent : theme::dim, false, w - 320, Align::Right);
     }
-    if (!s.lifeCoinsEditable()) {
-        fonts.draw(c, x + 4, y, "Life Coins can be edited on save version 2.0.1 or later.", 17, theme::faint);
-        y += 30;
-    }
+    y += (int)rows.size() * rowH + 8;
+    text(c, x + 20, y + 20,
+         s.lifeCoinsEditable() ? "Text language only changes how names show here, not in the game."
+                               : "Life Coins can be edited on save version 2.0.1 or later.",
+         16, theme::dim);
 
     // Overview cards
-    y += 14;
-    fonts.draw(c, x, y, "Overview", 22, theme::text, true);
-    y += 40;
-    int cw = (w - 3 * 16) / 4, ch = 128;
+    y += 66;
+    text(c, x + 4, y, "Overview", 22, theme::text, true);
+    y += 26;
+    int cw = (w - 3 * 14) / 4, ch = 124;
     struct Card {
-        std::string title, value;
+        std::string title, value, of;
         float t;
         Color col;
     };
@@ -1288,34 +1339,35 @@ void App::drawPlayer(Canvas& c, ui::Rect r) {
     int items = 0;
     for (int i = 0; i < SaveLayout::MainInventoryCount; i++)
         if (!s.item(i).isEmpty()) items++;
-    cards.push_back({"Bag slots used", std::to_string(items) + " / 120", items / 120.0f, theme::warn});
+    cards.push_back({"Bag slots used", std::to_string(items), " of 120", items / 120.0f, theme::fillOrange});
     int res = 0;
     for (int i = 0; i < s.villagerCount(); i++)
         if (!s.villager(i).isEmpty()) res++;
-    cards.push_back({"Residents", s.villagerCount() ? std::to_string(res) : "n/a", s.villagerCount() ? 1.0f : 0.0f, theme::accent});
+    cards.push_back({"Residents", s.villagerCount() ? std::to_string(res) : "n/a", "", s.villagerCount() ? 1.0f : 0.0f, theme::fillPink});
     if (s.hasCatalogue()) {
         auto cat = s.catalogue();
         int done = cat.count(CatalogueType::Pokedex);
         auto& dex = cat.entries(CatalogueType::Pokedex);
-        cards.push_back({"Pokédex registered", std::to_string(done) + " / " + std::to_string(dex.size()), dex.empty() ? 0 : (float)done / dex.size(), theme::pink});
+        cards.push_back({"Pokédex registered", std::to_string(done), " of " + std::to_string(dex.size()), dex.empty() ? 0 : (float)done / dex.size(), theme::danger});
         int rec = cat.count(CatalogueType::Crafting);
         auto& rl = cat.entries(CatalogueType::Crafting);
-        cards.push_back({"Recipes learned", std::to_string(rec) + " / " + std::to_string(rl.size()), rl.empty() ? 0 : (float)rec / rl.size(), theme::accent2});
+        cards.push_back({"Recipes learned", std::to_string(rec), " of " + std::to_string(rl.size()), rl.empty() ? 0 : (float)rec / rl.size(), theme::accent});
     } else {
-        cards.push_back({"Pokédex", "n/a", 0, theme::pink});
-        cards.push_back({"Recipes", "n/a", 0, theme::accent2});
+        cards.push_back({"Pokédex", "n/a", "", 0, theme::danger});
+        cards.push_back({"Recipes", "n/a", "", 0, theme::accent});
     }
     for (size_t i = 0; i < cards.size(); i++) {
-        int cx = x + (int)i * (cw + 16);
-        c.roundRect(cx, y, cw, ch, 16, theme::panel);
-        fonts.draw(c, cx + 20, y + 18, cards[i].title, 17, theme::dim, false, cw - 40);
-        fonts.draw(c, cx + 20, y + 48, cards[i].value, 26, theme::text, true, cw - 40);
-        progressBar(c, cx + 20, y + 98, cw - 40, 8, cards[i].t, cards[i].col);
+        int cx = x + (int)i * (cw + 14);
+        card(c, cx, y, cw, ch);
+        text(c, cx + 20, y + 28, cards[i].title, 16, theme::dim, false, cw - 40);
+        int vw = text(c, cx + 20, y + 64, cards[i].value, 29, theme::text, true);
+        text(c, cx + 20 + vw, y + 68, cards[i].of, 17, theme::dim);
+        progressBar(c, cx + 20, y + 96, cw - 40, 8, cards[i].t, cards[i].col);
     }
     y += ch + 22;
     std::string info = "Save version " + std::string(s.layout().label) + "  ·  " + std::to_string(session_->files().size()) +
                        " files  ·  " + current_.detail;
-    fonts.draw(c, x, y, info, 16, theme::faint, false, w);
+    text(c, x + 20, y, info, 16, theme::dim, false, w - 40);
 }
 
 // ------------------------------------------------------------------ Bag
@@ -1349,67 +1401,65 @@ void App::updateBag(const Input& in) {
 
 void App::drawBag(Canvas& c, ui::Rect r) {
     SaveFile& s = session_->common();
-    sectionTitle(*this, c, r, bagTab_ == 0 ? "Bag" : "Secondary bar",
-                 bagTab_ == 0 ? "All 120 bag slots, in game order. Press X for the secondary bar."
-                              : "The 10 slots of the secondary bar. Press X for the bag.");
+    sectionTitle(*this, c, r, bagTab_ == 0 ? "Bag" : "Secondary bar", bagTab_ == 0 ? "120 slots, in game order" : "The 10 slots of the secondary bar");
     int base = bagTab_ == 0 ? 0 : SaveLayout::MainInventoryCount;
     int count = bagTab_ == 0 ? SaveLayout::MainInventoryCount : SaveLayout::InventoryCount - SaveLayout::MainInventoryCount;
     int cols = bagTab_ == 0 ? 12 : 10;
-    int cell = 44, gap = 4;
-    int gx = r.x + 36, gy = r.y + 100;
+    const int gap = 5, pad = 12, gridW = 12 * 46 + 11 * gap + 2 * pad, gridH = 10 * 46 + 9 * gap + 2 * pad;
+    int cell = (gridW - 2 * pad - (cols - 1) * gap) / cols;
+    int lines = (count + cols - 1) / cols;
+    card(c, r.x, r.y, gridW, lines * (cell + gap) - gap + 2 * pad);
+    int selX = 0, selY = 0;
     for (int i = 0; i < count; i++) {
-        int cx = gx + (i % cols) * (cell + gap), cy = gy + (i / cols) * (cell + gap);
+        int cx = r.x + pad + (i % cols) * (cell + gap), cy = r.y + pad + (i / cols) * (cell + gap);
         Item it = s.item(base + i);
-        bool sel = i == bagSel_;
-        c.roundRect(cx, cy, cell, cell, 10, it.isEmpty() ? theme::bg2 : theme::panel);
-        if (!it.isEmpty()) {
-            const ui::Image* img = ui::itemIcon(it.itemId());
-            if (img) c.image(*img, cx + 3, cy + 2, cell - 6, cell - 6);
-            if (it.count() > 1) {
-                std::string n = std::to_string(it.count());
-                int tw = fonts.width(n, 14, true);
-                c.roundRect(cx + cell - tw - 9, cy + cell - 19, tw + 8, 17, 8, Color(0, 0, 0, 170));
-                fonts.draw(c, cx + cell - tw - 5, cy + cell - 19, n, 14, theme::text, true);
-            }
+        if (i == bagSel_) {
+            selX = cx;
+            selY = cy;
         }
-        if (sel) c.roundRectStroke(cx - 3, cy - 3, cell + 6, cell + 6, 12, 3, content_ ? theme::accent : theme::faint);
+        c.roundRect(cx, cy, cell, cell, 11, theme::slot);
+        if (it.isEmpty()) continue;
+        if (const ui::Image* img = ui::itemIcon(it.itemId())) c.image(*img, cx + 3, cy + 2, cell - 6, cell - 6);
+        if (it.count() > 1) {
+            std::string n = std::to_string(it.count());
+            int tw = fonts.width(n, 14, true) + 10;
+            c.roundRect(cx + cell - tw - 1, cy + cell - 19, tw, 18, 9, theme::card);
+            text(c, cx + cell - 1 - tw / 2, cy + cell - 10, n, 14, theme::text, true, -1, Align::Center);
+        }
     }
+    c.roundRectStroke(selX - 4, selY - 4, cell + 8, cell + 8, 15, 4, content_ ? theme::accent : theme::faint);
+
     // Detail panel
-    int px = gx + 12 * (cell + gap) + 24, pw = r.x + r.w - px - 36, py = gy;
-    int ph = 10 * (cell + gap) - gap;
-    panel(c, px, py, pw, ph);
+    int px = r.x + gridW + 16, pw = r.x + r.w - px, py = r.y;
+    card(c, px, py, pw, gridH);
     Item it = s.item(base + bagSel_);
     int cx = px + pw / 2;
-    std::string slotText = (bagTab_ == 0 ? "Slot " : "Bar slot ") + std::to_string(bagSel_ + 1);
-    fonts.draw(c, cx, py + 20, slotText, 17, theme::dim, false, -1, Align::Center);
-    c.circle((float)cx, py + 120.0f, 68, Color(255, 255, 255, 12));
-    if (!it.isEmpty()) {
-        const ui::Image* img = ui::itemIcon(it.itemId());
-        if (img) c.image(*img, cx - 56, py + 64, 112, 112);
-        auto lines = fonts.wrap(itemName(it.itemId()), 23, pw - 40, true);
-        int ty = py + 204;
-        for (size_t i = 0; i < lines.size() && i < 2; i++) {
-            fonts.draw(c, cx, ty, lines[i], 23, theme::text, true, pw - 30, Align::Center);
-            ty += 30;
-        }
-        fonts.draw(c, cx, ty + 4, "#" + pad4(it.itemId()), 17, theme::faint, false, -1, Align::Center);
-        ty += 44;
-        badge(c, cx, ty, "x " + std::to_string(it.count()), theme::warn.alpha(60), theme::warn, Align::Center);
-        ty += 46;
-        std::string paint = it.paintDescription();
-        if (!paint.empty()) {
-            auto pl = fonts.wrap(paint, 17, pw - 40);
-            for (auto& l : pl) {
-                fonts.draw(c, cx, ty, l, 17, theme::dim, false, -1, Align::Center);
-                ty += 24;
-            }
-        } else if (it.paintCount() > 0) {
-            fonts.draw(c, cx, ty, "Paintable", 17, theme::faint, false, -1, Align::Center);
-        }
-    } else {
-        fonts.draw(c, cx, py + 108, "Empty", 22, theme::faint, true, -1, Align::Center);
-        fonts.draw(c, cx, py + 220, "Press A to add an item", 18, theme::dim, false, -1, Align::Center);
+    text(c, cx, py + 28, (bagTab_ == 0 ? "Slot " : "Bar slot ") + std::to_string(bagSel_ + 1), 17, theme::dim, false, -1, Align::Center);
+    c.roundRect(cx - 74, py + 50, 148, 148, 34, theme::slot);
+    if (it.isEmpty()) {
+        text(c, cx, py + 232, "Empty", 23, theme::dim, true, -1, Align::Center);
+        text(c, cx, py + 264, "Press A to add an item", 17, theme::dim, false, -1, Align::Center);
+        return;
     }
+    if (const ui::Image* img = ui::itemIcon(it.itemId())) c.image(*img, cx - 58, py + 66, 116, 116);
+    auto name = fonts.wrap(itemName(it.itemId()), 22, pw - 32, true);
+    int ty = py + 230;
+    for (size_t i = 0; i < name.size() && i < 2; i++) {
+        text(c, cx, ty, name[i], 22, theme::text, true, pw - 24, Align::Center);
+        ty += 29;
+    }
+    text(c, cx, ty, "#" + pad4(it.itemId()), 17, theme::dim, false, -1, Align::Center);
+    std::string paint = it.paintDescription();
+    auto desc = paint.empty() ? std::vector<std::string>() : fonts.wrap(paint, 16, pw - 60);
+    int extra = desc.empty() ? 0 : (int)desc.size() * 23 + 6;
+    int lh = 104 + extra, ly = py + gridH - 14 - lh, lx = px + 14, lw = pw - 28;
+    c.roundRect(lx, ly, lw, lh, 16, theme::slot);
+    text(c, lx + 16, ly + 26, "Count", 18, theme::text);
+    text(c, lx + lw - 16, ly + 26, std::to_string(it.count()), 18, theme::dim, false, -1, Align::Right);
+    c.fill(lx + 16, ly + 52, lw - 32, 1, theme::line);
+    text(c, lx + 16, ly + 78, "Paint", 18, theme::text);
+    text(c, lx + lw - 16, ly + 78, !paint.empty() ? "Painted" : it.paintCount() > 0 ? "None" : "Not paintable", 18, theme::dim, false, -1, Align::Right);
+    for (size_t i = 0; i < desc.size(); i++) text(c, lx + 16, ly + 108 + (int)i * 23, desc[i], 16, theme::dim);
 }
 
 // ------------------------------------------------------------------ Residents
@@ -1482,43 +1532,37 @@ void App::updateResidents(const Input& in) {
 
 void App::drawResidents(Canvas& c, ui::Rect r) {
     SaveFile& s = session_->common();
-    sectionTitle(*this, c, r, "Residents", "Friendship levels and the name conversation for each Pokémon living in your town.");
-    int x = r.x + 36, w = r.w - 72, y = r.y + 100;
+    sectionTitle(*this, c, r, "Residents", "Friendship with each Pokémon living in your town");
+    int x = r.x, w = r.w, y = r.y;
     if (s.villagerCount() == 0) {
-        fonts.draw(c, x, y + 20, "Resident editing needs save version 2.0.1 or later.", 21, theme::dim);
+        notice(c, x, y, w, "Resident editing needs save version 2.0.1 or later.");
         return;
     }
-    // Filter bar
-    std::string areaLabel = resAreas_[resArea_] < 0 ? "All areas" : areaName(resAreas_[resArea_]);
-    int bx = x;
-    c.roundRect(bx, y, 300, 40, 20, theme::panel);
-    buttonGlyph(c, bx + 24, y + 20, "L");
-    fonts.draw(c, bx + 150, y + 9, areaLabel, 18, theme::text, true, 200, Align::Center);
-    buttonGlyph(c, bx + 276, y + 20, "R");
-    bx += 316;
-    c.roundRect(bx, y, 300, 40, 20, theme::panel);
-    buttonGlyph(c, bx + 24, y + 20, "Y");
-    fonts.draw(c, bx + 48, y + 9, resSearch_.empty() ? "Search" : resSearch_, 18, resSearch_.empty() ? theme::faint : theme::text, false, 230);
-    fonts.draw(c, x + w, y + 10, std::to_string(resList_.size()) + " residents", 18, theme::dim, false, -1, Align::Right);
-    y += 56;
-    int rowH = 58;
-    for (int i = 0; i < 7 && resNav_.top + i < (int)resList_.size(); i++) {
-        int idx = resNav_.top + i;
-        int vi = resList_[idx];
-        Villager v = s.villager(vi);
-        int ry = y + i * rowH;
-        bool sel = idx == resNav_.sel;
-        rowBg(c, x - 8, ry, w + 16, rowH - 6, sel, content_);
-        drawIcon(c, ui::villagerIcon(vi), x, ry + 3, 46);
-        fonts.draw(c, x + 62, ry + 4, villagerName(vi), 21, theme::text, sel, 300);
-        fonts.draw(c, x + 62, ry + 29, v.home().type() ? areaName(v.home().stageId()) : "No home", 15, theme::dim, false, 300);
-        int bx2 = x + 400, bw = w - 400 - 150;
-        int maxF = std::max<int>(Villager::FriendshipTierMaximum, v.friendship());
-        progressBar(c, bx2, ry + 20, bw, 10, (float)v.friendship() / maxF, theme::pink);
-        fonts.draw(c, x + w - 8, ry + 12, std::to_string(v.friendship()) + " / " + std::to_string(Villager::FriendshipTierMaximum), 18,
-                   theme::dim, false, -1, Align::Right);
+    stepper(c, x, y, 300, resAreas_[resArea_] < 0 ? "All areas" : areaName(resAreas_[resArea_]));
+    searchField(c, x + 318, y, 300, resSearch_);
+    text(c, x + w, y + 21, std::to_string(resList_.size()) + " residents", 18, theme::dim, false, -1, Align::Right);
+    y += 54;
+    if (resList_.empty()) {
+        notice(c, x, y, w, "No residents match.");
+        return;
     }
-    if (resList_.empty()) fonts.draw(c, x, y + 20, "No residents match.", 20, theme::dim);
+    int rowH = 66, shown = std::min(7, (int)resList_.size());
+    card(c, x, y, w, shown * rowH + 8);
+    for (int i = 0; i < shown && resNav_.top + i < (int)resList_.size(); i++) {
+        int vi = resList_[resNav_.top + i];
+        Villager v = s.villager(vi);
+        int ry = y + 4 + i * rowH, cy = ry + rowH / 2;
+        bool hot = listRow(c, x, ry, w, rowH, i, resNav_.sel - resNav_.top, content_, 76);
+        Color sub = hot ? theme::onAccent : theme::dim;
+        drawIcon(c, ui::villagerIcon(vi), x + 16, cy - 22, 44, hot);
+        text(c, x + 76, cy - 12, villagerName(vi), 19, hot ? theme::onAccent : theme::text, true, 340);
+        text(c, x + 76, cy + 13, v.home().type() ? areaName(v.home().stageId()) : "No home", 15, sub, false, 340);
+        int maxF = std::max<int>(Villager::FriendshipTierMaximum, v.friendship());
+        progressBar(c, x + 440, cy - 4, 330, 8, (float)v.friendship() / maxF, theme::fillPink, hot);
+        text(c, x + w - 44, cy, std::to_string(v.friendship()) + " / " + std::to_string(Villager::FriendshipTierMaximum), 17, sub, false, -1, Align::Right);
+        chevron(c, x + w - 20, cy, hot);
+    }
+    scrollbar(c, x + w + 10, y + 12, shown * rowH - 16, resNav_.top, 7, (int)resList_.size());
 }
 
 // ------------------------------------------------------------------ Moves
@@ -1603,47 +1647,41 @@ void App::updateMoves(const Input& in) {
 
 void App::drawMoves(Canvas& c, ui::Rect r) {
     SaveFile& s = session_->common();
-    sectionTitle(*this, c, r, "Moves", "Ditto's transformation moves. Food boosts and Dive are unlocked per move.");
-    int x = r.x + 36, w = r.w - 72, y = r.y + 104;
+    int x = r.x, w = r.w, y = r.y;
     if (!s.hasAbilities()) {
-        fonts.draw(c, x, y + 20, "Moves need save version 2.0.1 or later.", 21, theme::dim);
+        sectionTitle(*this, c, r, "Moves", "Ditto's transformation moves");
+        notice(c, x, y, w, "Moves need save version 2.0.1 or later.");
         return;
     }
     auto ab = s.abilities();
     int learned = 0;
     for (int i : moveList_)
         if (ab.isSkillLearned(i)) learned++;
-    fonts.draw(c, x + w, y - 40, std::to_string(learned) + " of " + std::to_string(moveList_.size()) + " learned", 18, theme::dim, false, -1, Align::Right);
-    int rowH = 48;
-    for (int i = 0; i < 10 && moveNav_.top + i < (int)moveList_.size(); i++) {
-        int li = moveNav_.top + i;
-        int idx = moveList_[li];
-        int ry = y + i * rowH;
-        bool sel = li == moveNav_.sel;
-        rowBg(c, x - 8, ry, w + 16, rowH - 4, sel, content_);
-        drawIcon(c, ui::skillIcon(idx), x, ry + 2, 40);
+    sectionTitle(*this, c, r, "Moves",
+                 std::to_string(learned) + " of " + std::to_string(moveList_.size()) + " learned. Food boosts and Dive are unlocked per move.");
+    int rowH = 54, shown = std::min(10, (int)moveList_.size());
+    card(c, x, y, w, shown * rowH + 8);
+    for (int i = 0; i < shown && moveNav_.top + i < (int)moveList_.size(); i++) {
+        int idx = moveList_[moveNav_.top + i];
+        int ry = y + 4 + i * rowH, cy = ry + rowH / 2;
+        bool hot = listRow(c, x, ry, w, rowH, i, moveNav_.sel - moveNav_.top, content_, 72);
+        drawIcon(c, ui::skillIcon(idx), x + 16, cy - 20, 40, hot);
         bool on = ab.isSkillLearned(idx);
-        int nw = fonts.draw(c, x + 56, ry + 9, game::strings().skills[idx], 21, on ? theme::text : theme::dim, sel, 220);
-        if (on) fonts.draw(c, x + 56 + nw + 14, ry + 13, "used " + fmtInt(ab.skill(idx).uses()) + "x", 16, theme::faint);
-        int bx = x + w;
-        badge(c, bx, ry + 8, on ? "Learned" : "Not learned", on ? theme::accent.alpha(55) : Color(255, 255, 255, 18),
-              on ? theme::accent : theme::faint, Align::Right);
-        bx -= fonts.width(on ? "Learned" : "Not learned", 17, true) + 32;
+        int nw = text(c, x + 72, cy, game::strings().skills[idx], 19, hot ? theme::onAccent : on ? theme::text : theme::dim, on, 240);
+        if (on) text(c, x + 86 + nw, cy, "used " + fmtInt(ab.skill(idx).uses()) + "x", 16, hot ? theme::onAccent : theme::dim);
+        chevron(c, x + w - 20, cy, hot);
+        int bx = badge(c, x + w - 44, cy, on ? "Learned" : "Not learned", on ? theme::green : theme::dim, hot);
         if (PlayerAbilities::hasFoodBoost(idx)) {
             bool f = ab.isFoodBoostUnlocked(idx);
-            badge(c, bx, ry + 8, f ? "Food boost" : "No food boost", f ? theme::warn.alpha(55) : Color(255, 255, 255, 12),
-                  f ? theme::warn : theme::faint, Align::Right);
-            bx -= fonts.width(f ? "Food boost" : "No food boost", 17, true) + 32;
+            bx = badge(c, bx, cy, f ? "Food boost" : "No food boost", f ? theme::orange : theme::dim, hot);
         }
-        if (idx == 10) {
-            bool d = ab.diveUnlocked();
-            badge(c, bx, ry + 8, d ? "Dive" : "No Dive", d ? theme::accent2.alpha(55) : Color(255, 255, 255, 12), d ? theme::accent2 : theme::faint, Align::Right);
-        }
+        if (idx == 10) badge(c, bx, cy, ab.diveUnlocked() ? "Dive" : "No Dive", ab.diveUnlocked() ? theme::blue : theme::dim, hot);
         if (idx == 3) {
             bool d = ab.liquidAbsorptionUnlocked();
-            badge(c, bx, ry + 8, d ? "Absorption" : "No absorption", d ? theme::accent2.alpha(55) : Color(255, 255, 255, 12), d ? theme::accent2 : theme::faint, Align::Right);
+            badge(c, bx, cy, d ? "Absorption" : "No absorption", d ? theme::blue : theme::dim, hot);
         }
     }
+    scrollbar(c, x + w + 10, y + 12, shown * rowH - 16, moveNav_.top, 10, (int)moveList_.size());
 }
 
 // ------------------------------------------------------------------ Reactions
@@ -1681,34 +1719,49 @@ void App::updateReactions(const Input& in) {
 
 void App::drawReactions(Canvas& c, ui::Rect r) {
     SaveFile& s = session_->common();
-    sectionTitle(*this, c, r, "Reactions", "Emotes for Ditto. Learning one also places it on the reaction wheel if a slot is free.");
-    int x = r.x + 36, w = r.w - 72, y = r.y + 104;
+    int x = r.x, w = r.w, y = r.y;
     if (!s.hasAbilities()) {
-        fonts.draw(c, x, y + 20, "Reactions need save version 2.0.1 or later.", 21, theme::dim);
+        sectionTitle(*this, c, r, "Reactions", "Emotes for Ditto");
+        notice(c, x, y, w, "Reactions need save version 2.0.1 or later.");
         return;
     }
     auto ab = s.abilities();
     int learned = 0;
     for (int i : reactList_)
         if (ab.reaction(i).learned()) learned++;
-    fonts.draw(c, x + w, y - 40, std::to_string(learned) + " of " + std::to_string(reactList_.size()) + " learned", 18, theme::dim, false, -1, Align::Right);
+    sectionTitle(*this, c, r, "Reactions",
+                 std::to_string(learned) + " of " + std::to_string(reactList_.size()) + " learned. New ones join the wheel if a slot is free.");
     // two columns
-    int colW = (w - 20) / 2, rowH = 56;
+    int colW = (w - 16) / 2, rowH = 61;
     int perCol = 8;
     int first = (reactNav_.sel / (perCol * 2)) * perCol * 2;
-    for (int k = 0; k < perCol * 2 && first + k < (int)reactList_.size(); k++) {
-        int li = first + k;
-        int idx = reactList_[li];
-        int cx = x + (k / perCol) * (colW + 20), ry = y + (k % perCol) * rowH;
-        bool sel = li == reactNav_.sel;
-        rowBg(c, cx - 6, ry, colW + 12, rowH - 6, sel, content_);
-        drawIcon(c, ui::reactionIcon(idx), cx, ry + 2, 44);
-        bool on = ab.reaction(idx).learned();
-        fonts.draw(c, cx + 58, ry + 12, game::strings().reactions[idx], 20, on ? theme::text : theme::dim, sel, colW - 190);
-        c.circle(cx + colW - 18.0f, ry + 24.0f, 9, on ? theme::accent : Color(255, 255, 255, 30));
+    int onPage = std::min(perCol * 2, (int)reactList_.size() - first);
+    for (int col = 0; col < 2; col++) {
+        int n = std::clamp(onPage - col * perCol, 0, perCol);
+        int cx = x + col * (colW + 16);
+        if (n) card(c, cx, y, colW, n * rowH + 8);
+        for (int k = 0; k < n; k++) {
+            int idx = reactList_[first + col * perCol + k];
+            int ry = y + 4 + k * rowH, cy = ry + rowH / 2;
+            bool hot = listRow(c, cx, ry, colW, rowH, k, reactNav_.sel - first - col * perCol, content_, 76);
+            drawIcon(c, ui::reactionIcon(idx), cx + 16, cy - 22, 44, hot);
+            bool on = ab.reaction(idx).learned();
+            text(c, cx + 76, cy, game::strings().reactions[idx], 19, hot ? theme::onAccent : on ? theme::text : theme::dim, on, colW - 140);
+            check(c, cx + colW - 32, cy, on, hot);
+        }
     }
     int pages = ((int)reactList_.size() + perCol * 2 - 1) / (perCol * 2);
-    fonts.draw(c, x + w / 2, y + perCol * rowH + 4, "Page " + std::to_string(reactNav_.sel / (perCol * 2) + 1) + " of " + std::to_string(pages), 16, theme::faint, false, -1, Align::Center);
+    text(c, x + w / 2, y + perCol * rowH + 28, "Page " + std::to_string(reactNav_.sel / (perCol * 2) + 1) + " of " + std::to_string(pages), 16,
+         theme::dim, false, -1, Align::Center);
+}
+
+void App::check(Canvas& c, int cx, int cy, bool on, bool hot) {
+    if (!on) {
+        c.roundRectStroke(cx - 12, cy - 12, 24, 24, 12, 2, hot ? theme::onAccent : theme::faint);
+        return;
+    }
+    c.circle((float)cx, (float)cy, 12, hot ? theme::onAccent : theme::fillGreen);
+    text(c, cx, cy, "✓", 17, hot ? theme::accent : theme::onAccent, true, -1, Align::Center);
 }
 
 // ------------------------------------------------------------------ Catalogue
@@ -1778,63 +1831,65 @@ void App::updateCatalogue(const Input& in) {
 
 void App::drawCatalogue(Canvas& c, ui::Rect r) {
     SaveFile& s = session_->common();
-    if (sec_ == SecCollection)
-        sectionTitle(*this, c, r, "Collection", "Outfits, hairstyles, Human Records, Ancient Artifacts, Highlight Reel and photo extras.");
-    else
-        sectionTitle(*this, c, r, "Catalogue", "Register Pokédex entries, record habitats, learn crafting recipes and cooking.");
-    int x = r.x + 36, w = r.w - 72, y = r.y + 100;
+    if (sec_ == SecCollection) sectionTitle(*this, c, r, "Collection", "Outfits, records, artifacts, Highlight Reel and photo extras");
+    else sectionTitle(*this, c, r, "Catalogue", "Pokédex entries, habitats, crafting recipes and cooking");
+    int x = r.x, w = r.w, y = r.y;
     if (!s.hasCatalogue()) {
-        fonts.draw(c, x, y + 20, "This section needs save version 2.0.1 or later.", 21, theme::dim);
+        notice(c, x, y, w, "This section needs save version 2.0.1 or later.");
         return;
     }
     auto type = (CatalogueType)catType();
     auto cat = s.catalogue();
-    // Tabs
-    int tx = x;
-    buttonGlyph(c, tx + 14, y + 20, "L");
-    tx += 36;
-    for (int t = catFirst(); t < catFirst() + catTabs(); t++) {
+    // Tabs: one segmented control, spare width shared out evenly
+    buttonGlyph(c, x + 13, y + 21, "L");
+    buttonGlyph(c, x + w - 13, y + 21, "R");
+    int sx = x + 36, sw = w - 72, used = 0, n = catTabs();
+    c.roundRect(sx, y, sw, 42, 13, theme::fill);
+    for (int t = catFirst(); t < catFirst() + n; t++) used += fonts.width(catalogueinfo::title((CatalogueType)t), 17, true);
+    int tx = sx + 3, spare = sw - 6 - used;
+    for (int k = 0; k < n; k++) {
+        int t = catFirst() + k;
         std::string name = catalogueinfo::title((CatalogueType)t);
-        int tw = fonts.width(name, 19, true) + (sec_ == SecCollection ? 24 : 36);
+        int tw = fonts.width(name, 17, true) + spare * (k + 1) / n - spare * k / n;
         bool on = t == catType();
-        c.roundRect(tx, y, tw, 40, 20, on ? theme::accent : theme::panel);
-        fonts.draw(c, tx + tw / 2, y + 9, name, 19, on ? theme::bg : theme::dim, true, -1, Align::Center);
-        tx += tw + (sec_ == SecCollection ? 4 : 8);
+        if (on) {
+            c.shadow(tx, y + 4, tw, 36, 10, 5, Color(0, 0, 0, 40));
+            c.roundRect(tx, y + 3, tw, 36, 10, theme::thumb);
+        }
+        text(c, tx + tw / 2, y + 21, name, 17, theme::text, on, -1, Align::Center);
+        tx += tw;
     }
-    buttonGlyph(c, tx + 14, y + 20, "R");
-    // Progress for this tab
+    y += 54;
     auto& all = cat.entries(type);
     int done = cat.count(type);
-    fonts.draw(c, x + w, y + 64, std::to_string(done) + " / " + std::to_string(all.size()) + " " + lower(catalogueinfo::status(type, 2)), 18, theme::dim, false, -1, Align::Right);
+    searchField(c, x, y, 300, catSearch_[catType()]);
+    progressBar(c, x + 322, y + 17, w - 322 - 260, 8, all.empty() ? 0 : (float)done / all.size(), theme::fillGreen);
+    text(c, x + w, y + 21, std::to_string(done) + " of " + std::to_string(all.size()) + " " + lower(catalogueinfo::status(type, 2)), 18, theme::dim, false,
+         240, Align::Right);
     y += 54;
-    // Search bar
-    c.roundRect(x, y, 360, 38, 19, theme::panel);
-    buttonGlyph(c, x + 22, y + 19, "Y");
-    fonts.draw(c, x + 44, y + 8, catSearch_[catType()].empty() ? "Search" : catSearch_[catType()], 18,
-               catSearch_[catType()].empty() ? theme::faint : theme::text, false, 290);
-    progressBar(c, x + 380, y + 14, w - 380 - 260, 10, all.empty() ? 0 : (float)done / all.size(), theme::accent);
-    y += 50;
+    if (catList_.empty()) {
+        notice(c, x, y, w, "Nothing matches.");
+        return;
+    }
     ListNav& nav = catNav_[catType()];
-    int rowH = 54;
-    for (int i = 0; i < 7 && nav.top + i < (int)catList_.size(); i++) {
-        int li = nav.top + i;
-        auto& e = catList_[li];
-        int ry = y + i * rowH;
-        bool sel = li == nav.sel;
-        rowBg(c, x - 8, ry, w + 16, rowH - 6, sel, content_);
+    int rowH = 60, shown = std::min(7, (int)catList_.size());
+    card(c, x, y, w, shown * rowH + 8);
+    for (int i = 0; i < shown && nav.top + i < (int)catList_.size(); i++) {
+        auto& e = catList_[nav.top + i];
+        int ry = y + 4 + i * rowH, cy = ry + rowH / 2;
+        bool hot = listRow(c, x, ry, w, rowH, i, nav.sel - nav.top, content_, 76);
         const ui::Image* icon = nullptr;
         if (type == CatalogueType::Outfits || type == CatalogueType::Hairstyles) icon = ui::wardrobeIcon(e.value);
         else if (int item = catalogueinfo::item(type, e.value)) icon = ui::itemIcon(item);
         else if (type == CatalogueType::Pokedex) icon = ui::villagerIcon(catalogueinfo::resident(e.value));
-        drawIcon(c, icon, x, ry + 2, 44);
-        fonts.draw(c, x + 60, ry + 11, e.text, 20, theme::text, sel, w - 330);
-        fonts.draw(c, x + w - 200, ry + 13, "#" + pad4(e.value), 16, theme::faint, false, -1, Align::Right);
+        drawIcon(c, icon, x + 16, cy - 22, 44, hot);
         int st = cat.state(type, e.value);
-        Color bg = st == 2 ? theme::accent.alpha(55) : st == 1 ? theme::warn.alpha(50) : Color(255, 255, 255, 14);
-        Color fg = st == 2 ? theme::accent : st == 1 ? theme::warn : theme::faint;
-        badge(c, x + w, ry + 10, catalogueinfo::status(type, st), bg, fg, Align::Right);
+        text(c, x + 76, cy, e.text, 19, hot ? theme::onAccent : theme::text, hot, w - 400);
+        text(c, x + w - 230, cy, "#" + pad4(e.value), 16, hot ? theme::onAccent : theme::dim, false, -1, Align::Right);
+        text(c, x + w - 58, cy, catalogueinfo::status(type, st), 17, hot ? theme::onAccent : st == 1 ? theme::orange : theme::dim, false, 150, Align::Right);
+        check(c, x + w - 32, cy, st == 2, hot);
     }
-    if (catList_.empty()) fonts.draw(c, x, y + 20, "Nothing matches.", 20, theme::dim);
+    scrollbar(c, x + w + 10, y + 12, shown * rowH - 16, nav.top, 7, (int)catList_.size());
 }
 
 // ------------------------------------------------------------------ Quests
@@ -1957,44 +2012,44 @@ void App::updateQuests(const Input& in) {
 
 void App::drawQuests(Canvas& c, ui::Rect r) {
     SaveFile& s = session_->common();
-    sectionTitle(*this, c, r, "Quests", "See where every quest stands, and finish one that is stuck.");
-    int x = r.x + 36, w = r.w - 72, y = r.y + 96;
+    sectionTitle(*this, c, r, "Quests", "See where every quest stands, and finish one that is stuck");
+    int x = r.x, w = r.w, y = r.y;
     if (!s.hasQuests()) {
-        fonts.draw(c, x, y + 20, "Quests need save version 2.0.1 or later.", 21, theme::dim);
+        notice(c, x, y, w, "Quests need save version 2.0.1 or later.");
         return;
     }
-    c.roundRect(x, y, w, 40, 12, theme::warn.alpha(40));
-    fonts.draw(c, x + 18, y + 9, "Proceed with caution: back up your save before proceeding. Only edit stuck quests.", 17,
-               theme::warn, true, w - 36);
+    c.roundRect(x, y, w, 40, 14, theme::orange.alpha(34));
+    text(c, x + 20, y + 20, "Proceed with caution: back up your save before proceeding. Only edit stuck quests.", 17, theme::orange, true, w - 40);
+    y += 50;
+    stepper(c, x, y, 330, questArea_ ? questinfo::areaName(questArea_ - 1) : "All areas");
+    c.roundRect(x + 346, y, 190, 42, 21, theme::fill);
+    buttonGlyph(c, x + 368, y + 21, "X");
+    text(c, x + 392, y + 21, kQuestFilters[questFilter_].name, 18, theme::text, true, 130);
+    searchField(c, x + 550, y, 230, questSearch_);
+    text(c, x + w, y + 21, std::to_string(questList_.size()) + " quests", 18, theme::dim, false, -1, Align::Right);
     y += 52;
-    c.roundRect(x, y, 330, 40, 20, theme::panel);
-    buttonGlyph(c, x + 24, y + 20, "L");
-    fonts.draw(c, x + 165, y + 9, questArea_ ? questinfo::areaName(questArea_ - 1) : "All areas", 18, theme::text, true, 240, Align::Center);
-    buttonGlyph(c, x + 306, y + 20, "R");
-    c.roundRect(x + 342, y, 190, 40, 20, theme::panel);
-    buttonGlyph(c, x + 366, y + 20, "X");
-    fonts.draw(c, x + 390, y + 9, kQuestFilters[questFilter_].name, 18, theme::text, true, 130);
-    c.roundRect(x + 544, y, 230, 40, 20, theme::panel);
-    buttonGlyph(c, x + 568, y + 20, "Y");
-    fonts.draw(c, x + 592, y + 9, questSearch_.empty() ? "Search" : questSearch_, 18, questSearch_.empty() ? theme::faint : theme::text, false, 170);
-    fonts.draw(c, x + w, y + 10, std::to_string(questList_.size()) + " quests", 18, theme::dim, false, -1, Align::Right);
-    y += 52;
-    int rowH = 62;
-    for (int i = 0; i < 6 && questNav_.top + i < (int)questList_.size(); i++) {
-        int li = questNav_.top + i, id = questList_[li];
-        int ry = y + i * rowH;
-        bool sel = li == questNav_.sel;
-        auto& q = *questinfo::find(id);
-        rowBg(c, x - 8, ry, w + 16, rowH - 6, sel, content_);
-        fonts.draw(c, x + 8, ry + 17, pad4(id), 17, theme::faint);
-        fonts.draw(c, x + 70, ry + 5, questinfo::title(id), 20, q.title.empty() ? theme::dim : theme::text, sel, w - 240);
-        std::string gives = questSummary(q);
-        fonts.draw(c, x + 70, ry + 31, questinfo::areaName(questinfo::area(id)) + (gives.empty() ? "" : "  ·  " + gives), 15, theme::dim, false, w - 240);
-        int st = s.questState(id);
-        Color col = st == (int)QuestState::Done ? theme::accent : st == (int)QuestState::InProgress || st == (int)QuestState::Unlocked ? theme::warn : theme::faint;
-        badge(c, x + w, ry + 14, questinfo::stateName(st), col.alpha(50), col, Align::Right);
+    if (questList_.empty()) {
+        notice(c, x, y, w, "No quests match.");
+        return;
     }
-    if (questList_.empty()) fonts.draw(c, x, y + 20, "No quests match.", 20, theme::dim);
+    int rowH = 71, shown = std::min(6, (int)questList_.size());
+    card(c, x, y, w, shown * rowH + 8);
+    for (int i = 0; i < shown && questNav_.top + i < (int)questList_.size(); i++) {
+        int id = questList_[questNav_.top + i];
+        int ry = y + 4 + i * rowH, cy = ry + rowH / 2;
+        auto& q = *questinfo::find(id);
+        bool hot = listRow(c, x, ry, w, rowH, i, questNav_.sel - questNav_.top, content_, 76);
+        Color sub = hot ? theme::onAccent : theme::dim;
+        text(c, x + 20, cy, pad4(id), 16, sub);
+        text(c, x + 76, cy - 12, questinfo::title(id), 19, hot ? theme::onAccent : q.title.empty() ? theme::dim : theme::text, true, w - 270);
+        std::string gives = questSummary(q);
+        text(c, x + 76, cy + 14, questinfo::areaName(questinfo::area(id)) + (gives.empty() ? "" : "  ·  " + gives), 15, sub, false, w - 270);
+        int st = s.questState(id);
+        Color col = st == (int)QuestState::Done ? theme::green : st == (int)QuestState::InProgress || st == (int)QuestState::Unlocked ? theme::orange : theme::dim;
+        chevron(c, x + w - 20, cy, hot);
+        badge(c, x + w - 44, cy, questinfo::stateName(st), col, hot);
+    }
+    scrollbar(c, x + w + 10, y + 12, shown * rowH - 16, questNav_.top, 6, (int)questList_.size());
 }
 
 // ------------------------------------------------------------------ Flags
@@ -2036,32 +2091,33 @@ void App::updateFlags(const Input& in) {
 void App::drawFlags(Canvas& c, ui::Rect r) {
     SaveFile& s = session_->common();
     sectionTitle(*this, c, r, "Flags", "Feature and progress switches. Change these with care; keep a backup.");
-    int x = r.x + 36, w = r.w - 72, y = r.y + 100;
+    int x = r.x, w = r.w, y = r.y;
     if (!s.hasFlags()) {
-        fonts.draw(c, x, y + 20, "Flags need save version 2.0.1 or later.", 21, theme::dim);
+        notice(c, x, y, w, "Flags need save version 2.0.1 or later.");
         return;
     }
-    c.roundRect(x, y, 300, 38, 19, theme::panel);
-    buttonGlyph(c, x + 22, y + 19, "Y");
-    fonts.draw(c, x + 44, y + 8, flagSearch_.empty() ? "Search" : flagSearch_, 18, flagSearch_.empty() ? theme::faint : theme::text, false, 240);
-    badge(c, x + 316, y + 5, flagKnown_ ? "Known flags" : "All 249 flags", theme::panel2, theme::dim);
-    fonts.draw(c, x + w, y + 9, std::to_string(flagList_.size()) + " shown", 18, theme::dim, false, -1, Align::Right);
-    y += 52;
-    auto f = s.flags();
-    int rowH = 56;
-    for (int i = 0; i < 7 && flagNav_.top + i < (int)flagList_.size(); i++) {
-        int li = flagNav_.top + i;
-        int id = flagList_[li];
-        int ry = y + i * rowH;
-        bool sel = li == flagNav_.sel;
-        rowBg(c, x - 8, ry, w + 16, rowH - 6, sel, content_);
-        fonts.draw(c, x + 8, ry + 13, pad4(id).substr(1), 18, theme::faint);
-        fonts.draw(c, x + 70, ry + 12, FunctionFlags::name(id), 20, FunctionFlags::isKnown(id) ? theme::text : theme::dim, sel, w - 200);
-        bool on = f.get(id);
-        int tx = x + w - 64;
-        c.roundRect(tx, ry + 10, 56, 30, 15, on ? theme::accent : theme::line);
-        c.circle(on ? tx + 41.0f : tx + 15.0f, ry + 25.0f, 11, theme::text);
+    searchField(c, x, y, 300, flagSearch_);
+    c.roundRect(x + 314, y, 190, 42, 21, theme::fill);
+    buttonGlyph(c, x + 336, y + 21, "X");
+    text(c, x + 360, y + 21, flagKnown_ ? "Known flags" : "All 249 flags", 18, theme::text, true, 136);
+    text(c, x + w, y + 21, std::to_string(flagList_.size()) + " shown", 18, theme::dim, false, -1, Align::Right);
+    y += 54;
+    if (flagList_.empty()) {
+        notice(c, x, y, w, "No flags match.");
+        return;
     }
+    auto f = s.flags();
+    int rowH = 62, shown = std::min(7, (int)flagList_.size());
+    card(c, x, y, w, shown * rowH + 8);
+    for (int i = 0; i < shown && flagNav_.top + i < (int)flagList_.size(); i++) {
+        int id = flagList_[flagNav_.top + i];
+        int ry = y + 4 + i * rowH, cy = ry + rowH / 2;
+        bool hot = listRow(c, x, ry, w, rowH, i, flagNav_.sel - flagNav_.top, content_, 72);
+        text(c, x + 20, cy, pad4(id).substr(1), 17, hot ? theme::onAccent : theme::dim);
+        text(c, x + 72, cy, FunctionFlags::name(id), 19, hot ? theme::onAccent : FunctionFlags::isKnown(id) ? theme::text : theme::dim, hot, w - 180);
+        toggle(c, x + w - 20, cy, f.get(id), hot);
+    }
+    scrollbar(c, x + w + 10, y + 12, shown * rowH - 16, flagNav_.top, 7, (int)flagList_.size());
 }
 
 // ------------------------------------------------------------------ Save & backups
@@ -2212,59 +2268,54 @@ void App::updateSave(const Input& in) {
 }
 
 void App::drawSave(Canvas& c, ui::Rect r) {
-    sectionTitle(*this, c, r, "Save & Backups", "Nothing reaches the console until you write. Every write and restore makes a backup first.");
-    int x = r.x + 36, w = r.w - 72, y = r.y + 104;
+    sectionTitle(*this, c, r, "Save & Backups", "Nothing reaches the save until you write. A backup is always made first.");
+    int x = r.x, w = r.w, y = r.y, rowH = 60;
     bool edited = session_->isEdited();
     struct Act {
         std::string title, sub;
-        Color col;
+        bool enabled;
     };
     Act acts[3] = {
         {current_.kind == SaveSource::Console ? "Write to console" : current_.kind == SaveSource::Zip ? "Write to zip" : "Write to folder",
-         edited ? "Backs up first, then replaces G00/CMNDAT.BIN" : "No unsaved changes", edited ? theme::accent : theme::faint},
-        {"Back up now", "Copies the whole save to the SD card", theme::accent2},
-        {"Revert all changes", edited ? "Go back to the save as loaded" : "Nothing to revert", edited ? theme::warn : theme::faint},
+         edited ? "Backs up first, then replaces G00/CMNDAT.BIN" : "No unsaved changes", edited},
+        {"Back up now", "Copies the whole save to the SD card", true},
+        {"Revert all changes", edited ? "Go back to the save as loaded" : "Nothing to revert", edited},
     };
-    int cw = (w - 32) / 3;
+    int focus = content_ ? saveNav_.sel : -2;
+    card(c, x, y, w, 3 * rowH + 8);
     for (int i = 0; i < 3; i++) {
-        int cx = x + i * (cw + 16);
-        bool sel = content_ && saveNav_.sel == i;
-        c.roundRect(cx, y, cw, 104, 16, theme::panel);
-        rowBg(c, cx, y, cw, 104, sel, true);
-        c.roundRect(cx + 20, y + 22, 10, 60, 5, acts[i].col);
-        fonts.draw(c, cx + 46, y + 20, acts[i].title, 20, theme::text, true, cw - 64);
-        auto lines = fonts.wrap(acts[i].sub, 16, cw - 66);
-        for (size_t k = 0; k < lines.size() && k < 2; k++) fonts.draw(c, cx + 46, y + 52 + (int)k * 22, lines[k], 16, theme::dim);
+        int ry = y + 4 + i * rowH, cy = ry + rowH / 2;
+        bool hot = listRow(c, x, ry, w, rowH, i, focus, true, 20);
+        Color col = hot ? theme::onAccent : !acts[i].enabled ? theme::dim : i == 2 ? theme::red : theme::blue;
+        text(c, x + 20, cy, acts[i].title, 19, col, hot);
+        text(c, x + w - 20, cy, acts[i].sub, 17, hot ? theme::onAccent : theme::dim, false, w - 280, Align::Right);
     }
-    y += 130;
-    fonts.draw(c, x, y, "Backups for this save", 22, theme::text, true);
-    std::string where = fsutil::join(platform.backupBase(), current_.key);
-    fonts.draw(c, x + w, y + 4, where, 15, theme::faint, false, w - 300, Align::Right);
-    y += 42;
+    y += 3 * rowH + 8 + 34;
+    text(c, x + 4, y, "Backups for this save", 22, theme::text, true);
+    text(c, x + w - 4, y, fsutil::join(platform.backupBase(), current_.key), 15, theme::dim, false, w - 280, Align::Right);
+    y += 26;
     if (backups_.empty()) {
-        panel(c, x, y, w, 80);
-        fonts.draw(c, x + 24, y + 26, "No backups yet. One is made automatically the first time you write.", 19, theme::dim);
+        notice(c, x, y, w, "No backups yet. One is made automatically the first time you write.");
         return;
     }
-    int rows = 5, rowH = 52;
-    int sel = saveNav_.sel - 3;
+    int rows = std::min(5, (int)backups_.size());
+    rowH = 54;
+    int sel = focus - 3;
     int top = sel >= rows ? sel - rows + 1 : 0;
+    card(c, x, y, w, rows * rowH + 8);
     for (int i = 0; i < rows && top + i < (int)backups_.size(); i++) {
         auto& b = backups_[top + i];
-        int ry = y + i * rowH;
-        bool s = content_ && top + i == sel;
-        c.roundRect(x, ry, w, rowH - 6, 12, theme::panel);
-        rowBg(c, x, ry, w, rowH - 6, s, true);
-        std::string label = b.name;
+        int ry = y + 4 + i * rowH, cy = ry + rowH / 2;
+        bool hot = listRow(c, x, ry, w, rowH, i, sel >= 0 ? sel - top : -2, true, 20);
         std::string kind = "Before write";
-        if (label.find("_before-restore") != std::string::npos) kind = "Before restore";
-        else if (label.find("_manual") != std::string::npos) kind = "Manual";
-        fonts.draw(c, x + 20, ry + 11, label.substr(0, 19), 20, theme::text, s);
-        badge(c, x + 300, ry + 9, kind, Color(255, 255, 255, 16), theme::dim);
-        fonts.draw(c, x + w - 20, ry + 12, fmtSize(b.size), 18, theme::dim, false, -1, Align::Right);
+        if (b.name.find("_before-restore") != std::string::npos) kind = "Before restore";
+        else if (b.name.find("_manual") != std::string::npos) kind = "Manual";
+        text(c, x + 20, cy, b.name.substr(0, 19), 19, hot ? theme::onAccent : theme::text, hot);
+        text(c, x + 300, cy, kind, 17, hot ? theme::onAccent : theme::dim);
+        chevron(c, x + w - 20, cy, hot);
+        text(c, x + w - 42, cy, fmtSize(b.size), 17, hot ? theme::onAccent : theme::dim, false, -1, Align::Right);
     }
-    if ((int)backups_.size() > rows)
-        fonts.draw(c, x, y + rows * rowH + 2, std::to_string(backups_.size()) + " backups", 16, theme::faint);
+    scrollbar(c, x + w + 10, y + 12, rows * rowH - 16, top, rows, (int)backups_.size());
 }
 
 }  // namespace app

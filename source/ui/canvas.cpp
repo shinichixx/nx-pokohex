@@ -120,6 +120,19 @@ void Canvas::roundRectStroke(int x, int y, int w, int h, float r, float t, Color
     }
 }
 
+void Canvas::shadow(int x, int y, int w, int h, float r, int blur, Color c) {
+    Rect rr = intersect({x - blur, y - blur, w + 2 * blur, h + 2 * blur}, clip_);
+    int in = (int)r;  // the middle is covered by whatever casts the shadow
+    for (int yy = rr.y; yy < rr.y + rr.h; yy++)
+        for (int xx = rr.x; xx < rr.x + rr.w; xx++) {
+            if (yy >= y + in && yy < y + h - in && xx == x + in && w > 2 * in) xx = x + w - in;
+            if (xx >= rr.x + rr.w) break;
+            float d = rrDist(xx + 0.5f, yy + 0.5f, (float)x, (float)y, (float)w, (float)h, r);
+            float t = std::clamp(1.0f - d / blur, 0.0f, 1.0f);
+            blend(xx, yy, c, (int)(t * t * 255));
+        }
+}
+
 void Canvas::circle(float cx, float cy, float r, Color c) {
     int x0 = (int)std::floor(cx - r - 1), x1 = (int)std::ceil(cx + r + 1);
     int y0 = (int)std::floor(cy - r - 1), y1 = (int)std::ceil(cy + r + 1);
