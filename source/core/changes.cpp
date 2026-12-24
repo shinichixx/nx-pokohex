@@ -1,4 +1,5 @@
 // Readable list of the edits in a save, shown before writing.
+#include <algorithm>
 #include <cctype>
 
 #include "save.h"
@@ -27,7 +28,21 @@ std::vector<std::string> describeChanges(SaveFile& a, SaveFile& b) {
     if (a.playerName() != b.playerName()) out.push_back("Player name: " + a.playerName() + arrow + b.playerName());
     number("Life Coins", a.lifeCoins(), b.lifeCoins());
 
+    // Sorting touches most slots without changing what is in the bag; say that in one line.
+    std::vector<uint64_t> had, has;
+    int slots = 0;
     for (int i = 0; i < a.inventoryCount(); i++) {
+        Item x = a.item(i), y = b.item(i);
+        had.push_back((uint64_t)x.rawValue() << 8 | x.count());
+        has.push_back((uint64_t)y.rawValue() << 8 | y.count());
+        slots += had.back() != has.back();
+    }
+    std::sort(had.begin(), had.end());
+    std::sort(has.begin(), has.end());
+    bool onlyMoved = slots > 2 && had == has;
+    if (onlyMoved) out.push_back("Bag rearranged, " + std::to_string(slots) + " slots");
+
+    for (int i = 0; i < a.inventoryCount() && !onlyMoved; i++) {
         Item x = a.item(i), y = b.item(i);
         if (x.rawValue() == y.rawValue() && x.count() == y.count()) continue;
         bool bar = i >= SaveLayout::MainInventoryCount;
@@ -40,6 +55,8 @@ std::vector<std::string> describeChanges(SaveFile& a, SaveFile& b) {
         if (y.isEmpty()) continue;
         std::string who = nameAt(text.villagers, i, "Resident");
         number(who + " friendship", x.friendship(), y.friendship());
+        number(who + " thank points", x.thankPoints(), y.thankPoints());
+        number(who + " gift level", x.receivedPresentLevel(), y.receivedPresentLevel());
         if (x.nameConversationFinished() != y.nameConversationFinished())
             out.push_back(who + ": name conversation " + (y.nameConversationFinished() ? "finished" : "not finished"));
         if (!a.hasAccessories()) continue;
@@ -53,28 +70,40 @@ std::vector<std::string> describeChanges(SaveFile& a, SaveFile& b) {
     if (a.hasAbilities()) {
         auto x = a.abilities(), y = b.abilities();
         for (int i = 0; i < PlayerAbilities::SkillCount; i++)
-            if (Skill::isPublic(i) && !x.isSkillLearned(i) && y.isSkillLearned(i))
-                out.push_back("Move learned: " + nameAt(text.skills, i, "Move"));
+            if (Skill::isPublic(i) && x.isSkillLearned(i) != y.isSkillLearned(i))
+                out.push_back(std::string("Move ") + (y.isSkillLearned(i) ? "learned" : "forgotten") + ": " + nameAt(text.skills, i, "Move"));
         for (int i = 1; i < a.layout().reactionCount; i++)
             if (x.reaction(i).learned() != y.reaction(i).learned())
-                out.push_back("Reaction learned: " + nameAt(text.reactions, i, "Reaction"));
+                out.push_back(std::string("Reaction ") + (y.reaction(i).learned() ? "learned" : "forgotten") + ": " + nameAt(text.reactions, i, "Reaction"));
+        auto wheel = [&](const char* what, int count, auto slot, const std::vector<std::string>& names) {
+            for (int i = 0; i < count; i++) {
+                int from = slot(x, i), to = slot(y, i);
+                auto name = [&](int v) { return v == 0 ? std::string("empty") : nameAt(names, v, "Number"); };
+                if (from != to) out.push_back(std::string(what) + " " + std::to_string(i + 1) + ": " + name(from) + arrow + name(to));
+            }
+        };
+        wheel("Move wheel slot", PlayerAbilities::SkillWheelCount, [](PlayerAbilities& p, int i) { return p.skillSlot(i); }, text.skills);
+        wheel("Reaction wheel slot", PlayerAbilities::ReactionWheelCount, [](PlayerAbilities& p, int i) { return p.reactionSlot(i); },
+              text.reactions);
     }
 
     if (a.hasCatalogue()) {
         auto x = a.catalogue(), y = b.catalogue();
         for (int t = 0; t < kCatalogueTypeCount; t++) {
             auto type = (CatalogueType)t;
-            std::string names;
-            int changed = 0;
-            for (auto& e : y.entries(type)) {
-                if (x.state(type, e.value) == y.state(type, e.value)) continue;
-                if (++changed <= 3) names += (changed > 1 ? ", " : "") + e.text;
+            for (int state = 2; state >= 0; state--) {
+                std::string names;
+                int changed = 0;
+                for (auto& e : y.entries(type)) {
+                    if (y.state(type, e.value) != state || x.state(type, e.value) == state) continue;
+                    if (++changed <= 3) names += (changed > 1 ? ", " : "") + e.text;
+                }
+                if (changed == 0) continue;
+                if (changed > 3) names += " and " + std::to_string(changed - 3) + " more";
+                std::string status = catalogueinfo::status(type, state);
+                status[0] = (char)std::tolower((unsigned char)status[0]);
+                out.push_back(std::string(catalogueinfo::title(type)) + ", now " + status + ": " + names);
             }
-            if (changed == 0) continue;
-            if (changed > 3) names += " and " + std::to_string(changed - 3) + " more";
-            std::string status = catalogueinfo::status(type, 2);
-            status[0] = (char)std::tolower((unsigned char)status[0]);
-            out.push_back(std::string(catalogueinfo::title(type)) + ", now " + status + ": " + names);
         }
     }
 

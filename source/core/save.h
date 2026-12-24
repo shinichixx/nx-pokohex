@@ -127,10 +127,14 @@ class Villager {
     uint16_t friendship() const { return rd16(d_ + 0x11); }
     void setFriendship(uint16_t v) { wr16(d_ + 0x11, v); }
     uint16_t thankPoints() const { return rd16(d_ + 0x13); }
+    void setThankPoints(uint16_t v) { wr16(d_ + 0x13, v); }
     uint8_t receivedPresentLevel() const { return d_[0x15]; }
+    void setReceivedPresentLevel(uint8_t v) { d_[0x15] = v; }
     bool waitingForPresent() const { return d_[0x16] != 0; }
     bool nameConversationFinished() const { return d_[0xC4] != 0; }
     void setNameConversationFinished(bool v) { d_[0xC4] = v ? 1 : 0; }
+    std::string metDate() const;  // "14 November 2026", "" when the save has none (there from the start)
+    int metAfterMinutes() const;  // play time when they joined, -1 when unknown
 
    private:
     int index_;
@@ -158,6 +162,7 @@ struct Skill {
     uint32_t uses() const { return rd32(raw); }
     bool learned() const { return (raw[4] & 1) != 0; }
     void learn() { raw[4] |= 1; }
+    void forget() { raw[4] &= 0xFE; }
     static bool isPublic(int i) { return (i >= 1 && i <= 6) || (i >= 10 && i <= 13); }
     static bool canUseWheel(int i) { return (i >= 1 && i <= 6) || i == 12 || i == 13; }
 };
@@ -166,6 +171,7 @@ struct Reaction {
     uint8_t* raw;
     bool learned() const { return (raw[0] & 1) != 0; }
     void learn() { raw[0] |= 1; }
+    void forget() { raw[0] &= 0xFE; }
     static bool isPublic(int index);
 };
 
@@ -190,9 +196,14 @@ class PlayerAbilities {
     void unlockDive();
     bool liquidAbsorptionUnlocked() const { return (ff_[6] & 64) != 0; }
     void unlockLiquidAbsorption();
+    void lockFoodBoost(int index);
+    void lockDive();  // also Surf's food boost, which needs it
+    void lockLiquidAbsorption() { ff_[6] &= (uint8_t)~64; }
     bool isSkillLearned(int index) const;
     void learnSkill(int index);
     void learnReaction(int index);
+    void forgetSkill(int index);  // also off the wheel, with its food boost and other extras
+    void forgetReaction(int index);
     uint8_t skillSlot(int slot) const;
     uint8_t reactionSlot(int slot) const;
     void setSkillSlot(int slot, uint8_t index);
@@ -243,6 +254,12 @@ class Catalogue {
     bool canUnlock(CatalogueType type, int index, bool partial = false) const;
     void unlock(CatalogueType type, int index, bool partial = false);
     int unlockAll(CatalogueType type);  // returns number changed
+    // Only the lists where taking an entry back is known to be a plain reset.
+    static bool canLock(CatalogueType type) {
+        return type == CatalogueType::Pokedex || type == CatalogueType::Habitats || type == CatalogueType::Outfits ||
+               type == CatalogueType::Hairstyles;
+    }
+    void lock(CatalogueType type, int index);
 
    private:
     void unlockIds(CatalogueType type, const std::vector<int>& ids, bool partial);
@@ -250,6 +267,9 @@ class Catalogue {
     // habitat is discovered; do the same after unlocking either side.
     void revealHabitatPokemon(CatalogueType changed, const std::vector<int>& ids);
     uint8_t* flagByte(CatalogueType type, int index) const;  // the plain one-byte-per-entry tables
+    // One record per creature right before the habitat table: two equal bitmaps of habitat numbers and a flag.
+    static constexpr int CreatureCount = 1024, HintSize = 0x81, HintBitmapSize = 64;
+    uint8_t* hint(int creature, int habitat) const { return hab_ - (CreatureCount - creature) * HintSize + (habitat >> 3); }
     const SaveLayout& L_;
     uint8_t *d_, *dex_, *hab_, *rec_, *cook_;
 };
