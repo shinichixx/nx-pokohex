@@ -296,8 +296,10 @@ int main(int, char**) {
         {HidNpadButton_Plus, BtnPlus, false},    {HidNpadButton_Minus, BtnMinus, false},
         {HidNpadButton_AnyUp, BtnUp, true},      {HidNpadButton_AnyDown, BtnDown, true},
         {HidNpadButton_AnyLeft, BtnLeft, true},  {HidNpadButton_AnyRight, BtnRight, true},
+        {HidNpadButton_StickL, BtnLS, false},    {HidNpadButton_StickR, BtnRS, false},
     };
-    int heldFrames[14] = {0};
+    constexpr int kMapped = sizeof map / sizeof *map;
+    int heldFrames[kMapped] = {0};
 
     int themeFrames = 0;
     plat.present();
@@ -306,7 +308,7 @@ int main(int, char**) {
         u64 down = padGetButtonsDown(&pad);
         u64 held = padGetButtons(&pad);
         Input in;
-        for (int i = 0; i < 14; i++) {
+        for (int i = 0; i < kMapped; i++) {
             if (down & map[i].nx) {
                 in.pressed |= map[i].btn;
                 heldFrames[i] = 1;

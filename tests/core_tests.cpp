@@ -588,7 +588,7 @@ static void testBagTools() {
     CHECK(s.item(0).isEmpty() && s.item(129).itemId() == moved);
     CHECK(throws([&] { swapSlots(s, 0, 130); }));
 
-    std::string text = exportBag(start);
+    std::string text = exportBag(start, "saved today");
     CHECK(countBag(text) == 4);
     CHECK(importBag(s, text) == 0);
     auto bag = [](SaveFile& f) {
@@ -617,35 +617,35 @@ static void testEditHistory() {
     auto s = emptySave(SaveLayout::Version600);
     EditHistory h;
     h.reset(s);
-    CHECK(!h.record(s, "nothing") && !h.canUndo() && h.undo(s).empty() && h.redo(s).empty());
+    CHECK(!h.record(s) && !h.canUndo() && !h.undo(s) && !h.redo(s));
     auto a = s.data();
     s.setLifeCoins(5);
-    CHECK(h.record(s, "Life Coins"));
+    CHECK(h.record(s));
     auto b = s.data();
     s.catalogue().unlockAll(CatalogueType::Pokedex);
     s.catalogue().unlockAll(CatalogueType::Habitats);
-    CHECK(h.record(s, "Unlock"));
+    CHECK(h.record(s));
     auto c = s.data();
-    CHECK(h.undo(s) == "Unlock" && s.data() == b);
-    CHECK(h.undo(s) == "Life Coins" && s.data() == a && !h.canUndo() && !s.isEdited());
-    CHECK(h.redo(s) == "Life Coins" && s.data() == b);
-    CHECK(h.redo(s) == "Unlock" && s.data() == c && !h.canRedo());
+    CHECK(h.undo(s) && s.data() == b);
+    CHECK(h.undo(s) && s.data() == a && !h.canUndo() && !s.isEdited());
+    CHECK(h.redo(s) && s.data() == b);
+    CHECK(h.redo(s) && s.data() == c && !h.canRedo());
     h.undo(s);
     for (int i = 6; i < 300; i++) {
         s.setLifeCoins(i);
-        CHECK(h.record(s, "Life Coins", "coins"));
+        CHECK(h.record(s, "coins"));
         CHECK(!h.canRedo());
     }
-    CHECK(h.undo(s) == "Life Coins" && s.data() == b);
+    CHECK(h.undo(s) && s.data() == b);
     h.redo(s);
     CHECK(s.lifeCoins() == 299);
     s.setLifeCoins(300);  // a value changed after a redo is a step of its own
-    h.record(s, "Life Coins", "coins");
+    h.record(s, "coins");
     h.undo(s);
     CHECK(s.lifeCoins() == 299);
     for (int i = 0; i < 300; i++) {
         s.setLifeCoins(1000 + i);
-        h.record(s, "step");
+        h.record(s);
     }
     int steps = 0;
     while (h.canUndo()) h.undo(s), steps++;

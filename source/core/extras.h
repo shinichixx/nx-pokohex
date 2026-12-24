@@ -36,7 +36,7 @@ struct BagEntry {
     uint32_t raw;
     int count;
 };
-std::string exportBag(SaveFile& s);
+std::string exportBag(SaveFile& s, const std::string& note = "");  // the note is kept on a line of its own after "# "
 int countBag(const std::string& text);  // number of items; throws SaveError if it is not a saved bag
 // Replaces the bag and the secondary bar. Nothing changes if the text is damaged. Returns how many items were left out
 // because this save's game version does not have them.
@@ -48,11 +48,11 @@ class EditHistory {
     static constexpr size_t MaxSteps = 200;
     void reset(const SaveFile& s);
     // False when nothing changed. Steps in a row with the same non-empty mergeKey become one.
-    bool record(const SaveFile& s, const std::string& label, const std::string& mergeKey = "");
+    bool record(const SaveFile& s, const std::string& mergeKey = "");
     bool canUndo() const { return !undo_.empty(); }
     bool canRedo() const { return !redo_.empty(); }
-    std::string undo(SaveFile& s);  // label of the step, "" if there was none
-    std::string redo(SaveFile& s);
+    bool undo(SaveFile& s);  // false if there was nothing to undo
+    bool redo(SaveFile& s);
 
    private:
     struct Patch {
@@ -60,7 +60,7 @@ class EditHistory {
         std::vector<uint8_t> before, after;
     };
     struct Step {
-        std::string label, mergeKey;
+        std::string mergeKey;
         std::vector<Patch> patches;
     };
     std::vector<uint8_t> last_;

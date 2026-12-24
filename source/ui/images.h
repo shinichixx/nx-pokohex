@@ -18,4 +18,8 @@ const Image* wardrobeIcon(int itemId);
 const Image* uiIcon(const std::string& name);  // section and save-source icons
 const Image* paintSwatch(int color);     // 1..18
 
+// Decodes a JPEG and scales it into w x h: filling it and cutting off the rest (`cover`), or whole with a black border.
+// `radius` rounds the corners. The result has no pixels when the data can't be read.
+Image jpegImage(const std::vector<uint8_t>& data, int w, int h, bool cover, float radius, int* fullW = nullptr, int* fullH = nullptr);
+
 }  // namespace ui

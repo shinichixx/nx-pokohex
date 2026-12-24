@@ -41,6 +41,8 @@ class Canvas {
     // Soft shadow around a rounded rectangle; fades out over `blur` pixels.
     void shadow(int x, int y, int w, int h, float r, int blur, Color c);
     void circle(float cx, float cy, float r, Color c);
+    // Slice of a ring between two angles (radians, less than half a turn apart), `gap` pixels away from its neighbours.
+    void slice(float cx, float cy, float inner, float outer, float from, float to, float gap, Color c);
     void hgradient(int x, int y, int w, int h, Color a, Color b);
     void vgradient(int x, int y, int w, int h, Color a, Color b);
     // Draw `img` scaled into the box (bilinear), multiplied by `tint` alpha.

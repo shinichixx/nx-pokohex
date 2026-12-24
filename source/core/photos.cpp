@@ -113,4 +113,10 @@ std::vector<Jpeg> readPhotos(const std::string& path) {
     return std::move(scan.photos);
 }
 
+std::string photoFileName(const Jpeg& photo) {
+    char b[32];
+    snprintf(b, sizeof b, "photo_%08lx.jpg", (unsigned long)crc32(0, photo.data(), (uInt)photo.size()));
+    return b;
+}
+
 }  // namespace poko

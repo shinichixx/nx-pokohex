@@ -129,9 +129,10 @@ void sortBag(SaveFile& s, bool byName) {
 
 static const char* const kBagHeader = "PoKoHeX bag 1";
 
-std::string exportBag(SaveFile& s) {
+std::string exportBag(SaveFile& s, const std::string& note) {
     // slot, the item's 32 stored bits (ID, variant and paint) and count; the name is only there for people
     std::string out = std::string(kBagHeader) + "\n";
+    if (!note.empty()) out += "# " + note + "\n";
     auto& names = game::english().items;
     for (int i = 0; i < s.inventoryCount(); i++) {
         Item it = s.item(i);
@@ -155,7 +156,7 @@ static std::vector<BagEntry> parseBag(const std::string& text) {
     std::vector<BagEntry> out;
     bool used[SaveLayout::InventoryCount] = {false};
     while (next()) {
-        if (line.empty()) continue;
+        if (line.empty() || line[0] == '#') continue;
         int slot, count;
         unsigned raw;
         if (sscanf(line.c_str(), "%d %8x %d", &slot, &raw, &count) != 3 || slot < 0 || slot >= SaveLayout::InventoryCount ||
@@ -193,13 +194,13 @@ void EditHistory::reset(const SaveFile& s) {
     redo_.clear();
 }
 
-bool EditHistory::record(const SaveFile& s, const std::string& label, const std::string& mergeKey) {
+bool EditHistory::record(const SaveFile& s, const std::string& mergeKey) {
     auto& now = s.data();
     if (now.size() != last_.size()) {
         reset(s);
         return false;
     }
-    Step step{label, mergeKey, {}};
+    Step step{mergeKey, {}};
     constexpr size_t Block = 4096;
     for (size_t at = 0; at < now.size(); at += Block) {
         size_t n = std::min(Block, now.size() - at);
@@ -218,7 +219,6 @@ bool EditHistory::record(const SaveFile& s, const std::string& label, const std:
     if (!mergeKey.empty() && redo_.empty() && !undo_.empty() && undo_.back().mergeKey == mergeKey) {
         auto& all = undo_.back().patches;
         all.insert(all.end(), step.patches.begin(), step.patches.end());
-        undo_.back().label = label;
     } else {
         undo_.push_back(std::move(step));
         if (undo_.size() > MaxSteps) undo_.erase(undo_.begin());
@@ -227,8 +227,8 @@ bool EditHistory::record(const SaveFile& s, const std::string& label, const std:
     return true;
 }
 
-std::string EditHistory::undo(SaveFile& s) {
-    if (undo_.empty()) return "";
+bool EditHistory::undo(SaveFile& s) {
+    if (undo_.empty()) return false;
     Step step = std::move(undo_.back());
     undo_.pop_back();
     for (auto p = step.patches.rbegin(); p != step.patches.rend(); ++p) {
@@ -236,22 +236,20 @@ std::string EditHistory::undo(SaveFile& s) {
         std::copy(p->before.begin(), p->before.end(), last_.begin() + p->at);
     }
     step.mergeKey.clear();
-    std::string label = step.label;
     redo_.push_back(std::move(step));
-    return label;
+    return true;
 }
 
-std::string EditHistory::redo(SaveFile& s) {
-    if (redo_.empty()) return "";
+bool EditHistory::redo(SaveFile& s) {
+    if (redo_.empty()) return false;
     Step step = std::move(redo_.back());
     redo_.pop_back();
     for (auto& p : step.patches) {
         std::copy(p.after.begin(), p.after.end(), s.data().begin() + p.at);
         std::copy(p.after.begin(), p.after.end(), last_.begin() + p.at);
     }
-    std::string label = step.label;
     undo_.push_back(std::move(step));
-    return label;
+    return true;
 }
 
 }  // namespace poko

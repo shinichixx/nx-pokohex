@@ -174,6 +174,34 @@ static void makeFolder(const std::string& root, const std::vector<uint8_t>& comm
     fsutil::writeFile(root + "/S00/SYSTEM.BIN", std::vector<uint8_t>(4096, 6));
 }
 
+// A photo file like the game's: JPEGs in slots of a fixed size inside a zlib stream.
+static std::vector<uint8_t> makePhotos(std::vector<std::vector<uint8_t>>& photos) {
+    const int W = 1920, H = 1080;
+    const ui::Color skies[] = {ui::rgb(0x8FD3FF), ui::rgb(0xFFB27A), ui::rgb(0x23305F), ui::rgb(0x9BE7E0), ui::rgb(0xC7B8FF)};
+    std::vector<uint32_t> px((size_t)W * H);
+    ui::Canvas c;
+    c.attach(px.data(), W, H, W);
+    std::vector<uint8_t> raw;
+    for (int i = 0; i < 5; i++) {
+        c.vgradient(0, 0, W, H, skies[i], ui::rgb(0xFFFFFF));
+        c.circle(300.0f + i * 300, 260, 90, ui::rgb(0xFFF3C4));
+        c.circle(500, 1700, 1000, ui::rgb(0x7CCF6B));
+        c.circle(1500, 1800, 1050, ui::rgb(0x4DA854));
+        photos.emplace_back();
+        stbi_write_jpg_to_func([](void* out, void* d, int n) { ((std::vector<uint8_t>*)out)->insert(((std::vector<uint8_t>*)out)->end(), (uint8_t*)d, (uint8_t*)d + n); },
+                               &photos.back(), W, H, 4, px.data(), 80);
+        raw.resize(64 + (size_t)i * 0x3E800);
+        raw.insert(raw.end(), photos.back().begin(), photos.back().end());
+    }
+    raw.resize(64 + 6 * 0x3E800);
+    auto z = zlibCompress(raw.data(), raw.size(), 1);
+    std::vector<uint8_t> f(0x40, 0);
+    f.insert(f.end(), z.begin(), z.end());
+    wr32(&f[0], SaveFile::Magic);
+    wr32(&f[0x10], (uint32_t)f.size());
+    return f;
+}
+
 int main(int argc, char** argv) {
     bool shots = false, dark = false;  // --shots writes a picture of each step, --dark uses the dark theme
     for (int i = 1; i < argc; i++) {
@@ -187,6 +215,8 @@ int main(int argc, char** argv) {
     auto save300 = makeSave(SaveLayout::Version600);
     makeFolder(g_out + "/console_save", save);
     makeFolder(g_out + "/jksv_save", save300);
+    std::vector<std::vector<uint8_t>> photos;
+    fsutil::writeFile(g_out + "/jksv_save/G00/SCSHDAT.BIN", makePhotos(photos));
     {
         std::vector<ZipEntry> ents;
         for (auto& rel : fsutil::listFiles(g_out + "/jksv_save")) {
@@ -224,7 +254,7 @@ int main(int argc, char** argv) {
         Input in;
         in.pressed = btn;
         a.update(in);
-        a.draw(canvas);
+        if (a.dirty) a.draw(canvas);  // as on the Switch
     };
     auto snap = [&](const char* name) {
         a.draw(canvas);
@@ -305,6 +335,10 @@ int main(int argc, char** argv) {
     press(BtnDown, 3);
     snap("reactions");
     press(BtnB);
+    press(BtnDown);  // Upgrades
+    press(BtnA);
+    snap("upgrades_201");
+    press(BtnB);
     press(BtnDown);  // Catalogue
     press(BtnA);
     snap("catalogue_pokedex");
@@ -316,7 +350,7 @@ int main(int argc, char** argv) {
     for (int i = 0; i < 260; i++) frame(0);
     press(BtnL, 2);
     press(BtnB);
-    press(BtnDown, 3);  // Flags, past Collection and Quests
+    press(BtnDown, 4);  // Flags, past Collection, Photos and Quests
     press(BtnA);
     snap("flags");
     press(BtnDown, 3);
@@ -441,7 +475,7 @@ int main(int argc, char** argv) {
     for (int i = 0; i < 260; i++) frame(0);
     snap("accessories_after");
     press(BtnB, 3);
-    press(BtnDown, 3);     // Catalogue
+    press(BtnDown, 4);     // Catalogue
     press(BtnDown);        // Collection
     press(BtnA);
     press(BtnA);           // first outfit
@@ -455,7 +489,7 @@ int main(int argc, char** argv) {
     press(BtnX);
     press(BtnA);           // all hairstyles
     press(BtnB);
-    press(BtnDown);        // Quests
+    press(BtnDown, 2);     // Quests, past Photos
     press(BtnA);
     for (int i = 0; i < 260; i++) frame(0);
     snap("quests");
@@ -488,6 +522,170 @@ int main(int argc, char** argv) {
         check(w.common().questState(40) == 4 && w.common().questState(42) == 3, "quest states written");
         check(fsutil::listDirs(bdir).size() == 2, "backup made before writing");
     }
+    // ---- bag tools, wheels, upgrades, taking things back, photos and undo on the 3.0.0 save (Quests is open)
+    auto rest = [&] { for (int i = 0; i < 260; i++) frame(0); };
+    auto save3 = [&]() -> SaveFile& { return a.session()->common(); };
+    press(BtnZR, 4);       // Bag
+    press(BtnR);
+    snap("bag_tools");
+    int first = save3().item(0).itemId(), fifth = save3().item(4).itemId();
+    press(BtnA);           // move this item
+    press(BtnRight, 4);
+    snap("bag_moving");
+    press(BtnB);
+    check(save3().item(0).itemId() == first, "cancelling a move puts the item back");
+    press(BtnLeft, 4);
+    press(BtnR);
+    press(BtnA);
+    press(BtnRight, 4);
+    press(BtnA);
+    check(save3().item(4).itemId() == first && save3().item(0).itemId() == fifth, "item moved to another slot");
+    press(BtnR);
+    press(BtnDown, 2);
+    press(BtnA);           // sort by name
+    rest();
+    snap("bag_sorted");
+    auto bagBytes = [&] {
+        auto p = save3().data().begin() + save3().layout().inventoryOffset;
+        return std::vector<uint8_t>(p, p + SaveLayout::InventoryCount * Item::SIZE);
+    };
+    auto sorted = bagBytes();
+    plat.answers = {"Trip: north"};
+    press(BtnR);
+    press(BtnDown, 3);
+    press(BtnA);
+    check(fsutil::exists(g_out + "/bags/Trip_ north.txt"), "bag saved to a file");
+    fsutil::writeFile(g_out + "/bags/Broken.txt", {'x'});
+    rest();
+    press(BtnY);
+    press(BtnA);           // clear the slot
+    press(BtnR);
+    press(BtnDown, 5);
+    snap("bag_tools_saved");
+    press(BtnA);
+    snap("bag_saved_menu");
+    press(BtnA);
+    check(bagBytes() == sorted, "saved bag loaded again");
+    press(BtnR);
+    press(BtnDown, 4);
+    press(BtnA);           // the damaged file: only deleting is offered
+    press(BtnA);
+    press(BtnA);
+    check(!fsutil::exists(g_out + "/bags/Broken.txt") && bagBytes() == sorted, "damaged bag file only deleted");
+    rest();
+
+    press(BtnZR);          // Residents
+    auto beforeGifts = save3().data();
+    press(BtnA);
+    press(BtnDown, 3);     // thank points
+    press(BtnR);
+    snap("gift_caution");
+    check(save3().data() == beforeGifts, "gifts untouched before the warning is accepted");
+    press(BtnDown);
+    press(BtnA);
+    press(BtnR);
+    press(BtnDown);
+    press(BtnRight);
+    rest();
+    snap("resident_gifts");
+    press(BtnB);
+    press(BtnLS);
+    snap("undo_toast");
+    press(BtnLS);
+    rest();
+
+    press(BtnZR);          // Moves
+    press(BtnA);
+    snap("move_menu_forget");
+    press(BtnDown, 1);
+    press(BtnA);
+    check(!save3().abilities().isSkillLearned(1) && save3().abilities().skillSlot(0) == 0, "move forgotten and off the wheel");
+    press(BtnR);
+    press(BtnRight, 1);
+    rest();
+    snap("move_wheel");
+    press(BtnX);
+    press(BtnRight);
+    press(BtnDown, 2);
+    snap("move_wheel_moving");
+    press(BtnA);
+    check(save3().abilities().skillSlot(1) == 0 && save3().abilities().skillSlot(4) == 2, "move put in another wheel slot");
+    press(BtnUp);
+    press(BtnA);
+    snap("move_wheel_picker");
+    press(BtnDown);
+    press(BtnA);
+    check(save3().abilities().skillSlot(3) != 0, "move chosen for a wheel slot");
+
+    press(BtnZR);          // Reactions
+    press(BtnA);           // the first one was learned
+    check(!save3().abilities().reaction(6).learned(), "reaction forgotten");
+    press(BtnA);
+    check(save3().abilities().reactionSlot(0) == 6, "reaction learned again and on the wheel");
+    press(BtnX);
+    press(BtnA);           // learn all
+    rest();
+    press(BtnR);
+    press(BtnRight, 2);
+    snap("reaction_wheel");
+    int moved = save3().abilities().reactionSlot(2);
+    press(BtnX);
+    press(BtnDown);
+    press(BtnRight);
+    snap("reaction_wheel_moving");
+    press(BtnA);
+    check(save3().abilities().reactionSlot(9) == moved, "reactions swapped on the wheel");
+
+    press(BtnZR);          // Upgrades
+    press(BtnRight, 2);
+    check(upgradeLevel(save3(), upgradeinfo::Group::Bag) == 2, "bag size set");
+    press(BtnDown, 4);     // Paint patterns
+    press(BtnA);
+    check(save3().flags().get(77) && save3().flags().get(79), "an upgrade brings what it needs");
+    snap("upgrades");
+    press(BtnRight);
+    snap("upgrades_pc");
+    press(BtnZR, 2);       // Collection, on hairstyles
+    press(BtnL);
+    press(BtnA);           // the outfit bought before is locked again
+    check(save3().catalogue().count(CatalogueType::Outfits) == 0, "outfit locked again");
+    press(BtnLS);
+    check(save3().catalogue().count(CatalogueType::Outfits) == 1, "undo brings it back");
+    snap("collection_undo");
+    press(BtnRS);
+    check(save3().catalogue().count(CatalogueType::Outfits) == 0, "redo takes it away again");
+    rest();
+
+    auto beforePhotos = save3().data();
+    press(BtnB);
+    press(BtnDown);        // Photos
+    snap("photos_closed");
+    press(BtnA);
+    for (int i = 0; i < 8; i++) frame(0);
+    press(BtnRight);
+    press(BtnA);
+    snap("photo_viewer");
+    press(BtnX);
+    snap("photo_viewer_saved");
+    press(BtnB);
+    rest();
+    snap("photos");
+    auto exported = [&] { return fsutil::listFiles(g_out + "/photos"); };
+    std::vector<uint8_t> jpg;
+    check(exported().size() == 1 && fsutil::readFile(g_out + "/photos/" + exported()[0], jpg) && jpg == photos[1], "photo exported as it is in the save");
+    press(BtnX);
+    rest();
+    check(exported().size() == photos.size(), "all photos exported, none twice");
+    check(save3().data() == beforePhotos, "photos leave the save alone");
+    press(BtnZR);          // Quests
+    int steps = 0;
+    while (a.session()->isEdited() && steps < 100) press(BtnLS), steps++;
+    printf("  %d steps undone\n", steps);
+    check(!a.session()->isEdited(), "undo goes all the way back");
+    press(BtnRS, steps);
+    check(save3().data() == beforePhotos, "redo brings everything again");
+    press(BtnLS, steps);
+    rest();
     // ---- language: Left/Right must not switch it, only a choice from the list; it never touches the save
     press(BtnB);
     press(BtnZR, 3);       // Quests -> Flags, Save, Player
@@ -505,9 +703,9 @@ int main(int argc, char** argv) {
     game::setLanguage(1);  // text the Latin font lacks comes from the fallback font
     a.refreshLists();
     press(BtnB);
-    press(BtnDown, 7);
+    press(BtnDown, 9);
     snap("quests_japanese");
-    press(BtnUp, 7);
+    press(BtnUp, 9);
     press(BtnA);
     game::setLanguage(2);
     a.refreshLists();
