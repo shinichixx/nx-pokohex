@@ -68,6 +68,7 @@ const Image* reactionIcon(int index) {
 const Image* wardrobeIcon(int itemId) {
     return loadImage(poko::res::path("icon/wardrobe/wardrobe_" + num4(itemId) + ".png"));
 }
+const Image* uiIcon(const std::string& name) { return loadImage(poko::res::path("icon/ui/" + name + ".png")); }
 const Image* paintSwatch(int color) {
     char b[16];
     snprintf(b, sizeof b, "%02d", color);

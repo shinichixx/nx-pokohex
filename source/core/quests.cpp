@@ -58,6 +58,8 @@ std::string areaName(int area) {
 }
 
 std::string title(int id) {
+    auto& names = game::strings().quests;
+    if (id > 0 && (size_t)id < names.size() && !names[id].empty()) return names[id];
     auto* q = find(id);
     return q && !q->title.empty() ? q->title : "Quest " + std::to_string(id);
 }

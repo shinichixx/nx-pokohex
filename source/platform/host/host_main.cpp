@@ -86,6 +86,8 @@ struct HostPlatform : Platform {
         return b;
     }
     void present() override {}
+    bool dark = false;
+    bool darkTheme() override { return dark; }
     std::string about() override { return "host"; }
 };
 
@@ -173,7 +175,11 @@ static void makeFolder(const std::string& root, const std::vector<uint8_t>& comm
 }
 
 int main(int argc, char** argv) {
-    bool shots = argc > 1 && std::string(argv[1]) == "--shots";
+    bool shots = false, dark = false;  // --shots writes a picture of each step, --dark uses the dark theme
+    for (int i = 1; i < argc; i++) {
+        if (std::string(argv[i]) == "--shots") shots = true;
+        if (std::string(argv[i]) == "--dark") dark = true;
+    }
     res::setRoot("romfs");
     fsutil::removeTree(g_out, false);
     fsutil::mkdirs(g_out + "/shots");
@@ -196,6 +202,10 @@ int main(int argc, char** argv) {
     }
 
     ui::Fonts fonts;
+    if (!fonts.addFaceFile("romfs/font/Inter-Regular.otf") || !fonts.setBoldFile("romfs/font/Inter-SemiBold.otf")) {
+        fprintf(stderr, "Inter missing\n");
+        return 1;
+    }
     if (!fonts.addFaceFile("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 0)) {
         fprintf(stderr, "font missing\n");
         return 1;
@@ -204,6 +214,7 @@ int main(int argc, char** argv) {
     ui::Canvas canvas;
     canvas.attach(fb.data(), 1280, 720, 1280);
     HostPlatform plat;
+    plat.dark = dark;
     App a(plat, fonts);
     plat.app = &a;
     plat.canvas = &canvas;
@@ -491,6 +502,15 @@ int main(int argc, char** argv) {
     press(BtnA);
     check(game::languageIndex() == 2, "language picked from the list");
     check(!a.session()->isEdited(), "language is not part of the save");
+    game::setLanguage(1);  // text the Latin font lacks comes from the fallback font
+    a.refreshLists();
+    press(BtnB);
+    press(BtnDown, 7);
+    snap("quests_japanese");
+    press(BtnUp, 7);
+    press(BtnA);
+    game::setLanguage(2);
+    a.refreshLists();
     press(BtnA);
     press(BtnUp, 2);
     press(BtnA);
@@ -508,6 +528,16 @@ int main(int argc, char** argv) {
                 for (int x = 2; x < 62; x++) even = even && (buf[y * 64 + x] & 0xFF) <= 60;
         }
         check(even, "see-through pills are drawn once per pixel");
+    }
+    {
+        // Changing the system theme while the app is open repaints it in the other palette
+        uint32_t before = fb[0];
+        a.setDark(dark);
+        check(!a.dirty, "same theme, nothing to repaint");
+        a.setDark(!dark);
+        check(a.dirty, "theme change asks for a repaint");
+        a.draw(canvas);
+        check(fb[0] != before, "theme change repaints the background");
     }
     printf("%s\n", fails ? "HOST FLOW FAILED" : "host flow passed");
     return fails ? 1 : 0;

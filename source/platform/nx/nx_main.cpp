@@ -245,6 +245,12 @@ class NxPlatform : public Platform {
         framebufferEnd(&fb);
     }
 
+    // The Switch's own Light/Dark setting (System Settings > Themes).
+    bool darkTheme() override {
+        ColorSetId id;
+        return R_SUCCEEDED(setsysGetColorSetId(&id)) && id == ColorSetId_Dark;
+    }
+
     std::string about() override { return "Switch"; }
 };
 
@@ -254,8 +260,11 @@ int main(int, char**) {
     plInitialize(PlServiceType_User);
     if (R_FAILED(accountInitialize(AccountServiceType_Administrator))) accountInitialize(AccountServiceType_Application);
     nsInitialize();
+    setsysInitialize();
 
     ui::Fonts fonts;
+    // Inter for Latin text; the system fonts fill in everything it lacks (Japanese, Chinese, Korean).
+    if (fonts.addFaceFile("romfs:/font/Inter-Regular.otf")) fonts.setBoldFile("romfs:/font/Inter-SemiBold.otf");
     PlSharedFontType order[] = {PlSharedFontType_Standard, PlSharedFontType_ChineseSimplified, PlSharedFontType_ExtChineseSimplified,
                                 PlSharedFontType_ChineseTraditional, PlSharedFontType_KO, PlSharedFontType_NintendoExt};
     for (auto t : order) {
@@ -290,6 +299,7 @@ int main(int, char**) {
     };
     int heldFrames[14] = {0};
 
+    int themeFrames = 0;
     plat.present();
     while (appletMainLoop()) {
         padUpdate(&pad);
@@ -307,6 +317,10 @@ int main(int, char**) {
                 heldFrames[i] = 0;
             }
         }
+        if (++themeFrames >= 60) {  // the theme can be changed from the HOME Menu while this runs
+            themeFrames = 0;
+            app.setDark(plat.darkTheme());
+        }
         app.update(in);
         if (app.wantsQuit()) break;
         if (app.dirty) plat.present();
@@ -315,6 +329,7 @@ int main(int, char**) {
 
     plat.unmount();
     framebufferClose(&plat.fb);
+    setsysExit();
     nsExit();
     accountExit();
     plExit();

@@ -15,6 +15,7 @@ const Image* villagerIcon(int index);    // uses villager_portrait.bin
 const Image* skillIcon(int index);
 const Image* reactionIcon(int index);
 const Image* wardrobeIcon(int itemId);
+const Image* uiIcon(const std::string& name);  // section and save-source icons
 const Image* paintSwatch(int color);     // 1..18
 
 }  // namespace ui

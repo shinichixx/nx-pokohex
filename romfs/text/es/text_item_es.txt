@@ -47,7 +47,7 @@ lienzo con retrato
 lienzo con bodegón
 tierra blanca embarrada
 plancha de andamio metálico
-
+gafas redondas
 semillas de flor costera
 semillas de flor cuqui
 semilla de palmera
@@ -55,8 +55,8 @@ semilla de arbusto cuadrado
 
 semillas de tomate
 semillas de haba
-
-
+gafas de sol negras
+lazo
 semillas de trigo
 semillas de patata
 baya meloc
@@ -66,7 +66,7 @@ baya safre
 baya perasi
 
 baya ziuela
-
+pajarita
 
 semilla meloc
 
@@ -79,15 +79,15 @@ refresco
 café con leche Mu-mu
 té Roserade
 salsa picante
+chorrera
+corona de flores naranja
+hoja para la cabeza
+diadema de Pikachu
+lazo de Sylveon
 
 
-
-
-
-
-
-
-
+gorra del Team Rocket
+cofia del Centro Pokémon
 cono de confeti
 agua fresca
 trozo de estrella
@@ -95,7 +95,7 @@ diploma
 curri de fiesta
 kit "choza de hojas"
 kit "casita de hojas"
-
+sombrero de Veraneante
 
 kit "Centro Pokémon de la estepa"
 pluma arcoíris
@@ -125,8 +125,8 @@ Pokémetal
 polvo estelar
 Pokémetal raro
 papel
-
-
+bolsa nostálgica
+alas reconfortantes
 cuerda extraña
 fragmento de armadura
 Diario anónimo 3
@@ -149,10 +149,10 @@ Monólogo de un hacker 6
 Diario de un profesor 1
 mata de haba madura
 mata de tomate madura
-
+alas negras
 mata de patata madura
 
-
+cofia
 
 semilla de arbusto elegante
 semilla de arbusto elegante
@@ -397,7 +397,7 @@ sopa de algas
 pan zanama
 hamburguesa de setas
 
-
+corbata
 bandeja para fiestas
 tabique grande
 mata de tomate seca
@@ -411,15 +411,15 @@ madera
 árbol safre seco
 árbol perasi seco
 árbol ziuela seco
-
-
-
+corona
+tiara
+sombrero de copa
 roca rugosa tallada
 roca marrón claro tallada
 roca amarilla tallada
 roca roja tallada
 
-
+adorno del profe
 adorno de estrellas
 lámpara de Jirachi
 alfombra de estrella
@@ -488,11 +488,11 @@ semillas de flores marinas
 
 
 
+musgo con flor
+sombrero especial de la chef
 
 
-
-
-
+extremoño de extensiones
 tierra labrada
 brote de sandía
 mata de sandía en flor
@@ -552,7 +552,7 @@ calabaza iluminada
 calabazas iluminadas apiladas
 farola de Trevenant
 máquina de humo espectral
-
+casco con linterna
 cesta de dulces
 mesa enorme
 taquilla de Cofagrigus
@@ -568,30 +568,30 @@ tejado acanalado saliente
 tejado acanalado hundido
 tejado acanalado con adorno
 ornamento de tejado acanalado
+caja de regalo blanca
+caja de regalo roja
+marmita de fiesta invernal
+árbol decorativo
+trineo
+toldo festivo
+calcetín
+montaña de regalos
+adorno de Stantler
+guirnalda con lazo
+reloj de Delibird
+gramola
+plato festivo
+máquina de pirotecnia
+cartel de Ditto
+reproductor de DJ
+mezclador de DJ
+plataforma de escenario pequeña
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+foco de escenario
+cañón de burbujas
+cañón de fuego
+cañón de confeti
+globo de Ditto
 cartel de supermercado
 cartel de tienda de regalos
 cartel de restaurante
@@ -604,7 +604,7 @@ terminal de almacenaje
 red
 letrero colgante
 poste inalámbrico
-
+diadema de Vulpix
 
 poste inalámbrico interrumpible
 portón marino
@@ -639,16 +639,16 @@ póster del atardecer
 póster salvaje
 póster de mar embravecido
 póster de calor abrasador
-
-
-
-
-
-
-
-
-
-
+barra de pared
+taburete de barra
+expositor de pasteles
+estantes para bollería
+pizarra con menú colgante
+fuente de chocolate
+tortitas
+copa de postre Buneary
+café con leche
+máquina de café
 lámpara de cadena
 planta colgante
 estantería de tienda
@@ -681,10 +681,10 @@ valla de madera
 Centro Pokémon de la cuenca
 torre del reloj Dewgong
 cartel de tienda de bicis
-
+marmita de tarta de fiesta
 señal con flecha derecha
-
-
+marmita de tarta de fiesta
+corazón dulce glaseado
 baldosas lisas coloridas
 pared con degradado alta
 pared con degradado baja
@@ -701,8 +701,8 @@ bloque flotante
 baldosas rectangulares
 pared digital
 zócalo de piedra
-
-
+diadema de Vulpix de Alola
+bolsa de Squirtle
 roca azul
 roca de cueva azul
 pared bicolor
@@ -799,11 +799,11 @@ mata de tomate seca
 mata de trigo seca
 mata de haba seca
 mata de patata seca
-
-
-
-
-
+bolsa de Trapinch
+diadema de Tauros
+gorra del Campeón
+sombrero de Preescolar
+toalla para la cabeza
 
 mata de tomate en flor
 mata de tomate madura
@@ -818,7 +818,7 @@ brote de patata
 mata de trigo en flor
 mata de trigo madura
 setas luminiscentes
-
+kit "casa dulce"
 batido de uvas de mar
 batido zanama
 batido al rojo vivo
@@ -854,7 +854,7 @@ bloque de caras de Ditto
 
 
 
-
+kit "boutique de ropa"
 valla de vieira
 mesita marina
 silla marina
@@ -863,12 +863,12 @@ cajonera marina
 armario marino
 baldosas lisas
 baldosas lisas coloridas
-
-
-
-
-
-
+antifaz enigmático
+gorra con pelitos
+antifaz de Ditto
+gafas de Cerebrito
+gafas playeras
+babero de Poké Ball
 brote de árbol zanama
 
 brote de árbol meloc
@@ -923,7 +923,7 @@ arbusto elegante seco
 arbusto elegante seco
 arbusto elegante seco
 arbusto elegante seco
-
+chapa de identificación
 baldosas escama coloridas
 baldosas rectangulares
 pared blindada
@@ -997,8 +997,8 @@ césped celestial seco
 plancha de cristal horizontal
 panel de cristal diagonal
 plancha de cristal diagonal
-
-
+gafas de fiesta
+monedero de Gimmighoul
 tierra normal
 césped de prado
 
@@ -1010,13 +1010,13 @@ roca blanca
 roca negra
 arena normal
 
-
+gafas de buceo con tubo
 roca roja
-
-
-
+halo
+bolsa de sustituto
+medalla
 agua termal
-
+tarjeta de identificación
 ceniza volcánica
 
 tierra normal agrietada
@@ -1026,7 +1026,7 @@ roca con magma
 roca marrón claro
 roca de risco roja
 roca de risco negra
-
+gafas sin cristales
 pared elegante baja
 pared elegante media
 pared elegante alta
@@ -1043,7 +1043,7 @@ roca clástica de risco negra
 pared de madera
 pared oxidada
 suelo de piedra elegante
-
+bolsa del Team Rocket
 tarima
 tierra labrada
 tierra labrada
@@ -1061,7 +1061,7 @@ parqué
 baldosas en escama
 pared adoquinada
 tatami
-
+sombrero nostálgico
 baldosas en mosaico rotas
 suelo de piedra roto
 baldosas cuadradas rotas
@@ -1181,7 +1181,7 @@ roca clástica de risco isleña
 arena isleña
 suelo hexagonal
 chatarra
-
+gorra nostálgica
 pilar de madera mullido
 suelo de césped
 moqueta de fieltro
@@ -1216,36 +1216,36 @@ flores costeras
 flores cuquis
 vieira
 vidrio marino
-
+lazo a cuadros
 hojas de zanahoria madura
 tronco varado
 lentejas de agua
 lentejas de agua en flor
 
+lazo a rayas
+pajarita de lunares
+chorrera a cuadros
 
-
-
-
-
+corona de flores azul
 árbol picudo
 arbolito picudo
 tocón de árbol picudo
 árbol picudo seco
-
-
+corona de flores roja
+corona de flores violeta
 palmera
 palmerita
 tocón de palmera
 árbol zanama
 
 tocón de árbol zanama
-
+corona de flores
 árbol zanama seco
 hierbajos verde claro
 hierbajos verde oscuro
 hierbajos turquesa
-
-
+cofia a cuadros
+corbata a rayas
 
 asfalto con raya vertical
 madera de poca calidad
@@ -1263,17 +1263,17 @@ barreño
 fuente de Horsea
 Castform cambiaclima
 
-
+sombrero de copa a rayas
 
 
 
 
 peluche de Clefairy
 molinillos
-
-
+balancín de troncos
+antifaz de Wobbuffet
 juguete de construcción
-
+babero de Ditto
 farola doble
 
 antorcha
@@ -1314,8 +1314,8 @@ hierbajos turquesa secos
 
 
 
-
-
+corona dorada
+tiara dorada
 
 
 roca Fuerza
@@ -1649,7 +1649,7 @@ cama industrial
 taburete industrial
 banco industrial
 mesa industrial
-
+estantería industrial
 cama pop
 silla pop
 sofá pop
@@ -1791,7 +1791,7 @@ toallero
 extractor grande
 cono de tráfico
 tuberías de hierro
-
+pista de hábitat 1
 monitor de pared
 taburete refinado
 portalápices
@@ -1801,7 +1801,7 @@ puerta de madera
 boca de agua caliente
 papeles inservibles
 reproductor de CD
-
+pista de hábitat 1
 alfombra de mimbre
 alfombra peludita
 alfombra de encaje
@@ -1819,7 +1819,7 @@ andamio metálico
 
 pizza
 patatas fritas
-
+pista de hábitat 1
 semilla zanama
 
 
@@ -1845,7 +1845,7 @@ fotocopiadora
 persiana metálica
 lector de tarjetas
 arroz con curri
-
+bloque de corazones pastel
 repetidor eléctrico interrumpible
 generador pequeño
 cañón de pirotecnia
@@ -1950,7 +1950,7 @@ pieza misteriosa
 pieza misteriosa
 pieza misteriosa
 pieza misteriosa
-
+bloque de corazones
 tubería de hierro horizontal
 tubería de hierro curva abajo
 tubería de hierro cruz vertical
@@ -1962,10 +1962,10 @@ tubería de hierro T abajo
 tubería de hierro curva horizontal
 tubería de hierro T horizontal
 tubería de hierro cruz horizontal
-
-
-
-
+bloque del Team Rocket
+bloque a cuadradittos
+bloque cielo encantado
+bloque de Liepard
 ornamento de tejado de arcilla
 tejado de arcilla plano
 ornamento de Magikarp
@@ -1982,7 +1982,7 @@ tejado de lona plano
 tejado de lona inclinado
 tejado de lona saliente
 tejado de lona hundido
-
+bloque de confites
 silla de tronco
 bordillo de ladrillo recto
 bordillo de ladrillo pequeño
@@ -1991,7 +1991,7 @@ libros desordenados
 polvo estelar
 
 
-
+moñopán extradulce
 
 periódico sucio
 libro sucio
@@ -2000,7 +2000,7 @@ carta sucia
 documentos sucios
 tablet sucia
 móvil sucio
-
+mermelada marca Smeargle
 tejado acanalado plano
 alfombra de Slowpoke
 alfombra de Charizard
@@ -2108,17 +2108,17 @@ felpudo de Poké Ball
 polea
 cable
 juguetes de playa
-
-
+dron
+escenario para fotos B
 trozo de metal
 pedrusco ardiente enfriado
 valla curvada de hojas
 
 
 
-
-
-
+cama dulce
+sofá dulce
+lámpara dulce
 
 lava
 baya magullada
@@ -2148,11 +2148,11 @@ póster salvaje
 póster de mar embravecido
 póster de calor abrasador
 máquina de burbujas
-
-
-
-
-
+regalo de Fennekin
+regalo de Braixen
+regalo de Delphox
+asiento dulce
+mesa dulce
 montaña de arena
 cojín bivalvo
 set "paredes con degradado"
@@ -2195,7 +2195,7 @@ Diario del investigador A
 Diario 1 del investigador B
 Diario 2 del investigador B
 Lectura Sideral (encuesta)
-
+monitor de pared enorme
 
 regalo de Jirachi
 regalo de Shellder
@@ -2259,24 +2259,24 @@ regalo de Bruxish
 regalo de Wimpod
 regalo de Golisopod
 regalo de Pincurchin
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+regalo de Swirlix
+regalo de Slurpuff
+regalo de Caterpie
+regalo de Metapod
+regalo de Butterfree
+regalo de Doduo
+regalo de Dodrio
+regalo de Snubbull
+regalo de Granbull
+regalo de Skitty
+regalo de Delcatty
+regalo de Turtwig
+regalo de Grotle
+regalo de Torterra
+regalo de Cresselia
+regalo de Petilil
+regalo de Lilligant
+regalo de Milcery
 ♪El mar♪
 ♪Ciudad Malva♪
 ♪Buceo♪
@@ -2287,8 +2287,8 @@ regalo de Pincurchin
 ♪Pueblo Ladera♪
 ♪Ciudad Cántara♪
 ♪Hotel Z♪
-
-
+monitor de pared vertical
+probador de ropa
 papel "Transformación"
 papel "pared elegante"
 papel "pared antigua"
@@ -2337,17 +2337,17 @@ Buceo Ball decorativa
 Malla Ball decorativa
 Cebo Ball decorativa
 roca azul tallada
-
+expositor de accesorios
 baya zanama
 
-
-
-
-
-
-
-
-
+monitor de pared enorme
+monitor de pared vertical
+probador de ropa
+expositor de accesorios
+perchero en arco
+estante de pared
+trípode de foco de estudio
+barra de foco de estudio
 set "pilares de madera"
 set "paredes de ladrillo"
 set "pilares de piedra"
@@ -2387,17 +2387,17 @@ set "papeles rocosos"
 set "papeles metálicos"
 set "papeles modernos"
 set "asfalto con raya"
-
-
-
-
-
-
-
-
-
-
-
+foco de estudio
+megarrecorte de cartón para fotos
+vinilo de Gengar
+vinilo de Pikachu
+vinilo de Psyduck
+vinilo de Slowpoke
+vinilo de Meowth
+vinilo de Porygon
+vinilo de corazones
+vinilo de estrellas
+vinilo de destellos
 
 
 
@@ -2450,6 +2450,14 @@ roca amarilla tallada
 roca roja tallada
 roca blanca tallada
 tabique grande
+vinilo de interrogación
+vinilo de exclamación
+vinilo de flores
+vinilo de Drifloon
+vinilo de Hiperrayo
+
+marca de posición grande
+marca de posición
 
 
 
@@ -2472,33 +2480,25 @@ tabique grande
 
 
 
+corazón de luces
+globos rechulones
+futón
+flores alegres
+flores alegres
+flores alegres
+flores alegres
+flores alegres
+semillas de flor alegre
+semillas de flor alegre
+semillas de flor alegre
+semillas de flor alegre
+semillas de flor alegre
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+peluche de Butterfree
+trenes de juguete
+bocina de juguete
+dado mullido
 regalo de Farfetch'd
 regalo de Cubone
 regalo de Marowak
@@ -2536,18 +2536,18 @@ escombros
 escombros metálicos
 madera rota
 
+perchero en arco
 
 
 
 
 
 
-
-
+estante de pared
 fragmentos de piedra
-
-
-
+trípode de foco de estudio
+barra de foco de estudio
+foco de estudio
 
 flores silvestres
 flores silvestres
@@ -2576,7 +2576,7 @@ arbusto robusto
 arbusto robusto
 arbusto robusto
 arbusto robusto
-
+marca de posición grande
 
 Poké Ball decorativa
 Super Ball decorativa
@@ -2593,11 +2593,11 @@ papel "arrecife de coral"
 papel "corales coloridos"
 papel "caras de Ditto"
 papel "olas de Ditto"
-
-
-
-
-
+♪Ciudad Portual♪
+♪Ciudad Corazón - Día♪
+♪Auditorio♪
+♪Rodaje en Pokéwood♪
+♪Salón Camerino♪
 Centro Pokémon de la estepa
 Centro Pokémon de los riscos
 Centro Pokémon de la bahía
@@ -2638,26 +2638,26 @@ fuente de Pikachu
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+cama dulce
+sofá dulce
+lámpara dulce
+asiento dulce
+mesa dulce
+fotos pegadas con celo
+reliquia grande fabulosa
+joyero
+escenario para fotos A
+Cramorant bebeagua
+quemaincienso de Poliwag
+bonsái de Torterra
+bolsa de estudiante
+Pokéseñuelo
+caja mágica
+figura de globos
+televisión retro
+cortina grande derecha
+cortina grande izquierda
+cañón de humo
 papel "suelo adoquinado"
 papel "pared de madera"
 papel "suelo de piedra elegante"
@@ -2741,16 +2741,16 @@ papel "florido"
 papel "estrellado"
 papel "curri"
 papel "Transformación"
-
-
-
-
-
-
-
-
-
-
+guirnalda de aros de papel
+piano de cola
+separador con estante
+separador
+camisas dobladas
+marca de posición
+corazón de luces
+globos rechulones
+futón
+trenes de juguete
 póster de globos
 póster de la luna
 póster de refresco
@@ -2792,13 +2792,13 @@ pared Centro Pokémon alta
 pared Centro Pokémon media
 pared Centro Pokémon baja
 zahorí
-
-
-
-
-
-
-
+bocina de juguete
+dado mullido
+fotos pegadas con celo
+joyero
+bloque de neones pop
+bolsa de estudiante
+Pokéseñuelo
 globo de pintura blanca
 globo de pintura roja
 globo de pintura amarilla
@@ -2905,11 +2905,11 @@ kit "casita de arena"
 kit "casa de arena"
 kit "casoplón de arena"
 kit "Centro Pokémon de la bahía"
-
+caja mágica
 kit "generador eólico"
 kit "generador hidráulico"
 kit "generador térmico"
-
+figura de globos
 kit "fuente de Pikachu"
 
 
@@ -2922,11 +2922,11 @@ kit "choza urbana"
 kit "casita urbana"
 kit "casa urbana"
 kit "casoplón urbano"
-
+televisión retro
 kit "parque del bienestar"
 kit "casa rosa"
-
-
+cortina grande derecha
+cortina grande izquierda
 kit "rascacielos isleño P1"
 kit "rascacielos isleño P2"
 kit "rascacielos isleño P3"
@@ -2943,6 +2943,9 @@ kit "Tienda Pokémon"
 kit "mural misterioso"
 kit "terminal de carga"
 kit "casita ocre"
+cañón de humo
+guirnalda de aros de papel
+piano de cola
 
 
 
@@ -2989,16 +2992,13 @@ kit "casita ocre"
 
 
 
+separador con estante
+separador
+camisas dobladas
 
-
-
-
-
-
-
-
-
-
+miel
+bloque de corazones pastel
+bloque de corazones
 pilar de madera mullido
 suelo de césped
 pared de madera clara
@@ -3011,7 +3011,7 @@ pared dorada
 pared dorada elegante
 pared estrellada
 pared mineral
-
+bloque del Team Rocket
 pared metálica
 pared metálica elegante
 pared de bronce
@@ -3229,7 +3229,7 @@ tronco vertical
 antorcha
 farola de seta
 molinillos
-
+balancín de troncos
 
 cartel
 escalera de mano de madera
@@ -3394,7 +3394,7 @@ cama industrial
 taburete industrial
 banco industrial
 mesa industrial
-
+estantería industrial
 silla de oficina
 escritorio de oficina
 armario bajo de oficina
@@ -3572,21 +3572,21 @@ brasero exterior
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bloque a cuadradittos
+bloque cielo encantado
+bloque de Liepard
+bloque de confites
+bloque de neones pop
+bloque de corazones pastel
+bloque de corazones
+bloque del Team Rocket
+bloque a cuadradittos
+bloque cielo encantado
+bloque de Liepard
+bloque de confites
+bloque de neones pop
+vinilo de corazones
+vinilo de estrellas
 lámpara meteoro
 
 
@@ -3789,13 +3789,13 @@ pista de hábitat 1
 ♪Combate vs. Líderes - Galar♪
 ♪Villa Jubileo♪
 ♪Sur de Paldea♪
-
-
-
-
-
-
-
+vinilo de destellos
+vinilo de interrogación
+vinilo de exclamación
+vinilo de flores
+vinilo de Hiperrayo
+vinilo de Gengar
+vinilo de Pikachu
 ♪La academia♪
 ♪Área Cero♪
 ♪Combate vs. Líderes - Paldea♪
@@ -3948,16 +3948,16 @@ servicio raro
 blanco
 amuleto puro
 lente de aumento
-
-
-
-
-
-
-
-
-
-
+vinilo de Psyduck
+vinilo de Slowpoke
+vinilo de Meowth
+vinilo de Porygon
+vinilo de Drifloon
+set "cortinas grandes"
+set "foco de estudio"
+set "separadores"
+set "marcas de posición"
+riel para cortinas grandes
 medalla piedra
 medalla catarata
 medalla rayo
@@ -3966,12 +3966,12 @@ medalla espíritu
 medalla ciénaga
 medalla erupción
 medalla campo
+riel para cortinas sencillas
+mejora para localizar objetos
 
-
-
-
-
-
+escenario para fotos A
+riel para cortinas grandes
+riel para cortinas sencillas
 
 
 Más PP
@@ -4124,7 +4124,7 @@ regalo de Misdreavus
 regalo de Steelix
 regalo de Scizor
 regalo de Heracross
-
+regalo de Delibird
 regalo de Porygon2
 regalo de Tyrogue
 regalo de Hitmontop
@@ -4598,3 +4598,186 @@ trofeo de escondite camuflado
 trofeo de escondite camuflado
 trofeo de escondite camuflado
 trofeo de escondite camuflado
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Superentrenamiento TV vol. 10
+Caminata Luminalia vol. 35
+Vida Plena vol. 14
+Todo Chismes (julio)
+Pokénoticias vol. 237
+Kanto Style (abril)
+Moda Paldea vol. 20
+Furor y Fervor (mayo)
+Madera de líder (edición especial)
+
+Adiós al estrés
+Drifloon y yo
+Banda busca integrantes
+Poképreguntas n.º 53
+Diario Corazón
+Diario de Antía
+Avistamientos de Pokémon
+Diario de un empleado nuevo
+Test de personalidad infalible
+Programación 01/10
+Esencia Dual (edición especial)
+Letra para mi nuevo tema
+Notita de una compi de clase
+Diario de alguien lejano A
+Diario de alguien lejano B
+Diario de alguien lejano C
+Diario de alguien lejano D
+Diario de alguien lejano E
+escenario para fotos B
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+caja de regalo blanca
+caja de regalo roja
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bloque de corazones pastel
+bloque de corazones
+bloque del Team Rocket
+bloque a cuadradittos
+bloque cielo encantado
+bloque de Liepard
+bloque de confites
+bloque de neones pop

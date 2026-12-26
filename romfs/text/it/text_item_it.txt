@@ -47,7 +47,7 @@ tela con ritratto
 tela con natura morta
 terra bianca coperta di fango
 pannello di ponteggio di ferro
-
+occhiali con lenti a spirale
 semi di fiore costiero
 semi di fiore grazioso
 seme di palma
@@ -55,8 +55,8 @@ seme di cespuglio quadrato
 
 seme di pomodoro
 seme di fagiolo
-
-
+occhiali da sole
+fiocco
 semi di grano
 seme di patata
 Baccapesca
@@ -66,7 +66,7 @@ Baccafrago
 Baccaperina
 
 Baccaprugna
-
+papillon
 
 seme di Baccapesca
 
@@ -79,15 +79,15 @@ Gassosa
 caffellatte Mumu
 Tè Roserade
 Salsa piccante
+jabot
+corona di fiori arancioni
+fermaglio a foglia
+cerchietto Pikachu
+fiocco Sylveon
 
 
-
-
-
-
-
-
-
+berretto Team Rocket
+cappellino Centro Pokémon
 sparacoriandoli
 Acqua fresca
 Pezzo stella
@@ -95,7 +95,7 @@ diploma
 curry da festa
 kit Tana stile bosco
 kit Casupola stile bosco
-
+cappello Vacanziera
 
 kit Centro Pokémon Landa
 Ala d'iride
@@ -125,8 +125,8 @@ pezzo di Pokémetallo
 Polvostella
 pezzo di Pokémetallo raro
 carta
-
-
+borsa nostalgica
+ali curative
 corde misteriose
 frammento di armatura
 diario di chissà chi nº 3
@@ -149,10 +149,10 @@ diario di chissà chi nº 4
 "Diario di un Professore" 1
 fagioli maturi
 pomodori maturi
-
+ali nere
 patate mature
 
-
+crestina
 
 seme di cespuglio raffinato
 seme di cespuglio raffinato
@@ -397,7 +397,7 @@ zuppa di alghe
 pane alla Baccamela
 hamburger di funghi
 
-
+cravatta
 piatto da festa
 parete divisoria grande
 pianta di pomodoro appassita
@@ -411,15 +411,15 @@ albero di Baccapesca rinsecchito
 albero di Baccafrago rinsecchito
 albero di Baccaperina rinsecchito
 albero di Baccaprugna rinsecchito
-
-
-
+corona
+tiara
+cilindro
 roccia ruvida scavata
 roccia marroncina scavata
 roccia gialla scavata
 roccia rossa scavata
 
-
+fermaglio del Professore
 ornamento da parete a stelle
 lampada Jirachi
 tappeto a stella
@@ -488,11 +488,11 @@ semi di fiore di fondale
 
 
 
+muschio con fiore
+cappello da chef speciale
 
 
-
-
-
+extension Diva Montata
 terra dissodata
 piantina di cocomero
 pianta di cocomero in fiore
@@ -552,7 +552,7 @@ lanterna di zucca
 pila di lanterne di zucca
 lampione Trevenant
 dispositivo per spettri di fumo
-
+casco da lavoro con torcia
 secchio di dolci
 tavolo enorme
 armadietto Cofagrigus
@@ -568,30 +568,30 @@ tegole ondulate sporgenti
 tegole ondulate rientranti
 tegole ondulate spioventi sfarzose
 tegola ondulata decorativa
+pacco regalo bianco
+pacco regalo rosso
+pentolone da festa invernale
+albero addobbato
+slitta
+tenda da sole luccicosa
+calza per regali
+mucchio di regali
+decorazione Stantler
+ornamento da parete festivo
+orologio Delibird
+jukebox
+piatto di cenone speciale
+sparabotti con conto alla rovescia
+insegna Ditto
+giradischi
+campionatore
+piccolo palcoscenico
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+riflettore da soffitto
+cannone sparabolle
+cannone lanciafiamme
+cannone sparacoriandoli
+palloncino Ditto
 insegna da supermercato
 insegna da negozio di souvenir
 insegna da ristorante
@@ -604,7 +604,7 @@ contenitore interconnesso
 rete
 insegna sospesa
 paletto alimentatore wireless
-
+cerchietto Vulpix
 
 paletto alimentatore a commutazione
 portone marino
@@ -639,16 +639,16 @@ poster con tramonto
 poster natura selvaggia
 poster onde impetuose
 poster incandescenza
-
-
-
-
-
-
-
-
-
-
+bancone a muro
+sgabello da bar
+vetrinetta con torte
+ripiani da pasticceria
+lavagna a muro con menu
+fontana di cioccolato
+pancake
+coppa Buneary
+cappuccino
+macchina per il caffè
 lampada con catena
 pianta da muro
 espositore da negozio
@@ -681,10 +681,10 @@ steccato di legno
 Centro Pokémon Fondale
 Torre dell'orologio Dewgong
 insegna da negozio di bici
-
+Torta da festa
 insegna con freccia (destra)
-
-
+Torta da festa
+Dolcecuore decorato
 rivestimento lucido variopinto
 muro sfumato (sopra)
 muro sfumato (base)
@@ -701,8 +701,8 @@ blocco galleggiante
 rivestimento a rettangoli
 muro digitale
 muro di pietra decorato
-
-
+cerchietto Vulpix di Alola
+borsa Squirtle
 roccia blu
 roccia di grotta blu
 muro bicolore
@@ -799,11 +799,11 @@ pianta di pomodoro appassita
 pianta di grano appassita
 pianta di fagiolo appassita
 pianta di patata appassita
-
-
-
-
-
+borsa Trapinch
+cerchietto Tauros
+berretto Campione
+cappello Bimba
+asciugamano da terme
 
 pianta di pomodoro in fiore
 pomodori maturi
@@ -818,7 +818,7 @@ piantina di patata
 pianta di grano giovane
 grano maturo
 funghi luminosi
-
+kit Casa di dolciumi
 frullato all'uva di mare
 frullato alla Baccamela
 frullato ustionante
@@ -854,7 +854,7 @@ motivo a tutto Ditto
 
 
 
-
+kit Negozio di abbigliamento
 steccato a conchiglia
 tavolo marino
 sgabello marino
@@ -863,12 +863,12 @@ cassettiera marina
 armadio marino
 rivestimento lucido
 rivestimento lucido variopinto
-
-
-
-
-
-
+maschera losca
+berretto con peletti
+mascherina da notte Ditto
+occhiali Cervellone
+occhiali vacanzieri
+bavaglino Poké Ball
 piantina di Baccamela
 
 piantina di Baccapesca
@@ -923,7 +923,7 @@ cespuglio raffinato secco
 cespuglio raffinato secco
 cespuglio raffinato secco
 cespuglio raffinato secco
-
+targhetta identificativa
 rivestimento a scaglie colorate
 rivestimento a rettangoli
 muro metallico
@@ -997,8 +997,8 @@ erba del cielo secca
 pannello di vetro (orizzontale)
 vetro con cornice (diagonale)
 pannello di vetro (diagonale)
-
-
+occhiali festaioli
+portamonete Gimmighoul
 terra normale
 erba
 
@@ -1010,13 +1010,13 @@ roccia bianca
 roccia nera
 sabbia normale
 
-
+maschera con boccaglio
 roccia rossa
-
-
-
+aureola
+borsa Sostituto
+medaglia
 acqua termale
-
+tesserino con laccetto
 cenere vulcanica
 
 terra normale arida
@@ -1026,7 +1026,7 @@ roccia con lava
 roccia marroncina
 roccia di rupe rossa
 roccia di rupe nera
-
+occhiali senza lenti
 muro elegante (base)
 muro elegante (centro)
 muro elegante (sopra)
@@ -1043,7 +1043,7 @@ roccia clastica di rupe nera
 muro di legno
 muro arrugginito
 pavimento di pietra elegante
-
+borsa Team Rocket
 pavimento di legno
 terra dissodata
 terra dissodata
@@ -1061,7 +1061,7 @@ parquet
 rivestimento a scaglie
 muro a secco
 tatami
-
+cappello nostalgico 1
 rivestimento a mosaico malandato
 pavimento di pietra malandato
 rivestimento a quadretti malandato
@@ -1181,7 +1181,7 @@ roccia clastica di rupe brillantina
 sabbia brillantina
 pavimento a esagoni
 rottami
-
+cappello nostalgico 2
 legno soffice
 pavimento d'erba
 tappeto di feltro
@@ -1216,36 +1216,36 @@ fiori costieri
 fiori graziosi
 conchiglia
 pezzi di vetro di mare
-
+fiocco a quadri
 foglie di carota matura
 tronco arenato
 lenticchie d'acqua
 lenticchie d'acqua in fiore
 
+fiocco a righe
+papillon a pois
+jabot a quadri
 
-
-
-
-
+corona di fiori azzurri
 albero a punta
 alberello a punta
 ceppo di albero a punta
 albero a punta rinsecchito
-
-
+corona di fiori rossi
+corona di fiori viola
 palma grande
 alberello di palma
 ceppo di palma
 albero di Baccamela
 
 ceppo di albero di Baccamela
-
+corona di fiori
 albero di Baccamela rinsecchito
 erbetta gialla e verde
 erbetta verde scuro
 erbetta turchese
-
-
+crestina a quadri
+cravatta a righe
 
 strada con striscia verticale
 legno rovinato
@@ -1263,17 +1263,17 @@ catino
 fontana di Horsea
 Castform cambiameteo
 
-
+cilindro a righe
 
 
 
 
 bambola Clefairy
 girandole
-
-
+altalena basculante
+mascherina da notte Wobbuffet
 costruzioni di legno
-
+bavaglino Ditto
 lampione doppio
 
 torcia
@@ -1314,8 +1314,8 @@ erbetta turchese secca
 
 
 
-
-
+corona d'oro
+tiara d'oro
 
 
 roccia Forza
@@ -1649,7 +1649,7 @@ letto stile industriale
 sgabello stile industriale
 panchina stile industriale
 scrivania stile industriale
-
+scaffali stile industriale
 letto pop
 sedia pop
 divano pop
@@ -1791,7 +1791,7 @@ portasciugamani
 estrattore d'aria grande
 cono stradale
 tubi di ferro
-
+indizio habitat 1
 schermo a parete
 sgabello elegante
 portamatite
@@ -1801,7 +1801,7 @@ porta di legno rustica
 bocchetta per l'acqua calda
 cartastraccia
 lettore CD
-
+indizio habitat 1
 tappeto intrecciato
 tappeto soffice
 tappeto di pizzo
@@ -1819,7 +1819,7 @@ ponteggio di ferro
 
 pizza
 patatine fritte
-
+indizio habitat 1
 seme di Baccamela
 
 
@@ -1845,7 +1845,7 @@ fotocopiatrice
 saracinesca
 lettore di schede
 riso e curry
-
+motivo a cuori pastello
 alimentatore a commutazione
 minigeneratore
 cannone
@@ -1950,7 +1950,7 @@ tassello misterioso
 tassello misterioso
 tassello misterioso
 tassello misterioso
-
+motivo a cuori
 tubo di ferro orizzontale
 tubo di ferro a curva discendente
 tubo di ferro a croce verticale
@@ -1962,10 +1962,10 @@ tubo di ferro a T
 tubo di ferro a curva orizzontale
 tubo di ferro a T orizzontale
 tubo di ferro a croce orizzontale
-
-
-
-
+motivo Team Rocket
+motivo Ditto a quadri
+motivo cielo incantato
+motivo Liepard
 tetto a pannelli decorativo
 tetto a pannelli piatto
 tetto Magikarp
@@ -1982,7 +1982,7 @@ tetto di tela piatto
 tetto di tela spiovente
 tetto di tela sporgente
 tetto di tela rientrante
-
+motivo bonbon
 tronchetto per sedersi
 bordura di mattoni (lunga)
 bordura di mattoni (corta)
@@ -1991,7 +1991,7 @@ libri in disordine
 Polvostella
 
 
-
+toast dolce decorato
 
 giornale malridotto
 libro malridotto
@@ -2000,7 +2000,7 @@ lettera malridotta
 documenti malridotti
 tablet malridotto
 cellulare malridotto
-
+confettura da Maestro
 tegole ondulate piatte
 tappeto Slowpoke
 tappeto Charizard
@@ -2108,17 +2108,17 @@ zerbino Poké Ball
 puleggia
 cavo
 set di giochi da spiaggia
-
-
+drone
+palco fotografico B
 frammenti di metallo
 roccia rovente raffreddata
 dissuasore ad arco (foglie)
 
 
 
-
-
-
+letto goloso
+divano goloso
+lampada golosa
 
 lava
 bacca rovinata
@@ -2148,11 +2148,11 @@ poster natura selvaggia
 poster onde impetuose
 poster incandescenza
 sparabolle
-
-
-
-
-
+regalo di Fennekin
+regalo di Braixen
+regalo di Delphox
+pouf goloso
+tavolo goloso
 montagna di sabbia
 cuscino a conchiglia
 set di progetti "Muri sfumati"
@@ -2195,7 +2195,7 @@ mappa del tesoro nº 6
 "Squadra di ricerca (note di B)" 1
 "Squadra di ricerca (note di B)" 2
 "Il Cosmo - Esito del sondaggio"
-
+schermo a parete enorme
 
 regalo di Jirachi
 regalo di Shellder
@@ -2259,24 +2259,24 @@ regalo di Bruxish
 regalo di Wimpod
 regalo di Golisopod
 regalo di Pincurchin
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+regalo di Swirlix
+regalo di Slurpuff
+regalo di Caterpie
+regalo di Metapod
+regalo di Butterfree
+regalo di Doduo
+regalo di Dodrio
+regalo di Snubbull
+regalo di Granbull
+regalo di Skitty
+regalo di Delcatty
+regalo di Turtwig
+regalo di Grotle
+regalo di Torterra
+regalo di Cresselia
+regalo di Petilil
+regalo di Lilligant
+regalo di Milcery
 ♪ Mare ♪
 ♪ Violapoli ♪
 ♪ Sub ♪
@@ -2287,8 +2287,8 @@ regalo di Pincurchin
 ♪ Latermore ♪
 ♪ Garrafopoli ♪
 ♪ Hotel Z ♪
-
-
+schermo a parete verticale
+cabina di prova
 motivo Trasformazione
 muro elegante
 muro d'epoca
@@ -2337,17 +2337,17 @@ soprammobile Sub Ball
 soprammobile Rete Ball
 soprammobile Esca Ball
 roccia blu scavata
-
+espositore per accessori
 Baccamela
 
-
-
-
-
-
-
-
-
+schermo a parete enorme
+schermo a parete verticale
+cabina di prova
+espositore per accessori
+appendiabiti
+mensola a muro
+luce da studio fotografico (stativo)
+luce da studio fotografico (asta)
 set di progetti "Colonne di legno"
 set di progetti "Muri di mattoni"
 set di progetti "Colonne di pietra"
@@ -2387,17 +2387,17 @@ set di progetti "Interni solidi"
 set di progetti "Interni metallici"
 set di progetti "Interni moderni"
 set di progetti "Strade con striscia"
-
-
-
-
-
-
-
-
-
-
-
+luce da studio fotografico (faro)
+sagoma per foto grande
+adesivo Gengar
+adesivo Pikachu
+adesivo Psyduck
+adesivo Slowpoke
+adesivo Meowth
+adesivo Porygon
+adesivo a cuori
+adesivo a stelline
+adesivo luccichio
 
 
 
@@ -2450,6 +2450,14 @@ roccia gialla scavata
 roccia rossa scavata
 roccia bianca scavata
 parete divisoria grande
+adesivo punto interrogativo
+adesivo punto esclamativo
+adesivo a fiorellini
+adesivo Drifloon
+adesivo Iper Raggio
+
+segnaposizione grande
+segnaposizione
 
 
 
@@ -2472,33 +2480,25 @@ parete divisoria grande
 
 
 
+luce decorativa a cuore
+palloncini scenografici
+futon
+fiori adorabili
+fiori adorabili
+fiori adorabili
+fiori adorabili
+fiori adorabili
+semi di fiore adorabile
+semi di fiore adorabile
+semi di fiore adorabile
+semi di fiore adorabile
+semi di fiore adorabile
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bambola Butterfree
+trenino giocattolo
+trombetta popi-popi
+dado morbido
 regalo di Farfetch'd
 regalo di Cubone
 regalo di Marowak
@@ -2536,18 +2536,18 @@ resti di pietra da costruzione
 resti di metallo
 pezzi di legno spezzati
 
+appendiabiti
 
 
 
 
 
 
-
-
+mensola a muro
 frammenti di pietra
-
-
-
+luce da studio fotografico (stativo)
+luce da studio fotografico (asta)
+luce da studio fotografico (faro)
 
 fiori di campo
 fiori di campo
@@ -2576,7 +2576,7 @@ cespuglio rigoglioso
 cespuglio rigoglioso
 cespuglio rigoglioso
 cespuglio rigoglioso
-
+segnaposizione grande
 
 soprammobile Poké Ball
 soprammobile Mega Ball
@@ -2593,11 +2593,11 @@ motivo corallino
 motivo corallino vivace
 motivo a tutto Ditto
 motivo Ditto danzante
-
-
-
-
-
+♪ Porto Selcepoli ♪
+♪ Cuoripoli (Giorno) ♪
+♪ Arena delle Virtù ♪
+♪ Riprese al Pokéwood! ♪
+♪ Salone Camerino ♪
 Centro Pokémon Landa
 Centro Pokémon Monti
 Centro Pokémon Costa
@@ -2638,26 +2638,26 @@ Fontana di Pikachu
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+letto goloso
+divano goloso
+lampada golosa
+pouf goloso
+tavolo goloso
+foto a parete
+reperto grande stiloso
+portaccessori
+palco fotografico A
+Cramorant assetato
+Poliwag bruciaincenso
+bonsai Torterra
+cartella scolastica
+Pokégingillo
+scatola magica
+scultura di palloncini
+televisore a tubo catodico
+tenda grande (destra)
+tenda grande (sinistra)
+cannone sparafumo
 rivestimento di pietra
 muro di legno
 pavimento di pietra elegante
@@ -2741,16 +2741,16 @@ motivo floreale
 motivo a stelle
 motivo curry
 motivo Trasformazione
-
-
-
-
-
-
-
-
-
-
+festone con anelli di carta
+pianoforte a coda
+divisorio a listelli con ripiano
+divisorio a listelli
+camicie piegate
+segnaposizione
+luce decorativa a cuore
+palloncini scenografici
+futon
+trenino giocattolo
 poster con palloncini
 poster con chiaro di luna
 poster con bibita
@@ -2792,13 +2792,13 @@ muro Centro Pokémon (sopra)
 muro Centro Pokémon (centro)
 muro Centro Pokémon (base)
 Ricerca strumenti
-
-
-
-
-
-
-
+trombetta popi-popi
+dado morbido
+foto a parete
+portaccessori
+motivo neon pop
+cartella scolastica
+Pokégingillo
 palloncino di bianco
 palloncino di rosso
 palloncino di giallo
@@ -2905,11 +2905,11 @@ kit Casupola stile spiaggia
 kit Casetta stile spiaggia
 kit Casa stile spiaggia
 kit Centro Pokémon Costa
-
+scatola magica
 kit Generatore eolico
 kit Generatore idrico
 kit Generatore termico
-
+scultura di palloncini
 kit Fontana di Pikachu
 
 
@@ -2922,11 +2922,11 @@ kit Tana stile urbano
 kit Casupola stile urbano
 kit Casetta stile urbano
 kit Casa stile urbano
-
+televisore a tubo catodico
 kit Parchetto della guarigione
 kit Casa rosa
-
-
+tenda grande (destra)
+tenda grande (sinistra)
 kit Edificio brillantino (1º piano)
 kit Edificio brillantino (2º piano)
 kit Edificio brillantino (3º piano)
@@ -2943,6 +2943,9 @@ kit Pokémon-Market
 kit Murale misterioso
 kit Punto ricarica
 kit Casupola arancione
+cannone sparafumo
+festone con anelli di carta
+pianoforte a coda
 
 
 
@@ -2989,16 +2992,13 @@ kit Casupola arancione
 
 
 
+divisorio a listelli con ripiano
+divisorio a listelli
+camicie piegate
 
-
-
-
-
-
-
-
-
-
+Miele
+motivo a cuori pastello
+motivo a cuori
 legno soffice
 pavimento d'erba
 muro di legno chiaro
@@ -3011,7 +3011,7 @@ muro d'oro
 muro d'oro elegante
 muro cielo stellato
 muro di cristallo
-
+motivo Team Rocket
 muro di ferro
 muro di ferro elegante
 muro di bronzo
@@ -3229,7 +3229,7 @@ tronco verticale
 torcia
 lampione con fungo luminoso
 girandole
-
+altalena basculante
 
 cartello
 scala di legno
@@ -3394,7 +3394,7 @@ letto stile industriale
 sgabello stile industriale
 panchina stile industriale
 scrivania stile industriale
-
+scaffali stile industriale
 sedia da ufficio
 scrivania da ufficio
 mobiletto da ufficio
@@ -3572,21 +3572,21 @@ braciere
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+motivo Ditto a quadri
+motivo cielo incantato
+motivo Liepard
+motivo bonbon
+motivo neon pop
+motivo a cuori pastello
+motivo a cuori
+motivo Team Rocket
+motivo Ditto a quadri
+motivo cielo incantato
+motivo Liepard
+motivo bonbon
+motivo neon pop
+adesivo a cuori
+adesivo a stelline
 lampada meteora
 
 
@@ -3789,13 +3789,13 @@ indizio habitat 1
 ♪ Lotta! (Capopalestra) 1 ♪
 ♪ Villaggio Giubilo ♪
 ♪ Area Sud ♪
-
-
-
-
-
-
-
+adesivo luccichio
+adesivo punto interrogativo
+adesivo punto esclamativo
+adesivo a fiorellini
+adesivo Iper Raggio
+adesivo Gengar
+adesivo Pikachu
 ♪ Accademia ♪
 ♪ Area Zero ♪
 ♪ Lotta! (Capopalestra) 2 ♪
@@ -3948,16 +3948,16 @@ Distorservizio
 Facilsaglio
 Ciondolochiaro
 Zoomlente
-
-
-
-
-
-
-
-
-
-
+adesivo Psyduck
+adesivo Slowpoke
+adesivo Meowth
+adesivo Porygon
+adesivo Drifloon
+set di progetti "Tende grandi"
+set di progetti "Luci da studio fotografico"
+set di progetti "Divisori a listelli"
+set di progetti "Segnaposizione"
+asta per tenda grande
 Medaglia Susso
 Medaglia Coscata
 Medaglia Tuovo
@@ -3966,12 +3966,12 @@ Medaglia Anime
 Medaglia Palode
 Medaglia Vulcono
 Medaglia Torra
+asta per tenda semplice
+aggiornamento ricerca oggetti
 
-
-
-
-
-
+palco fotografico A
+asta per tenda grande
+asta per tenda semplice
 
 
 PP-su
@@ -4124,7 +4124,7 @@ regalo di Misdreavus
 regalo di Steelix
 regalo di Scizor
 regalo di Heracross
-
+regalo di Delibird
 regalo di Porygon2
 regalo di Tyrogue
 regalo di Hitmontop
@@ -4598,3 +4598,186 @@ trofeo di nasconditto
 trofeo di nasconditto
 trofeo di nasconditto
 trofeo di nasconditto
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+"Super Allenamento TV vol. 10"
+"A spasso per Luminopoli vol. 35"
+"L'atelier del benessere vol. 14"
+"Voci di strada (luglio)"
+"PokéWeek nº 237"
+"Kanto Style (aprile)"
+"PalDea vol. 20"
+"Alto voltaggio (maggio)"
+"Il Capopalestra (speciale)"
+
+"I vostri antistress"
+"Io e Drifloon"
+"Musicisti cercansi"
+"Il quesito Pokémon nº 53"
+"Corriere di Cuoripoli"
+"Diario di Amy"
+"Cose carine sui Pokémon"
+"Diario del mio nuovo lavoro"
+"Test della personalità infallibile"
+"Programmazione TV (01/10)"
+"Speciale: un duo da amare"
+"Bozza nuova canzone"
+"Per la tua compagna di banco"
+diario di una persona lontana A
+diario di una persona lontana B
+diario di una persona lontana C
+diario di una persona lontana D
+diario di una persona lontana E
+palco fotografico B
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+pacco regalo bianco
+pacco regalo rosso
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+motivo a cuori pastello
+motivo a cuori
+motivo Team Rocket
+motivo Ditto a quadri
+motivo cielo incantato
+motivo Liepard
+motivo bonbon
+motivo neon pop

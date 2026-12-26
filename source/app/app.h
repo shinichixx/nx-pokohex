@@ -38,6 +38,7 @@ class App {
     App(Platform& platform, ui::Fonts& fonts);
     void update(const Input& in);
     void draw(ui::Canvas& c);
+    void setDark(bool dark);  // follow the system theme
     bool wantsQuit() const { return quit_; }
     bool dirty = true;
 
@@ -56,13 +57,28 @@ class App {
     void refreshLists();
 
     // drawing helpers
-    void panel(ui::Canvas& c, int x, int y, int w, int h, bool raised = false);
-    void rowBg(ui::Canvas& c, int x, int y, int w, int h, bool selected, bool focused);
-    void badge(ui::Canvas& c, int x, int y, const std::string& text, ui::Color bg, ui::Color fg, ui::Align align = ui::Align::Left);
+    // `hot` means the row under it has the focus color, so everything on it turns white.
+    void card(ui::Canvas& c, int x, int y, int w, int h);
+    void sheet(ui::Canvas& c, int x, int y, int w, int h);  // modal background with shadow
+    // Text centered vertically on cy (by cap height). Returns the drawn width.
+    int text(ui::Canvas& c, int x, int cy, const std::string& s, int size, ui::Color col, bool bold = false, int maxW = -1,
+             ui::Align align = ui::Align::Left);
+    // Separator or selection for visible row i of a card at (x, w). Returns whether the row is hot.
+    bool listRow(ui::Canvas& c, int x, int y, int w, int h, int i, int sel, bool focused, int inset);
+    int badge(ui::Canvas& c, int right, int cy, const std::string& label, ui::Color col, bool hot);  // returns the next right edge
+    void toggle(ui::Canvas& c, int right, int cy, bool on, bool hot);
+    void check(ui::Canvas& c, int cx, int cy, bool on, bool hot);
+    void chevron(ui::Canvas& c, int right, int cy, bool hot);
+    void searchField(ui::Canvas& c, int x, int y, int w, const std::string& query);
+    void stepper(ui::Canvas& c, int x, int y, int w, const std::string& label);  // L [label] R
+    void button(ui::Canvas& c, int x, int y, int w, int h, const std::string& glyph, const std::string& label, ui::Color bg, ui::Color fg);
+    void notice(ui::Canvas& c, int x, int y, int w, const std::string& body);
+    void scrollbar(ui::Canvas& c, int x, int y, int h, int top, int visible, int total);
     void buttonGlyph(ui::Canvas& c, int cx, int cy, const std::string& label);
-    void drawHints(ui::Canvas& c, const std::vector<std::pair<std::string, std::string>>& hints);
-    void drawIcon(ui::Canvas& c, const ui::Image* img, int x, int y, int size, bool plate = true);
-    void progressBar(ui::Canvas& c, int x, int y, int w, int h, float t, ui::Color fill);
+    void buttonGlyph(ui::Canvas& c, int cx, int cy, const std::string& label, ui::Color bg, ui::Color fg);
+    void drawHints(ui::Canvas& c, const std::vector<std::pair<std::string, std::string>>& hints, bool dimmed = false);
+    void drawIcon(ui::Canvas& c, const ui::Image* img, int x, int y, int size, bool hot = false);
+    void progressBar(ui::Canvas& c, int x, int y, int w, int h, float t, ui::Color fill, bool hot = false);
 
     std::string itemName(int id) const;
     std::string villagerName(int index) const;
@@ -77,7 +93,7 @@ class App {
     void updateEditor(const Input& in);
     void drawSources(ui::Canvas& c);
     void drawEditor(ui::Canvas& c);
-    void drawHeader(ui::Canvas& c);
+    void drawBrand(ui::Canvas& c, int x, int y);
     void drawSidebar(ui::Canvas& c);
 
     void openSource(int index);

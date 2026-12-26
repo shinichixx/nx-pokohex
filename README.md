@@ -15,7 +15,8 @@ A big part of version 1.2 comes from **[Pokopia-Editor](https://github.com/cycal
 
 **What we took**
 
-- The names of everything added in 3.0.0 (items, residents, Pokédex entries, habitats, recipes, reactions), and the new item icons
+- The names of everything added in 3.0.0 (items, residents, Pokédex entries, habitats, recipes, reactions) in all nine languages, and the new item icons
+- Notes that tell apart items with the same name, such as what a sapling grows into
 - The Collection section: outfits, hairstyles, Human Records, Ancient Artifacts, Highlight Reel, photo frames and filters
 - The Quests section, with its quest names and the rules for completing a quest
 - The accessories residents wear
@@ -41,6 +42,8 @@ The idea of editing saves on the console itself was inspired by [PKSE](https://g
 <img src="docs/screenshots/residents.png" width="400"> <img src="docs/screenshots/catalogue.png" width="400">
 <img src="docs/screenshots/collection.png" width="400"> <img src="docs/screenshots/quests.png" width="400">
 </p>
+
+The app follows the Switch's own theme: light with Basic White, black with Basic Black (System Settings > Themes).
 
 ## What it edits
 
@@ -71,7 +74,7 @@ PokoHex stops at 2.0.1. PoKoHeX's 3.0.0 offsets were found by comparing one save
 
 - **Only adding items and changing Life Coins have been confirmed on a real console with a 3.0.0 save.** Everything else has only been checked on desktop with copies of real saves. Keep a backup (PoKoHeX makes one before every write).
 - **Unlocking an outfit didn't work when tested on the console.** PoKoHeX writes the same value to the save as Pokopia-Editor does, so the cause isn't known yet. Hairstyles are stored the same way and may have the same problem.
-- **Names added in 3.0.0 are in English only**, whatever language you pick. 136 of the 334 new items have no icon of their own.
+- **Some text stays in English**, whatever language you pick: the menus, some quest and outfit names, and some item notes. 136 of the 334 items added in 3.0.0 have no icon of their own.
 - Patterns aren't offered for items added in 3.0.0, only colours.
 
 The map editor and Photo Ops from PokoHex are not included.
@@ -135,6 +138,7 @@ Desktop tests. These are unit tests plus an end-to-end UI run on a synthetic sav
 ```
 make -f Makefile.host test     # needs g++, libfreetype-dev, zlib1g-dev, fonts-noto-cjk
 make -f Makefile.host shots    # also writes screenshots to host_out/shots/
+./host_build/pokonx_host --shots --dark    # the same in the dark theme
 ```
 
 On every push to `main`, GitHub Actions builds `PoKoHeX.nro` and commits it to the `build` branch. Pushing a `v*` tag also attaches the `.nro` to a release.
@@ -157,6 +161,7 @@ PoKoHeX is not affiliated with Nintendo, The Pokémon Company, Game Freak or Cre
 * **[PKSE](https://github.com/kiasta/PKSE) by kiasta.** It inspired editing saves directly on the console.
 * [devkitPro](https://devkitpro.org) and [libnx](https://github.com/switchbrew/libnx): the toolchain and system library that build and run the `.nro`.
 * [FreeType](https://freetype.org): draws all the text.
+* [Inter](https://github.com/rsms/inter) by The Inter Project Authors (SIL Open Font License, see `romfs/font/OFL.txt`): the typeface. Japanese, Chinese and Korean text uses the Switch's own fonts.
 * [zlib](https://zlib.net): unpacks and repacks the save file, and reads and writes JKSV zips.
 * [stb](https://github.com/nothings/stb) by Sean Barrett: stb_image loads the icons, and stb_image_write saves the screenshots in the test run.
 * PoKoHeX for Switch is licensed under GPLv3, the same license as PokoHex. See `LICENSE`.

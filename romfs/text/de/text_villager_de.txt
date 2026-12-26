@@ -219,7 +219,7 @@ Quappo
 Quaxo
 Bauleiter Granforgita
 Chefkoch Schlaraffel
-
+Botogel
 Kicklee
 Smogon
 Pinsir
@@ -586,8 +586,8 @@ Quabbel
 Quabbel
 Apoquallyp
 Apoquallyp
-
-
+Flauschling
+Sabbaione
 Schligda
 Schligdri
 Mamolida
@@ -612,35 +612,35 @@ Britzigel
 
 
 
+Raupy
+Safcon
+Smettbo
+Dodu
+Dodri
+Snubbull
+Granbull
+Eneco
+Enekoro
+Chelast
+Chelcarain
+Chelterrar
+Cresselia
+Lilminip
+Dressella
+Fynx
+Rutena
+Fennexis
+Hokumil
+Pokusan
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Dodu A
+Dodu B
+Dodri A
+Dodri B
+Dodri C
 
 
 

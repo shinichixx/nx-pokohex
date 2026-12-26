@@ -219,7 +219,7 @@ Tartard
 Tarpaud
 Cheffelina
 Rongragoût
-
+Cadoizo
 Kicklee
 Smogo
 Scarabrute
@@ -586,8 +586,8 @@ Viskuse
 Viskuse
 Moyade
 Moyade
-
-
+Sucroquin
+Cupcanaille
 Taupikeau
 Triopikeau
 Mamanbo
@@ -612,35 +612,35 @@ Wattapik
 
 
 
+Chenipan
+Chrysacier
+Papilusion
+Doduo
+Dodrio
+Snubbull
+Granbull
+Skitty
+Delcatty
+Tortipouss
+Boskara
+Torterra
+Cresselia
+Chlorobule
+Fragilady
+Feunnec
+Roussil
+Goupelin
+Crèmy
+Charmilly
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Doduo A
+Doduo B
+Dodrio A
+Dodrio B
+Dodrio C
 
 
 

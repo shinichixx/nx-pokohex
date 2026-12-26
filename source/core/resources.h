@@ -29,10 +29,12 @@ extern const char* const kLanguageCodes[9];
 extern const char* const kLanguageNames[9];
 constexpr int kLanguageCount = 9;
 
-// Strings for one language. Entries a language lacks (such as everything added in 3.0.0) fall back to English.
+// Strings for one language. Entries a language lacks fall back to English.
 struct GameStrings {
     std::vector<std::string> items, villagers, areas, skills, reactions, photoops, photoframes, photofilters, dex, habitats;
-    std::vector<Entry> itemSource;  // non-empty item names, ordered by id
+    std::vector<std::string> itemNotes;         // what tells items with the same name apart, by item id; mostly empty
+    std::vector<std::string> wardrobe, quests;  // by id; empty where only the English name in byte/ is known
+    std::vector<Entry> itemSource;              // non-empty item names with their note, ordered by id
     explicit GameStrings(const std::string& lang);
 };
 
