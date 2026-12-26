@@ -145,6 +145,19 @@ void Canvas::circle(float cx, float cy, float r, Color c) {
         }
 }
 
+void Canvas::slice(float cx, float cy, float inner, float outer, float from, float to, float gap, Color c) {
+    int x0 = (int)std::floor(cx - outer - 1), y0 = (int)std::floor(cy - outer - 1), d = (int)std::ceil(2 * outer) + 3;
+    Rect rr = intersect({x0, y0, d, d}, clip_);
+    float fx = -std::sin(from), fy = std::cos(from), tx = std::sin(to), ty = -std::cos(to);  // normals pointing inwards
+    for (int yy = rr.y; yy < rr.y + rr.h; yy++)
+        for (int xx = rr.x; xx < rr.x + rr.w; xx++) {
+            float dx = xx + 0.5f - cx, dy = yy + 0.5f - cy, r = std::sqrt(dx * dx + dy * dy);
+            float side = std::min(dx * fx + dy * fy, dx * tx + dy * ty) - gap / 2;
+            float cov = std::clamp(std::min({outer - r, r - inner, side}) + 0.5f, 0.0f, 1.0f);
+            if (cov > 0) blend(xx, yy, c, (int)(cov * 255));
+        }
+}
+
 void Canvas::hgradient(int x, int y, int w, int h, Color a, Color b) {
     for (int i = 0; i < w; i++) {
         float t = w > 1 ? (float)i / (w - 1) : 0;
@@ -166,6 +179,14 @@ void Canvas::vgradient(int x, int y, int w, int h, Color a, Color b) {
 void Canvas::image(const Image& img, int x, int y, int w, int h, uint8_t opacity) {
     if (img.w == 0 || img.h == 0 || w <= 0 || h <= 0) return;
     Rect rr = intersect({x, y, w, h}, clip_);
+    if (img.w == w && img.h == h) {  // photos are prepared at the size they are shown
+        for (int yy = rr.y; yy < rr.y + rr.h; yy++)
+            for (int xx = rr.x; xx < rr.x + rr.w; xx++) {
+                uint32_t p = img.px[(size_t)(yy - y) * w + (xx - x)];
+                blend(xx, yy, Color((uint8_t)p, (uint8_t)(p >> 8), (uint8_t)(p >> 16), opacity), (int)(p >> 24));
+            }
+        return;
+    }
     float sx = (float)img.w / w, sy = (float)img.h / h;
     for (int yy = rr.y; yy < rr.y + rr.h; yy++) {
         float fy = (yy - y + 0.5f) * sy - 0.5f;

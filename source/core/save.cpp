@@ -129,6 +129,22 @@ bool Villager::isEmpty() const {
     return true;
 }
 
+std::string Villager::metDate() const {
+    static const char* const months[] = {"January", "February", "March",     "April",   "May",      "June",
+                                         "July",    "August",   "September", "October", "November", "December"};
+    const uint8_t* p = d_ + 0x16A;  // year, month, day, hour, minute, second
+    int year = rd16(p), month = rd16(p + 2), day = rd16(p + 4);
+    if (year < 2020 || year >= 2100 || month < 1 || month > 12 || day < 1 || day > 31) return "";
+    return std::to_string(day) + " " + months[month - 1] + " " + std::to_string(year);
+}
+
+int Villager::metAfterMinutes() const {
+    uint32_t bits = rd32(d_ + 0x1B);
+    float seconds;
+    memcpy(&seconds, &bits, 4);
+    return seconds > 0 && seconds < 3.6e7f ? (int)(seconds / 60) : -1;
+}
+
 // ---------------------------------------------------------------- flags
 bool FunctionFlags::get(int index) const {
     if (index < 1 || index >= Count) throw SaveError("Flag index out of range.");
@@ -167,6 +183,8 @@ static const std::map<int, const char*>& flagNames() {
         {114, "PC appraisal unlocked"},
         {133, "PC environment level unlocked"},
         {135, "Workbench Craft option"},
+        {161, "Drone camera (3.0.0)"},
+        {179, "Item search (3.0.0)"},
     };
     return names;
 }
@@ -302,6 +320,47 @@ void PlayerAbilities::learnReaction(int index) {
         if (id == 0 && empty < 0) empty = i;
     }
     if (empty >= 0) setReactionSlot(empty, (uint8_t)index);
+}
+
+void PlayerAbilities::lockFoodBoost(int index) {
+    switch (index) {
+        case 1: ff_[8] &= (uint8_t)~128; break;
+        case 3: ff_[9] &= (uint8_t)~2; break;
+        case 4:
+            ff_[9] &= (uint8_t)~4;
+            ff_[15] &= (uint8_t)~32;
+            break;
+        case 5: ff_[9] &= (uint8_t)~1; break;
+        case 10: ff_[19] &= (uint8_t)~2; break;
+        default: throw SaveError("Choose a move with a food boost.");
+    }
+}
+
+void PlayerAbilities::lockDive() {
+    ff_[18] &= (uint8_t)~16;
+    lockFoodBoost(10);
+}
+
+void PlayerAbilities::forgetSkill(int index) {
+    if (!Skill::isPublic(index)) throw SaveError("Choose a move from the list.");
+    skill(index).forget();
+    if (index == 10) {
+        ff_[7] &= (uint8_t)~1;
+        lockDive();
+    } else if (index == 11) {
+        ff_[7] &= (uint8_t)~2;
+    }
+    if (index == 3) lockLiquidAbsorption();
+    if (hasFoodBoost(index)) lockFoodBoost(index);
+    for (int i = 0; i < SkillWheelCount; i++)
+        if (skillWheel()[i] == index) skillWheel()[i] = 0;
+}
+
+void PlayerAbilities::forgetReaction(int index) {
+    if (!Reaction::isPublic(index) || index >= reactionCount_) throw SaveError("Choose a reaction from the list.");
+    reaction(index).forget();
+    for (int i = 0; i < ReactionWheelCount; i++)
+        if (reactionSlot(i) == index) setReactionSlot(i, 0);
 }
 
 uint8_t PlayerAbilities::skillSlot(int slot) const {

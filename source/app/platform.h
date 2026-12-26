@@ -21,6 +21,8 @@ enum Btn : uint32_t {
     BtnDown = 1u << 11,
     BtnLeft = 1u << 12,
     BtnRight = 1u << 13,
+    BtnLS = 1u << 14,  // stick clicks
+    BtnRS = 1u << 15,
 };
 
 struct Input {

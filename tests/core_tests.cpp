@@ -4,6 +4,8 @@
 #include <functional>
 #include <string>
 
+#include "../source/core/extras.h"
+#include "../source/core/photos.h"
 #include "../source/core/save.h"
 #include "../source/core/storage.h"
 #include "../source/core/zip.h"
@@ -461,7 +463,220 @@ static void testDescribeChanges() {
     s.flags().set(82, true);
     auto l = lines();
     for (auto& x : l) printf("  change: %s\n", x.c_str());
-    CHECK(l.size() == 10);
+    CHECK(l.size() == 12);  // both wheels changed too
+}
+
+static int upgradeNamed(const std::string& name) {
+    auto& all = upgradeinfo::all();
+    for (size_t i = 0; i < all.size(); i++)
+        if (name == all[i].name) return (int)i;
+    return -1;
+}
+
+static void testUpgrades() {
+    using upgradeinfo::Group;
+    auto s = emptySave(SaveLayout::Version600);
+    for (size_t i = 0; i < upgradeinfo::all().size(); i++) {
+        auto& u = upgradeinfo::all()[i];
+        CHECK(u.needs < (int)i && (u.needs < 0 || upgradeinfo::all()[u.needs].group == u.group));
+        for (int f : u.flags) CHECK(FunctionFlags::isKnown(f));
+    }
+    int paint = upgradeNamed("Painting"), patterns = upgradeNamed("Paint patterns");
+    setUpgrade(s, patterns, true);
+    CHECK(hasUpgrade(s, paint) && s.flags().get(77) && s.flags().get(79) && !s.flags().get(78));
+    setUpgrade(s, paint, false);
+    CHECK(!s.isEdited());
+    setUpgrade(s, upgradeNamed("Workbench"), true);
+    CHECK(s.flags().get(3) && s.flags().get(135));
+    setUpgrade(s, upgradeNamed("Workbench"), false);
+    CHECK(upgradeLevel(s, Group::Bag) == 0);
+    setUpgradeLevel(s, Group::Bag, 3);
+    CHECK(upgradeLevel(s, Group::Bag) == 3 && s.flags().get(65) && !s.flags().get(66));
+    setUpgradeLevel(s, Group::Bag, 1);
+    CHECK(upgradeLevel(s, Group::Bag) == 1 && !s.flags().get(64));
+    CHECK(throws([&] { setUpgradeLevel(s, Group::PP, 5); }));
+    CHECK(throws([&] { setUpgrade(s, 99, true); }));
+    auto old = emptySave(SaveLayout::Version381);
+    CHECK(throws([&] { setUpgrade(old, upgradeNamed("Drone camera"), true); }));
+    CHECK(upgradeinfo::inGroup(Group::Ability, old.layout()).size() + 2 == upgradeinfo::inGroup(Group::Ability, s.layout()).size());
+}
+
+static void testForgetAndLock() {
+    auto s = emptySave(SaveLayout::Version600);
+    auto a = s.abilities();
+    for (int i : {1, 3, 4, 5, 10, 11}) {
+        a.learnSkill(i);
+        if (i == 10) a.unlockDive();
+        if (i == 3) a.unlockLiquidAbsorption();
+        if (PlayerAbilities::hasFoodBoost(i)) a.unlockFoodBoost(i);
+        CHECK(a.isSkillLearned(i));
+        a.forgetSkill(i);
+        CHECK(!a.isSkillLearned(i));
+        CHECK(!s.isEdited());  // nothing is left behind, on the wheel or in the flags
+    }
+    a.learnReaction(6);
+    a.learnReaction(7);
+    a.forgetReaction(6);
+    CHECK(!a.reaction(6).learned() && a.reactionSlot(0) == 0 && a.reactionSlot(1) == 7);
+    a.forgetReaction(7);
+    CHECK(!s.isEdited());
+    CHECK(throws([&] { a.forgetSkill(7); }));
+    CHECK(throws([&] { a.forgetReaction(0); }));
+
+    auto c = s.catalogue();
+    for (int t = 0; t < kCatalogueTypeCount; t++) {
+        auto type = (CatalogueType)t;
+        if (!Catalogue::canLock(type)) {
+            CHECK(throws([&] { c.lock(type, c.entries(type)[0].value); }));
+            continue;
+        }
+        c.unlockAll(type);
+        CHECK(c.count(type) == (int)c.entries(type).size());
+        for (auto& e : c.entries(type)) c.lock(type, e.value);
+        CHECK(c.count(type) == 0 && !s.isEdited());
+    }
+    // Locking one habitat takes only its own Pokemon off the page.
+    c.unlockAll(CatalogueType::Pokedex);
+    int first = c.entries(CatalogueType::Habitats)[0].value, second = c.entries(CatalogueType::Habitats)[1].value;
+    c.unlock(CatalogueType::Habitats, first);
+    auto only = s.data();
+    c.unlock(CatalogueType::Habitats, second);
+    CHECK(s.data() != only);
+    c.lock(CatalogueType::Habitats, second);
+    CHECK(s.data() == only);
+    auto before = s;
+    c.lock(CatalogueType::Habitats, first);
+    auto l = describeChanges(before, s);
+    CHECK(l.size() == 1 && l[0].find("Habitats") == 0);
+}
+
+static void testResidentGifts() {
+    auto s = emptySave(SaveLayout::Version600);
+    auto v = s.villager(14);
+    CHECK(v.metDate().empty() && v.metAfterMinutes() == -1);
+    v.setThankPoints(300);
+    v.setReceivedPresentLevel(2);
+    CHECK(v.thankPoints() == 300 && v.receivedPresentLevel() == 2 && v.friendship() == 0 && !v.waitingForPresent());
+    CHECK(differingBytes(s, s.asOpened()) == 3);
+    auto before = s.asOpened();
+    CHECK(describeChanges(before, s).size() == 2);
+    uint8_t* p = s.data().data() + 14 * Villager::SIZE;
+    wr16(p + 0x16A, 2026);
+    wr16(p + 0x16C, 11);
+    wr16(p + 0x16E, 14);
+    float seconds = 7265;
+    memcpy(p + 0x1B, &seconds, 4);
+    CHECK(v.metDate() == "14 November 2026" && v.metAfterMinutes() == 121);
+}
+
+static void testBagTools() {
+    auto s = emptySave(SaveLayout::Version600);
+    s.item(5).set(404, 9);
+    s.item(9).set(3, 1);
+    s.item(20).set(404, 2);
+    s.item(125).set(7, 4);
+    auto start = s;
+    sortBag(s, false);
+    CHECK(s.item(0).itemId() == 3 && s.item(1).count() == 9 && s.item(2).count() == 2 && s.item(3).isEmpty());
+    CHECK(s.item(125).itemId() == 7 && s.item(5).isEmpty());
+    auto l = describeChanges(start, s);
+    CHECK(l.size() == 1 && l[0].find("Bag rearranged") == 0);
+    sortBag(s, true);
+    for (int i = 0; i < 2; i++) CHECK(game::strings().items[s.item(i).itemId()] <= game::strings().items[s.item(i + 1).itemId()]);
+    int moved = s.item(0).itemId();
+    swapSlots(s, 0, 129);
+    CHECK(s.item(0).isEmpty() && s.item(129).itemId() == moved);
+    CHECK(throws([&] { swapSlots(s, 0, 130); }));
+
+    std::string text = exportBag(start, "saved today");
+    CHECK(countBag(text) == 4);
+    CHECK(importBag(s, text) == 0);
+    auto bag = [](SaveFile& f) {
+        auto p = f.data().begin() + f.layout().inventoryOffset;
+        return std::vector<uint8_t>(p, p + SaveLayout::InventoryCount * Item::SIZE);
+    };
+    CHECK(bag(s) == bag(start));
+    // A damaged file must not touch the bag.
+    for (auto& bad : {std::string("hello"), text + "3 00000001\n", text + "130 00000001 1\n", text + "5 00000001 1\n",
+                      text + "6 00000000 1\n", text + "6 00000001 256\n"}) {
+        CHECK(throws([&] { importBag(s, bad); }));
+        CHECK(bag(s) == bag(start));
+    }
+    // Items the game version of this save doesn't have are left out.
+    int newItem = 0;
+    for (int i = 1; i < 6000 && !newItem; i++)
+        if (game::newIn300("item", i) && !game::english().items[i].empty()) newItem = i;
+    CHECK(newItem != 0);
+    s.item(40).set((uint16_t)newItem, 1);
+    auto old = emptySave(SaveLayout::Version381);
+    CHECK(importBag(old, exportBag(s)) == 1);
+    CHECK(old.item(5).itemId() == 404 && old.item(40).isEmpty());
+}
+
+static void testEditHistory() {
+    auto s = emptySave(SaveLayout::Version600);
+    EditHistory h;
+    h.reset(s);
+    CHECK(!h.record(s) && !h.canUndo() && !h.undo(s) && !h.redo(s));
+    auto a = s.data();
+    s.setLifeCoins(5);
+    CHECK(h.record(s));
+    auto b = s.data();
+    s.catalogue().unlockAll(CatalogueType::Pokedex);
+    s.catalogue().unlockAll(CatalogueType::Habitats);
+    CHECK(h.record(s));
+    auto c = s.data();
+    CHECK(h.undo(s) && s.data() == b);
+    CHECK(h.undo(s) && s.data() == a && !h.canUndo() && !s.isEdited());
+    CHECK(h.redo(s) && s.data() == b);
+    CHECK(h.redo(s) && s.data() == c && !h.canRedo());
+    h.undo(s);
+    for (int i = 6; i < 300; i++) {
+        s.setLifeCoins(i);
+        CHECK(h.record(s, "coins"));
+        CHECK(!h.canRedo());
+    }
+    CHECK(h.undo(s) && s.data() == b);
+    h.redo(s);
+    CHECK(s.lifeCoins() == 299);
+    s.setLifeCoins(300);  // a value changed after a redo is a step of its own
+    h.record(s, "coins");
+    h.undo(s);
+    CHECK(s.lifeCoins() == 299);
+    for (int i = 0; i < 300; i++) {
+        s.setLifeCoins(1000 + i);
+        h.record(s);
+    }
+    int steps = 0;
+    while (h.canUndo()) h.undo(s), steps++;
+    CHECK(steps == (int)EditHistory::MaxSteps);
+}
+
+static void testPhotos() {
+    // Two photos, the second with an EXIF preview inside, an empty slot between them, and a cut-off one.
+    Jpeg one = {0xFF, 0xD8, 0xFF, 0xDA, 0, 2, 1, 0xFF, 0, 2, 0xFF, 0xD0, 3, 0xFF, 0xD9};
+    Jpeg two = {0xFF, 0xD8, 0xFF, 0xE1, 0, 8, 0xFF, 0xD8, 0xFF, 0xFF, 0xD9, 0, 0xFF, 0xDA, 0, 2, 7, 0xFF, 0xD9};
+    constexpr size_t slot = 0x3E800, start = 0x3FFFE;  // the first mark straddles two pieces of the stream
+    std::vector<uint8_t> raw(start + 4 * slot + 50, 0);
+    std::copy(one.begin(), one.end(), raw.begin() + start);
+    std::copy(two.begin(), two.end(), raw.begin() + start + 2 * slot);
+    std::copy(one.begin(), one.end() - 2, raw.begin() + start + 3 * slot);
+    auto z = zlibCompress(raw.data(), raw.size(), 1);
+    std::vector<uint8_t> f(0x40, 0);
+    f.insert(f.end(), z.begin(), z.end());
+    wr32(&f[0], SaveFile::Magic);
+    wr32(&f[0x10], (uint32_t)f.size());
+    f.insert(f.end(), 100, 0xEE);  // unused space after the stream
+    std::string path = "host_build/photos.bin";
+    CHECK(fsutil::writeFile(path, f));
+    CHECK((readPhotos(path) == std::vector<Jpeg>{one, two}));
+    f.resize(0x40 + z.size() / 2);
+    fsutil::writeFile(path, f);
+    CHECK(throws([&] { readPhotos(path); }));
+    f[0] = 0;
+    fsutil::writeFile(path, f);
+    CHECK(throws([&] { readPhotos(path); }));
+    CHECK(throws([&] { readPhotos("host_build/none.bin"); }));
 }
 
 int main() {
@@ -476,6 +691,12 @@ int main() {
     testQuests();
     testAccessories();
     testDescribeChanges();
+    testUpgrades();
+    testForgetAndLock();
+    testResidentGifts();
+    testBagTools();
+    testEditHistory();
+    testPhotos();
     testRejects();
     testSessionBackupRestore();
     testZip();

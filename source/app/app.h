@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 
+#include "../core/extras.h"
+#include "../core/photos.h"
 #include "../core/storage.h"
 #include "../ui/canvas.h"
 #include "../ui/font.h"
@@ -55,6 +57,8 @@ class App {
     void clearBusy();
     bool askNumber(const std::string& header, int current, int minV, int maxV, int& out);
     void refreshLists();
+    // Changes made during this update join the previous undo step if it had the same key (holding a direction on a value).
+    void mergeUndo(const std::string& key) { undoKey_ = key; }
 
     // drawing helpers
     // `hot` means the row under it has the focus color, so everything on it turns white.
@@ -70,6 +74,7 @@ class App {
     void check(ui::Canvas& c, int cx, int cy, bool on, bool hot);
     void chevron(ui::Canvas& c, int right, int cy, bool hot);
     void searchField(ui::Canvas& c, int x, int y, int w, const std::string& query);
+    void segments(ui::Canvas& c, int x, int y, int w, const std::vector<std::string>& names, int on);  // tabs between L and R
     void stepper(ui::Canvas& c, int x, int y, int w, const std::string& label);  // L [label] R
     void button(ui::Canvas& c, int x, int y, int w, int h, const std::string& glyph, const std::string& label, ui::Color bg, ui::Color fg);
     void notice(ui::Canvas& c, int x, int y, int w, const std::string& body);
@@ -86,7 +91,8 @@ class App {
 
    private:
     enum class Screen { Sources, Editor };
-    enum Sec { SecPlayer, SecBag, SecResidents, SecMoves, SecReactions, SecCatalogue, SecCollection, SecQuests, SecFlags, SecSave, SecCount };
+    enum Sec { SecPlayer, SecBag, SecResidents, SecMoves, SecReactions, SecUpgrades, SecCatalogue, SecCollection, SecPhotos,
+               SecQuests, SecFlags, SecSave, SecCount };
 
     void updateImpl(const Input& in);
     void updateSources(const Input& in);
@@ -115,6 +121,16 @@ class App {
     void drawMoves(ui::Canvas& c, ui::Rect r);
     void updateReactions(const Input& in);
     void drawReactions(ui::Canvas& c, ui::Rect r);
+    void updateMoveWheel(const Input& in);
+    void drawMoveWheel(ui::Canvas& c, ui::Rect r);
+    void updateReactionWheel(const Input& in);
+    void drawReactionWheel(ui::Canvas& c, ui::Rect r);
+    void updateUpgrades(const Input& in);
+    void drawUpgrades(ui::Canvas& c, ui::Rect r);
+    void updatePhotos(const Input& in);
+    void drawPhotos(ui::Canvas& c, ui::Rect r);
+    void loadPhotos();    // reads the photos, then prepares one small picture per call
+    void exportPhotos(const std::vector<int>& which);
     void updateCatalogue(const Input& in);
     void drawCatalogue(ui::Canvas& c, ui::Rect r);
     void updateQuests(const Input& in);
@@ -133,6 +149,8 @@ class App {
     void buildQuests();
     void buildFlags();
     void setSection(int sec);
+    void undoRedo(bool redo);
+    std::string appFolder(const std::string& name) const;  // sdmc:/switch/PoKoHeX/<name>
     // Catalogue and Collection share one list screen with different tabs.
     int catFirst() const { return sec_ == SecCollection ? 4 : 0; }
     int catTabs() const { return sec_ == SecCollection ? poko::kCatalogueTypeCount - 4 : 4; }
@@ -141,6 +159,7 @@ class App {
     void withCaution(bool& accepted, const std::string& what, std::function<void()> then);
     void openSlotEditor(int slot);
     void openVillagerEditor(int index);
+    void openBagTools(int slot);
 
     Screen screen_ = Screen::Sources;
     std::vector<SaveSource> sources_;
@@ -162,6 +181,15 @@ class App {
     // section state
     ListNav playerNav_;
     int bagTab_ = 0, bagSel_ = 0;
+    int hold_ = -1;  // slot picked up to be moved, in the bag or on a wheel
+    int moveTab_ = 0, moveSlot_ = 0, reactTab_ = 0, reactSlot_ = 0;  // tab 1 = the wheel
+    int upRow_ = 0, upCol_ = 0;
+    std::vector<poko::Jpeg> photos_;
+    std::vector<ui::Image> thumbs_;
+    std::vector<char> thumbTried_, exported_;
+    bool photosRead_ = false;
+    std::string photoError_;
+    int photoSel_ = 0, photoTop_ = 0;  // top is a row of three
     std::vector<int> resList_, resAreas_;
     int resArea_ = 0;  // index into resAreas_ (0 = all)
     std::string resSearch_;
@@ -177,17 +205,21 @@ class App {
     int questFilter_ = 0;  // index into kQuestFilters
     std::string questSearch_;
     ListNav questNav_;
-    bool questCaution_ = false, accessoryCaution_ = false;  // warning accepted for this save
+    bool questCaution_ = false, accessoryCaution_ = false, giftCaution_ = false;  // warning accepted for this save
     std::vector<int> flagList_;
     bool flagKnown_ = true;
     std::string flagSearch_;
     ListNav flagNav_;
     ListNav saveNav_;
     std::vector<BackupInfo> backups_;
+    poko::EditHistory history_;
+    std::string undoKey_;
 
     friend struct SlotEditor;
     friend struct VillagerEditor;
     friend struct AccessoryEditor;
+    friend struct BagTools;
+    friend struct PhotoViewer;
 };
 
 }  // namespace app

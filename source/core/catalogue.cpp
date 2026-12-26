@@ -311,6 +311,26 @@ int Catalogue::unlockAll(CatalogueType type) {
     return (int)ids.size();
 }
 
+void Catalogue::lock(CatalogueType type, int index) {
+    if (!canLock(type)) throw SaveError("This can't be locked again.");
+    if (state(type, index) == 0) return;
+    switch (type) {
+        case CatalogueType::Pokedex: dex_[index] &= 0xF0; break;
+        case CatalogueType::Habitats: {
+            uint8_t* h = hab_ + index * HabitatSize;
+            h[0] &= 0xF8;
+            std::fill(h + 4, h + 8, 0);
+            for (int c = 1; c < CreatureCount; c++) {  // its Pokemon turn back into "?"
+                uint8_t* r = hint(c, index);
+                r[0] &= (uint8_t)~(1 << (index & 7));
+                r[HintBitmapSize] &= (uint8_t)~(1 << (index & 7));
+            }
+            break;
+        }
+        default: *flagByte(type, index) = 0; break;
+    }
+}
+
 void Catalogue::unlockIds(CatalogueType type, const std::vector<int>& ids, bool partial) {
     if (ids.empty()) return;
     int order = 0;
@@ -347,23 +367,20 @@ void Catalogue::unlockIds(CatalogueType type, const std::vector<int>& ids, bool 
 }
 
 void Catalogue::revealHabitatPokemon(CatalogueType changed, const std::vector<int>& ids) {
-    // One record per creature right before the habitat table: two equal 64-byte bitmaps of habitat numbers and a flag.
-    constexpr int CreatureCount = 1024, RecordSize = 0x81, BitmapSize = 64;
-    uint8_t* records = hab_ - CreatureCount * RecordSize;
     auto& t = catalogueinfo::tables();
     auto has = [&](int id) { return std::find(ids.begin(), ids.end(), id) != ids.end(); };
     for (auto& h : t.habitatPokemon) {
         int habitat = h.first;
-        if (habitat <= 0 || habitat >= BitmapSize * 8 || (hab_[habitat * HabitatSize] & 1) == 0) continue;
+        if (habitat <= 0 || habitat >= HintBitmapSize * 8 || (hab_[habitat * HabitatSize] & 1) == 0) continue;
         if (changed == CatalogueType::Habitats && !has(habitat)) continue;
         for (int slot : h.second) {
             if (changed == CatalogueType::Pokedex && !has(slot)) continue;
             if (!catalogueinfo::isPublic(CatalogueType::Pokedex, slot, L_) || (dex_[slot] & 3) == 0) continue;
             int creature = t.dexRows[slot];
             if (creature <= 0 || creature >= CreatureCount) continue;
-            uint8_t* r = records + creature * RecordSize + (habitat >> 3);
+            uint8_t* r = hint(creature, habitat);
             r[0] |= (uint8_t)(1 << (habitat & 7));
-            r[BitmapSize] |= (uint8_t)(1 << (habitat & 7));
+            r[HintBitmapSize] |= (uint8_t)(1 << (habitat & 7));
         }
     }
 }
